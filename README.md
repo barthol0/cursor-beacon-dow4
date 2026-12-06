@@ -187,20 +187,18 @@ open -e "$INI"
 
 ## Screenshots
 
-Dawn of War IV with CursorBeacon in a few colour and outline combinations (cyan with a
-yellow or magenta outline, yellow with a magenta outline). Every cursor shape stays,
-including the attack cursor. Click an image for full size, or
+Dawn of War IV with CursorBeacon in a few colour and outline combinations. Every cursor shape
+stays, including the attack cursor. The last image shows 16 combinations side by side; the
+first two rows are the most visible ones. Click an image for full size, or
 [try your own settings on these scenes](https://barthol0.github.io/cursor-beacon-dow4/#preview).
 
 [![Dawn of War IV battle with the cyan attack cursor targeting an enemy walker](site/img/target-1280.webp)](site/img/target.webp)
-
-[![Dawn of War IV battle with the yellow attack cursor](site/img/attack-1280.webp)](site/img/attack.webp)
 
 [![Dawn of War IV main menu with the cyan cursor](site/img/menu-1280.webp)](site/img/menu.webp)
 
 [![Dawn of War IV loading screen with the yellow cursor](site/img/loading-yellow-1280.webp)](site/img/loading-yellow.webp)
 
-[![Eight cursor colour combinations over Dawn of War IV scenes](site/img/combos-1280.webp)](site/img/combos.webp)
+[![Sixteen cursor colour, size and outline combinations over Dawn of War IV scenes](site/img/combos-1280.webp)](site/img/combos.webp)
 
 ## Uninstall
 
