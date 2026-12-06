@@ -1,10 +1,10 @@
 name: pages
 
+# Runs only when files in site/ change.
 on:
   push:
     branches: [master, main]
-    paths: ["site/**", "package/CursorBeacon.ini", ".github/workflows/pages.yml"]
-  workflow_dispatch:
+    paths: ["site/**"]
 
 permissions:
   contents: read

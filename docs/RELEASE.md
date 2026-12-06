@@ -2,33 +2,21 @@
 
 ## The pipeline
 
-`.github/workflows/build.yml` runs on GitHub Actions:
-
-| Trigger | What runs |
-| --- | --- |
-| Push to `master` or `main` that changes code* | Build and upload the zip as an artifact |
-| Pull request that changes code* | Build and upload the zip as an artifact |
-| Tag `vX.Y.Z` (e.g. `v1.0.0`) | Always: build, upload the artifact, **and** attach the zip to a GitHub Release |
-| Manual (Actions tab → build → Run workflow) | Build and upload the zip as an artifact |
-
-\* "Code" means files that end up in the release: `src/`, `package/`, `Makefile`, `LICENSE`, or
-the workflow itself. Changes to the README, `docs/` or `site/` don't start a build, to save
-Actions minutes. Tag pushes always build, because GitHub ignores path filters for tags.
-
-A newer push to the same branch cancels a build that's still running for an older one. Release
-tag builds are never cancelled.
+`.github/workflows/build.yml` runs on GitHub Actions **only when you push a release tag**
+`vX.Y.Z` (e.g. `v1.0.0`). Pushes to branches and pull requests don't start it, to save Actions
+minutes, so check a change locally with `make dist` before you tag.
 
 Steps, on Ubuntu 24.04:
 
 1. Check out the repo.
 2. Install MinGW-w64 (`gcc-mingw-w64-x86-64`) and `zip`.
 3. Syntax-check the shell installers (`bash -n` on `install.sh` and `launch.sh`).
-   On a tag, also check that the tag matches the version in the source, and stop if not.
+   Check that the tag matches the version in the source, and stop if not.
 4. `make dist`, the same command you run locally.
 5. Upload `dist/*.zip` as the `CursorBeacon-DoW4` artifact. You can download it from the
    workflow run's page.
-6. On a `vX.Y.Z` tag only, attach the zip to the GitHub Release for that tag, creating the release
-   if it doesn't exist (`softprops/action-gh-release`).
+6. Attach the zip to the GitHub Release for that tag, creating the release if it doesn't exist
+   (`softprops/action-gh-release`).
 
 The workflow needs `contents: write` permission for step 6. That's set in the workflow file.
 
@@ -36,10 +24,12 @@ The workflow needs `contents: write` permission for step 6. That's set in the wo
 
 `.github/workflows/pages.yml` publishes `site/` to
 <https://barthol0.github.io/cursor-beacon-dow4/>, adding a copy of `package/CursorBeacon.ini`
-that the settings editor uses as its template. It runs on pushes to `master`/`main` that change
-`site/`, `package/CursorBeacon.ini` or the workflow itself, and can also be started by hand from
-the Actions tab.
-Other changes don't start it. A newer deploy cancels one that's still running.
+that the settings editor uses as its template. It runs **only on pushes to `master`/`main`
+that change files in `site/`**. Nothing else starts it, and a newer deploy cancels one that's
+still running.
+
+Because of that, a change to `package/CursorBeacon.ini` alone doesn't update the website's
+template. It goes live with the next change to `site/`.
 
 **One-time setup:** in the repo on GitHub, go to **Settings → Pages → Build and deployment →
 Source** and choose **GitHub Actions**. Until you do, the deploy step fails.

@@ -1,33 +1,17 @@
 name: build
 
-# Builds only when files that end up in the release change. Docs, README and the website
-# don't trigger it. Release tags always build: GitHub ignores path filters for tag pushes.
+# Runs only for release tags (vX.Y.Z). Pushes and pull requests don't build, to save Actions
+# minutes; run `make dist` locally to check a change.
 on:
   push:
-    branches: [master, main]
     tags: ["v*.*.*"]
-    paths:
-      - "src/**"
-      - "package/**"
-      - "Makefile"
-      - "LICENSE"
-      - ".github/workflows/build.yml"
-  pull_request:
-    paths:
-      - "src/**"
-      - "package/**"
-      - "Makefile"
-      - "LICENSE"
-      - ".github/workflows/build.yml"
-  workflow_dispatch:
 
 permissions:
   contents: write
 
-# a newer push to the same branch cancels the older run; release tags are never cancelled
 concurrency:
   group: build-${{ github.ref }}
-  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -42,7 +26,6 @@ jobs:
         run: bash -n package/files/install.sh package/files/launch.sh
 
       - name: Check the tag matches the source version
-        if: startsWith(github.ref, 'refs/tags/v')
         run: |
           src="$(make -s version)"
           if [ "v$src" != "$GITHUB_REF_NAME" ]; then
@@ -59,7 +42,6 @@ jobs:
           path: dist/*.zip
 
       - name: Attach zip to release
-        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v3
         with:
           files: dist/*.zip
