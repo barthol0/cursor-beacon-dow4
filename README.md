@@ -2,6 +2,17 @@
 
 **A visible cursor for Warhammer 40,000: Dawn of War IV.**
 
+[![Latest release](https://img.shields.io/github/v/release/barthol0/cursor-beacon-dow4?label=download&color=ffee00)](https://github.com/barthol0/cursor-beacon-dow4/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/barthol0/cursor-beacon-dow4/total)](https://github.com/barthol0/cursor-beacon-dow4/releases)
+[![Build](https://img.shields.io/github/actions/workflow/status/barthol0/cursor-beacon-dow4/build.yml?branch=master)](https://github.com/barthol0/cursor-beacon-dow4/actions/workflows/build.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+**[⬇ Download](https://github.com/barthol0/cursor-beacon-dow4/releases/latest)** ·
+**[🎨 Try colours online](https://barthol0.github.io/cursor-beacon-dow4/)** ·
+**[🐞 Report a bug](https://github.com/barthol0/cursor-beacon-dow4/issues)**
+
+![Dawn of War IV battle with CursorBeacon](site/img/battle.webp)
+
 Dawn of War IV has no setting for cursor size or colour, and its themed cursors are easy to
 lose in a busy battle. CursorBeacon recolours the game's own cursors so they stand out. Each
 cursor keeps its shape and still changes on hover (attack, move, etc.). You can also make the
@@ -15,15 +26,17 @@ cursors bigger or give them an outline.
 - Never reads or writes game memory, files or network traffic
 
 **[Try colours in your browser →](https://barthol0.github.io/cursor-beacon-dow4/)** Pick a colour,
-strength, scale and outline, see the result on the cursor, and copy the settings for your ini.
+strength, scale and outline, see the result on the cursor over real game scenes, and copy the
+settings for your ini.
 
-> **Status:** v1.1 is early. The recolouring works while the mouse is still. v1.1 adds the fix
-> for the cursor reverting while it moves, but that fix hasn't been tested in the game yet.
-> Bug reports with your `CursorBeacon.log` are very welcome.
+> **Status:** 1.0.0 is the first release. If the cursor ever switches back to the game's default
+> colour, especially while the mouse is moving, please
+> [open an issue](https://github.com/barthol0/cursor-beacon-dow4/issues) and attach your
+> `CursorBeacon.log`.
 
 ## Install
 
-Download `CursorBeacon-DoW4-vX.Y.zip` from [Releases](../../releases), unzip it, close the
+Download `CursorBeacon-DoW4-vX.Y.Z.zip` from [Releases](../../releases), unzip it, close the
 game, then double-click the installer for your system:
 
 | System | Installer |
@@ -71,6 +84,12 @@ Scale=1.5
 Outline=1
 ```
 
+## Screenshots
+
+| Main menu | Loading screen |
+| --- | --- |
+| ![Dawn of War IV main menu with CursorBeacon](site/img/menu.webp) | ![Dawn of War IV loading screen with CursorBeacon](site/img/loading.webp) |
+
 ## Uninstall
 
 Run `Uninstall - Windows.bat`, `Uninstall - Linux & Steam Deck.desktop` or
@@ -82,7 +101,7 @@ removes the Wine DLL override. Only the override the installer added is removed.
 Check `<game folder>/CursorBeacon/CursorBeacon.log`. A working run looks like this:
 
 ```
-CursorBeacon 1.1 loaded
+CursorBeacon 1.0.0 loaded
 Redirected SetCursor in UnityPlayer.dll
 Hooked game window (class UnityWndClass)
 Intercepting the game's SetCursor calls
@@ -107,6 +126,11 @@ cached, so hover changes stay instant.
 - [docs/BUILD.md](docs/BUILD.md): repo layout, building the DLL and zip, testing locally, versioning
 - [docs/RELEASE.md](docs/RELEASE.md): the GitHub Actions pipeline and how to publish a release
 
+## Author
+
+Made by [barthol0](https://github.com/barthol0) · [firescript.co](https://firescript.co).
+If CursorBeacon helps you, a ⭐ on the repo helps other players find it.
+
 ## License
 
 The code is released under the [MIT License](LICENSE). The license covers this project's
@@ -123,5 +147,7 @@ associated names, logos, races, characters, vehicles, locations, units and image
 only to describe what the mod is for. No challenge to their status is intended. All other
 trademarks belong to their respective owners.
 
-CursorBeacon contains no game files or game assets. It recolours the cursors the game already
-shows, at run time, on your own computer. Use it at your own risk.
+Screenshots are from Dawn of War IV and belong to their respective owners; they're shown only
+to illustrate the mod. CursorBeacon itself contains no game files or game assets. It
+recolours the cursors the game already shows, at run time, on your own computer. Use it at
+your own risk.

@@ -3,8 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CursorBeacon Preview</title>
-<meta name="description" content="Try CursorBeacon colours, scale and outline for the Dawn of War IV cursor, then copy the settings into CursorBeacon.ini.">
+<title>CursorBeacon</title>
+<meta name="description" content="CursorBeacon makes the Dawn of War IV cursor easy to see: recolour, resize and outline it. Free mod for Windows, Linux/Steam Deck and macOS, with a live preview.">
+<meta property="og:title" content="CursorBeacon: a visible cursor for Dawn of War IV">
+<meta property="og:description" content="Recolour, resize and outline Dawn of War IV's cursor so you never lose it. Free, open source, Windows, Linux/Steam Deck and macOS.">
+<meta property="og:image" content="https://barthol0.github.io/cursor-beacon-dow4/img/battle.webp">
+<meta property="og:url" content="https://barthol0.github.io/cursor-beacon-dow4/">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root {
     --bg: #0f1012;
@@ -13,32 +18,65 @@
     --text: #e6e6e6;
     --muted: #9a9ea6;
     --accent: #ffee00;
+    --accent-ink: #191600;
     --radius: 8px;
     color-scheme: dark;
   }
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body {
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
-  header, main, footer { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
-  header { padding-top: 28px; padding-bottom: 8px; }
-  h1 { margin: 0; font-size: 26px; letter-spacing: .3px; }
-  h1 span { color: var(--accent); }
-  header p { margin: 6px 0 0; color: var(--muted); }
-  main {
-    display: grid;
-    grid-template-columns: 320px 1fr;
-    gap: 20px;
-    padding-top: 16px;
-    padding-bottom: 24px;
-  }
-  @media (max-width: 820px) { main { grid-template-columns: 1fr; } }
+  a { color: var(--accent); }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: .92em; background: #0c0d0f; border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
 
+  /* nav */
+  nav { position: sticky; top: 0; z-index: 10; background: #0f1012e6; backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+  nav .wrap { display: flex; align-items: center; gap: 18px; height: 54px; }
+  .brand { font-weight: 800; font-size: 18px; color: var(--text); text-decoration: none; letter-spacing: .2px; margin-right: auto; }
+  .brand span { color: var(--accent); }
+  nav a.link { color: var(--muted); text-decoration: none; font-size: 14px; }
+  nav a.link:hover { color: var(--text); }
+  @media (max-width: 640px) { nav a.link { display: none; } }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px;
+    border-radius: 6px; font: 600 15px/1 system-ui, sans-serif; text-decoration: none; cursor: pointer;
+    border: 1px solid var(--line); background: #0c0d0f; color: var(--text);
+  }
+  .btn:hover { border-color: #4a5058; }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .btn.small { height: 34px; padding: 0 12px; font-size: 14px; }
+  .btn svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
+
+  /* hero */
+  .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
+  .hero::before {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, #0f1012 30%, #0f1012cc 55%, #0f101255), url(img/battle.webp) center / cover;
+  }
+  .hero .wrap { position: relative; padding-top: 64px; padding-bottom: 64px; }
+  .hero h1 { margin: 0; font-size: clamp(32px, 5vw, 52px); line-height: 1.05; letter-spacing: -.5px; }
+  .hero h1 span { color: var(--accent); }
+  .hero p.lead { max-width: 560px; font-size: 18px; color: #cfd2d6; margin: 14px 0 22px; }
+  .hero .ctas { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; padding: 0; list-style: none; }
+  .chips li { font-size: 13px; color: #cfd2d6; background: #000a; border: 1px solid var(--line); border-radius: 99px; padding: 3px 10px; }
+
+  section.block { padding: 44px 0 8px; }
+  section.block > .wrap > h2 { font-size: 24px; margin: 0 0 6px; }
+  section.block > .wrap > p.sub { color: var(--muted); margin: 0 0 20px; max-width: 720px; }
+
+  /* editor */
+  .editor { display: grid; grid-template-columns: 320px 1fr; gap: 20px; }
+  @media (max-width: 820px) { .editor { grid-template-columns: 1fr; } }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
-  .card h2 { margin: 0 0 12px; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+  .card h3 { margin: 0 0 12px; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
   .field { margin-bottom: 16px; }
   .field:last-child { margin-bottom: 0; }
   label { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 6px; }
@@ -48,147 +86,275 @@
   input[type=color] { width: 44px; height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: none; cursor: pointer; }
   input[type=text], select {
     flex: 1; min-width: 0; height: 34px; padding: 0 10px;
-    background: #0c0d0f; color: var(--text); border: 1px solid var(--line); border-radius: 6px;
-    font: inherit;
+    background: #0c0d0f; color: var(--text); border: 1px solid var(--line); border-radius: 6px; font: inherit;
   }
   input[type=text] { font-family: ui-monospace, Consolas, monospace; text-transform: uppercase; }
   .swatches { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .swatches button {
-    width: 26px; height: 26px; border-radius: 50%; border: 2px solid #0008; cursor: pointer; padding: 0;
-  }
+  .swatches button { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #0008; cursor: pointer; padding: 0; }
   .swatches button[aria-pressed=true] { outline: 2px solid var(--text); outline-offset: 1px; }
   .hint { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
-  button.ghost {
-    background: #0c0d0f; color: var(--text); border: 1px solid var(--line); border-radius: 6px;
-    height: 34px; padding: 0 12px; font: inherit; cursor: pointer;
-  }
-  button.ghost:hover { border-color: #444a52; }
-
-  .stage {
-    position: relative; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line);
-    aspect-ratio: 16 / 9; background: #000;
-  }
-  .stage canvas.scene { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .stage .tag {
-    position: absolute; left: 10px; top: 10px; padding: 3px 8px; border-radius: 4px;
-    background: #000a; color: #ddd; font-size: 12px; pointer-events: none;
-  }
+  .stack > * + * { margin-top: 20px; }
+  .stage { position: relative; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); aspect-ratio: 16 / 9; background: #000; }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .stage .tag { position: absolute; left: 10px; top: 10px; padding: 3px 8px; border-radius: 4px; background: #000b; color: #ddd; font-size: 12px; pointer-events: none; }
   .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
   .zoom {
-    display: grid; place-items: center; min-height: 190px; border-radius: var(--radius);
-    border: 1px solid var(--line); position: relative; overflow: hidden;
+    display: grid; place-items: center; min-height: 190px; border-radius: var(--radius); border: 1px solid var(--line); position: relative; overflow: hidden;
     background-color: #1b1d20;
-    background-image: linear-gradient(45deg, #222 25%, transparent 25%, transparent 75%, #222 75%),
-                      linear-gradient(45deg, #222 25%, transparent 25%, transparent 75%, #222 75%);
+    background-image: linear-gradient(45deg, #222 25%, transparent 25%, transparent 75%, #222 75%), linear-gradient(45deg, #222 25%, transparent 25%, transparent 75%, #222 75%);
     background-size: 16px 16px; background-position: 0 0, 8px 8px;
   }
   .zoom canvas { image-rendering: pixelated; }
   .zoom .tag { position: absolute; left: 8px; top: 8px; font-size: 12px; color: var(--muted); }
   .zoom .size { position: absolute; right: 8px; bottom: 6px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-
-  pre {
-    margin: 0; padding: 12px; background: #0c0d0f; border: 1px solid var(--line); border-radius: 6px;
-    font: 14px/1.5 ui-monospace, Consolas, monospace; overflow-x: auto;
-  }
+  pre { margin: 0; padding: 12px; background: #0c0d0f; border: 1px solid var(--line); border-radius: 6px; font: 14px/1.5 ui-monospace, Consolas, monospace; overflow-x: auto; }
   .ini-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-  .ini-head span { color: var(--muted); font-size: 13px; }
-  .stack > * + * { margin-top: 20px; }
-  footer { color: var(--muted); font-size: 12.5px; padding-bottom: 32px; }
-  footer a { color: var(--text); }
+
+  /* install */
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; counter-reset: step; }
+  .step { position: relative; padding-top: 44px; }
+  .step::before {
+    counter-increment: step; content: counter(step); position: absolute; left: 16px; top: 14px;
+    width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--accent-ink);
+    font-weight: 800; font-size: 13px; display: grid; place-items: center;
+  }
+  .step h3 { text-transform: none; letter-spacing: 0; font-size: 16px; color: var(--text); margin-bottom: 6px; }
+  .step p { margin: 0; color: #c6c9ce; }
+  table { width: 100%; border-collapse: collapse; margin-top: 4px; font-size: 14px; }
+  td, th { text-align: left; padding: 7px 8px; border-top: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; width: 34%; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+  @media (max-width: 820px) { .two { grid-template-columns: 1fr; } }
+  .two .card p, .two .card li { color: #c6c9ce; }
+  .two .card ul { margin: 0; padding-left: 18px; }
+
+  /* screenshots */
+  .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 820px) { .shots { grid-template-columns: 1fr; } }
+  .shots figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .shots img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  .shots figcaption { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; font-size: 14px; }
+  .shots figcaption span { color: var(--muted); font-size: 13px; }
+
+  /* cta + footer */
+  .cta { margin: 44px 0 0; padding: 28px; border-radius: var(--radius); border: 1px solid var(--line); background: linear-gradient(120deg, #1b1a0e, #17191c 60%); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+  .cta h2 { margin: 0 0 4px; font-size: 22px; }
+  .cta p { margin: 0; color: var(--muted); }
+  .cta .ctas { display: flex; flex-wrap: wrap; gap: 10px; }
+  footer { border-top: 1px solid var(--line); margin-top: 44px; padding: 24px 0 36px; color: var(--muted); font-size: 13px; }
+  footer .links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 12px; }
+  footer .links a { color: var(--text); text-decoration: none; }
+  footer .links a:hover { color: var(--accent); }
+  footer p { margin: 6px 0; max-width: 900px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>
 </head>
 <body>
-<header>
-  <h1>Cursor<span>Beacon</span> preview</h1>
-  <p>Try colours, scale and outline for the Dawn of War IV cursor, then copy the settings into <code>CursorBeacon.ini</code>. Move your mouse over the scene to use the recoloured cursor.</p>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-gh" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 16 16"><path d="M7.25 1.5a.75.75 0 011.5 0v7.19l2.22-2.22a.75.75 0 111.06 1.06l-3.5 3.5a.75.75 0 01-1.06 0l-3.5-3.5a.75.75 0 111.06-1.06l2.22 2.22V1.5zM2 12.25a.75.75 0 01.75.75v.5c0 .14.11.25.25.25h10a.25.25 0 00.25-.25V13a.75.75 0 011.5 0v.5A1.75 1.75 0 0113 15.25H3A1.75 1.75 0 011.25 13.5V13a.75.75 0 01.75-.75z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 16 16"><path d="M8 .25a.75.75 0 01.67.42l1.88 3.8 4.2.61a.75.75 0 01.41 1.28l-3.04 2.96.72 4.18a.75.75 0 01-1.09.79L8 12.32l-3.75 1.97a.75.75 0 01-1.09-.79l.72-4.18L.84 6.36a.75.75 0 01.41-1.28l4.2-.61L7.33.67A.75.75 0 018 .25z"/></symbol>
+</svg>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top">Cursor<span>Beacon</span></a>
+    <a class="link" href="#preview">Preview</a>
+    <a class="link" href="#install">Install</a>
+    <a class="link" href="#screenshots">Screenshots</a>
+    <a class="btn small" href="https://github.com/barthol0/cursor-beacon-dow4"><svg><use href="#i-gh"/></svg>GitHub</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <h1>Never lose your cursor in<br><span>Dawn of War IV</span> again.</h1>
+    <p class="lead">CursorBeacon recolours the game's own cursor, and can make it bigger and add an outline. It keeps every shape and hover change. Free and open source.</p>
+    <div class="ctas">
+      <a class="btn primary" href="https://github.com/barthol0/cursor-beacon-dow4/releases/latest"><svg><use href="#i-dl"/></svg>Download latest release</a>
+      <a class="btn" href="#preview">Try colours</a>
+      <a class="btn" href="https://github.com/barthol0/cursor-beacon-dow4"><svg><use href="#i-star"/></svg>Star on GitHub</a>
+    </div>
+    <ul class="chips">
+      <li>Windows</li><li>Linux &amp; Steam Deck (Proton)</li><li>macOS (CrossOver / Whisky)</li><li>No BepInEx needed</li><li>MIT licensed</li>
+    </ul>
+  </div>
 </header>
 
 <main>
-  <div class="stack">
-    <section class="card" aria-labelledby="h-settings">
-      <h2 id="h-settings">Settings</h2>
+<section class="block" id="preview">
+  <div class="wrap">
+    <h2>Preview</h2>
+    <p class="sub">Pick your settings and see the result on the cursor over real game scenes. Move your mouse over the scene to use the recoloured cursor, then copy the lines into <code>CursorBeacon.ini</code>.</p>
 
-      <div class="field">
-        <label for="hex">Color</label>
-        <div class="row">
-          <input type="color" id="picker" value="#ffee00" aria-label="Pick a colour">
-          <input type="text" id="hex" value="#FFEE00" maxlength="7" spellcheck="false" autocomplete="off">
+    <div class="editor">
+      <div class="stack">
+        <section class="card" aria-labelledby="h-settings">
+          <h3 id="h-settings">Settings</h3>
+          <div class="field">
+            <label for="hex">Color</label>
+            <div class="row">
+              <input type="color" id="picker" value="#ffee00" aria-label="Pick a colour">
+              <input type="text" id="hex" value="#FFEE00" maxlength="7" spellcheck="false" autocomplete="off">
+            </div>
+            <div class="swatches" id="swatches" aria-label="Colour names the mod understands"></div>
+          </div>
+          <div class="field">
+            <label for="strength">Strength <output id="strength-out">100</output></label>
+            <input type="range" id="strength" min="0" max="100" step="5" value="100">
+          </div>
+          <div class="field">
+            <label for="scale">Scale <output id="scale-out">1.0</output></label>
+            <input type="range" id="scale" min="0.5" max="4" step="0.1" value="1">
+          </div>
+          <div class="field">
+            <label for="outline">Outline <output id="outline-out">off</output></label>
+            <input type="range" id="outline" min="0" max="4" step="1" value="0">
+          </div>
+          <div class="field">
+            <label for="ohex">OutlineColor</label>
+            <div class="row">
+              <input type="color" id="opicker" value="#000000" aria-label="Pick an outline colour">
+              <input type="text" id="ohex" value="#000000" maxlength="7" spellcheck="false" autocomplete="off">
+            </div>
+          </div>
+          <div class="field"><button class="btn small" id="reset" type="button">Reset to defaults</button></div>
+        </section>
+
+        <section class="card" aria-labelledby="h-ini">
+          <div class="ini-head">
+            <h3 id="h-ini" style="margin:0">CursorBeacon.ini</h3>
+            <button class="btn small" id="copy" type="button">Copy</button>
+          </div>
+          <pre id="ini"></pre>
+          <p class="hint">Paste over the matching lines in <code>&lt;game&gt;/DawnOfWar4/CursorBeacon/CursorBeacon.ini</code>, save, and restart the game.</p>
+        </section>
+      </div>
+
+      <div>
+        <div class="stage" id="stage">
+          <canvas id="scene"></canvas>
+          <span class="tag" id="stage-tag">Hover here to try the cursor</span>
         </div>
-        <div class="swatches" id="swatches" aria-label="Colour names the mod understands"></div>
-      </div>
-
-      <div class="field">
-        <label for="strength">Strength <output id="strength-out">100</output></label>
-        <input type="range" id="strength" min="0" max="100" step="5" value="100">
-      </div>
-
-      <div class="field">
-        <label for="scale">Scale <output id="scale-out">1.0</output></label>
-        <input type="range" id="scale" min="0.5" max="4" step="0.1" value="1">
-      </div>
-
-      <div class="field">
-        <label for="outline">Outline <output id="outline-out">off</output></label>
-        <input type="range" id="outline" min="0" max="4" step="1" value="0">
-      </div>
-
-      <div class="field">
-        <label for="ohex">OutlineColor</label>
-        <div class="row">
-          <input type="color" id="opicker" value="#000000" aria-label="Pick an outline colour">
-          <input type="text" id="ohex" value="#000000" maxlength="7" spellcheck="false" autocomplete="off">
+        <div class="row" style="margin-top:10px; flex-wrap:wrap">
+          <select id="bg" aria-label="Background">
+            <option value="battle">Scene: battle</option>
+            <option value="menu">Scene: main menu</option>
+            <option value="loading">Scene: loading screen</option>
+            <option value="black">Scene: black</option>
+            <option value="upload">Scene: your screenshot…</option>
+          </select>
+          <button class="btn small" id="cursor-btn" type="button">Use your own cursor PNG…</button>
+          <input type="file" id="bg-file" accept="image/*" hidden>
+          <input type="file" id="cursor-file" accept="image/png,image/*" hidden>
         </div>
+        <div class="compare">
+          <div class="zoom"><span class="tag">Original</span><canvas id="z-orig"></canvas><span class="size" id="s-orig"></span></div>
+          <div class="zoom"><span class="tag">CursorBeacon</span><canvas id="z-new"></canvas><span class="size" id="s-new"></span></div>
+        </div>
+        <p class="hint">Game scenes are shown at 1:1 pixels, so the cursor size is true to the game. The zoomed views are 4×. The recolouring uses the same maths as the mod's <code>version.dll</code>, so the result is pixel-identical. The default cursor is a redraw of the in-game one; load your own PNG for an exact match.</p>
       </div>
-
-      <div class="field">
-        <button class="ghost" id="reset" type="button">Reset to defaults</button>
-      </div>
-    </section>
-
-    <section class="card" aria-labelledby="h-ini">
-      <div class="ini-head">
-        <h2 id="h-ini" style="margin:0">CursorBeacon.ini</h2>
-        <button class="ghost" id="copy" type="button">Copy</button>
-      </div>
-      <pre id="ini"></pre>
-      <p class="hint">Paste over the matching lines in <code>&lt;game&gt;/DawnOfWar4/CursorBeacon/CursorBeacon.ini</code>, save, and restart the game.</p>
-    </section>
+    </div>
   </div>
+</section>
 
-  <div class="stack">
-    <section aria-labelledby="h-scene">
-      <h2 id="h-scene" class="sr">Scene</h2>
-      <div class="stage" id="stage">
-        <canvas class="scene" id="scene"></canvas>
-        <span class="tag" id="stage-tag">Hover here to try the cursor</span>
-      </div>
-      <div class="row" style="margin-top:10px; flex-wrap:wrap">
-        <select id="bg" aria-label="Background">
-          <option value="battle">Background: night battlefield</option>
-          <option value="black">Background: black</option>
-          <option value="mud">Background: mud and ash</option>
-          <option value="snow">Background: snow</option>
-          <option value="upload">Background: your screenshot…</option>
-        </select>
-        <button class="ghost" id="cursor-btn" type="button">Use your own cursor PNG…</button>
-        <input type="file" id="bg-file" accept="image/*" hidden>
-        <input type="file" id="cursor-file" accept="image/png,image/*" hidden>
-      </div>
+<section class="block" id="install">
+  <div class="wrap">
+    <h2>Install</h2>
+    <p class="sub">About a minute. The installer finds the game in your Steam libraries for you.</p>
 
-      <div class="compare">
-        <div class="zoom"><span class="tag">Original</span><canvas id="z-orig"></canvas><span class="size" id="s-orig"></span></div>
-        <div class="zoom"><span class="tag">CursorBeacon</span><canvas id="z-new"></canvas><span class="size" id="s-new"></span></div>
+    <div class="steps">
+      <div class="card step">
+        <h3>Download</h3>
+        <p>Get <code>CursorBeacon-DoW4-vX.Y.Z.zip</code> from the <a href="https://github.com/barthol0/cursor-beacon-dow4/releases/latest">latest release</a> and unzip it anywhere.</p>
       </div>
-      <p class="hint">The zoomed views are 4× size. The scene shows the cursor at its real size.</p>
-    </section>
+      <div class="card step">
+        <h3>Close the game</h3>
+        <p>Dawn of War IV must not be running while you install.</p>
+      </div>
+      <div class="card step">
+        <h3>Run the installer</h3>
+        <p>Double-click the installer for your system (table below). If it can't find the game, it asks for the folder.</p>
+      </div>
+      <div class="card step">
+        <h3>Play</h3>
+        <p>Start the game as usual. To change the colour, edit <code>CursorBeacon.ini</code> (use the <a href="#preview">preview</a>) and restart the game.</p>
+      </div>
+    </div>
+
+    <div class="two">
+      <div class="card">
+        <h3>Which installer</h3>
+        <table>
+          <tr><th>Windows</th><td><code>Install - Windows.bat</code></td></tr>
+          <tr><th>Linux / Steam Deck</th><td><code>Install - Linux &amp; Steam Deck.desktop</code><br>or run <code>files/install.sh</code> in a terminal</td></tr>
+          <tr><th>macOS (CrossOver / Whisky)</th><td><code>Install - macOS.command</code><br>first time: right-click → Open</td></tr>
+        </table>
+        <p class="hint">On Linux and macOS the installer also tells Proton/Wine to load the mod for this game only, so no launch options are needed. If the game has never been started, launch it once first, or use this Steam launch option:</p>
+        <pre style="margin-top:8px">WINEDLLOVERRIDES="version=n,b" %command%</pre>
+      </div>
+      <div class="card">
+        <h3>Troubleshooting</h3>
+        <ul>
+          <li>Check <code>&lt;game&gt;/DawnOfWar4/CursorBeacon/CursorBeacon.log</code>. It should end with <code>Recoloured a game cursor</code>.</li>
+          <li>No <code>CursorBeacon</code> folder or log at all: the mod isn't loading. On Linux/macOS, add the launch option.</li>
+          <li>Turn it off without uninstalling: set <code>Enabled=0</code> in the ini.</li>
+          <li>Uninstall: run the matching <code>Uninstall</code> file. On Linux/macOS it also removes the Wine override.</li>
+          <li>Still stuck? <a href="https://github.com/barthol0/cursor-beacon-dow4/issues">Open an issue</a> and attach the log.</li>
+        </ul>
+        <p class="hint">Safe to use: CursorBeacon never reads or changes game memory, files or network traffic. It only changes which pointer image is shown.</p>
+      </div>
+    </div>
   </div>
+</section>
+
+<section class="block" id="screenshots">
+  <div class="wrap">
+    <h2>Screenshots</h2>
+    <p class="sub">Dawn of War IV with CursorBeacon. Click "Preview here" to try your settings on that scene.</p>
+    <div class="shots">
+      <figure>
+        <a href="img/battle.webp"><img src="img/battle.webp" alt="Dawn of War IV battle on a dusty map with an Ork army, with the cursor near the centre" loading="lazy" width="2000" height="1125"></a>
+        <figcaption>Battle <button class="btn small" data-scene="battle" type="button">Preview here</button></figcaption>
+      </figure>
+      <figure>
+        <a href="img/menu.webp"><img src="img/menu.webp" alt="Dawn of War IV main menu with a planet and asteroid field" loading="lazy" width="2000" height="1125"></a>
+        <figcaption>Main menu <button class="btn small" data-scene="menu" type="button">Preview here</button></figcaption>
+      </figure>
+      <figure>
+        <a href="img/loading.webp"><img src="img/loading.webp" alt="Dawn of War IV loading screen with Space Marines fighting Orks" loading="lazy" width="2000" height="1125"></a>
+        <figcaption>Loading screen <button class="btn small" data-scene="loading" type="button">Preview here</button></figcaption>
+      </figure>
+    </div>
+
+    <div class="cta">
+      <div>
+        <h2>Ready to find your cursor?</h2>
+        <p>Free, open source and tiny. If it helps, a star on GitHub helps others find it too.</p>
+      </div>
+      <div class="ctas">
+        <a class="btn primary" href="https://github.com/barthol0/cursor-beacon-dow4/releases/latest"><svg><use href="#i-dl"/></svg>Download</a>
+        <a class="btn" href="https://github.com/barthol0/cursor-beacon-dow4"><svg><use href="#i-star"/></svg>Star on GitHub</a>
+      </div>
+    </div>
+  </div>
+</section>
 </main>
 
 <footer>
-  <p>The recolouring here uses the same maths as the mod's <code>version.dll</code>: brightness-based tint, then bilinear scale, then outline. The default cursor is a redrawn stand-in for the in-game one; load your own PNG for an exact match.
-  <a href="https://github.com/barthol0/cursor-beacon-dow4">CursorBeacon on GitHub</a>.</p>
-  <p>Unofficial fan-made mod, not affiliated with or endorsed by Games Workshop Limited or King Art Games. Warhammer, Warhammer 40,000, Dawn of War and Games Workshop are ®, ™ and/or © Games Workshop Limited.</p>
+  <div class="wrap">
+    <div class="links">
+      <a href="https://github.com/barthol0/cursor-beacon-dow4">Source on GitHub</a>
+      <a href="https://github.com/barthol0/cursor-beacon-dow4/releases">Releases</a>
+      <a href="https://github.com/barthol0/cursor-beacon-dow4/issues">Report a bug</a>
+      <a href="https://github.com/barthol0/cursor-beacon-dow4/blob/master/LICENSE">MIT License</a>
+      <a href="https://github.com/barthol0">Made by barthol0</a>
+      <a href="https://firescript.co">firescript.co</a>
+    </div>
+    <p>Unofficial, fan-made mod. Not affiliated with, endorsed, sponsored or approved by Games Workshop Limited, King Art Games or any publisher of Dawn of War IV. Warhammer, Warhammer 40,000, 40K, Dawn of War, Games Workshop and all associated names, logos and images are ®, ™ and/or © Games Workshop Limited, variably registered around the world, used here only to describe what the mod is for. No challenge to their status is intended.</p>
+    <p>Screenshots are from Dawn of War IV and belong to their respective owners; they are shown only to illustrate the mod. The mod itself contains no game files or assets.</p>
+  </div>
 </footer>
 
 <script>
@@ -319,48 +485,45 @@ function toCanvas(im) {
   return c;
 }
 
-// ------------------------------------------------------------------ backgrounds
+// ------------------------------------------------------------------ scenes
+// Game screenshots are drawn at 1:1 pixels around a point of interest that keeps
+// the cursor captured in the screenshot out of view.
+const SCENES = {
+  battle:  { src: "img/battle.webp",  cx: 660,  cy: 760 },
+  menu:    { src: "img/menu.webp",    cx: 1460, cy: 720 },
+  loading: { src: "img/loading.webp", cx: 1480, cy: 470 },
+};
+const sceneImg = {};
 let bgImage = null;
+
+function loadScene(key) {
+  if (sceneImg[key]) return sceneImg[key];
+  const img = new Image();
+  img.onload = () => render();
+  img.src = SCENES[key].src;
+  return (sceneImg[key] = img);
+}
 
 function drawScene(cv, kind) {
   const w = cv.width, h = cv.height, g = cv.getContext("2d");
-  let seed = 7;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  if (kind === "upload" && bgImage) {
+  g.fillStyle = "#000"; g.fillRect(0, 0, w, h);
+  if (kind === "black") return;
+  if (kind === "upload") {
+    if (!bgImage) return;
     const s = Math.max(w / bgImage.width, h / bgImage.height);
     g.drawImage(bgImage, (w - bgImage.width * s) / 2, (h - bgImage.height * s) / 2, bgImage.width * s, bgImage.height * s);
     return;
   }
-  if (kind === "black") { g.fillStyle = "#000"; g.fillRect(0, 0, w, h); return; }
-  if (kind === "snow") {
-    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#d9dee3"); gr.addColorStop(1, "#aeb6bd");
-    g.fillStyle = gr; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(255,255,255,${rnd() * .5})`; g.fillRect(rnd() * w, rnd() * h, 2, 2); }
+  const sc = SCENES[kind], img = loadScene(kind);
+  if (!img.complete || !img.naturalWidth) return;
+  if (w > img.naturalWidth || h > img.naturalHeight) {            // very wide screens: fit instead
+    const s = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+    g.drawImage(img, 0, 0, img.naturalWidth * s, img.naturalHeight * s);
     return;
   }
-  if (kind === "mud") {
-    g.fillStyle = "#2f2a20"; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 2600; i++) {
-      const v = 30 + rnd() * 50 | 0; g.fillStyle = `rgba(${v + 10},${v + 6},${v - 6},.55)`;
-      g.beginPath(); g.arc(rnd() * w, rnd() * h, 1 + rnd() * 9, 0, 7); g.fill();
-    }
-    return;
-  }
-  // night battlefield: near-black ground, blue-grey ridges, burning embers
-  const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#0b0d12"); gr.addColorStop(1, "#050506");
-  g.fillStyle = gr; g.fillRect(0, 0, w, h);
-  for (let i = 0; i < 26; i++) {
-    g.strokeStyle = `rgba(70,80,100,${.08 + rnd() * .12})`; g.lineWidth = 1 + rnd() * 3;
-    g.beginPath(); let x = -20, y = rnd() * h; g.moveTo(x, y);
-    while (x < w + 20) { x += 30 + rnd() * 60; y += (rnd() - .5) * 40; g.lineTo(x, y); }
-    g.stroke();
-  }
-  for (let i = 0; i < 22; i++) {
-    const x = rnd() * w, y = rnd() * h, r = 6 + rnd() * 30;
-    const e = g.createRadialGradient(x, y, 0, x, y, r);
-    e.addColorStop(0, "rgba(255,120,40,.85)"); e.addColorStop(.35, "rgba(200,50,20,.45)"); e.addColorStop(1, "rgba(120,20,10,0)");
-    g.fillStyle = e; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
-  }
+  const sx = Math.min(Math.max(0, Math.round(sc.cx - w / 2)), img.naturalWidth - w);
+  const sy = Math.min(Math.max(0, Math.round(sc.cy - h / 2)), img.naturalHeight - h);
+  g.drawImage(img, sx, sy, w, h, 0, 0, w, h);
 }
 
 // ------------------------------------------------------------------ UI
@@ -372,7 +535,7 @@ for (const [name, hex] of Object.entries(NAMES)) {
   const b = document.createElement("button");
   b.type = "button"; b.title = `${name} (${hex})`; b.style.background = hex; b.dataset.hex = hex;
   b.setAttribute("aria-label", name);
-  b.onclick = () => { state.color = hex; state.colorName = name; render(); };
+  b.onclick = () => { state.color = hex; render(); };
   swatches.appendChild(b);
 }
 
@@ -399,15 +562,14 @@ function iniText() {
 }
 
 function showZoom(id, sizeId, im) {
-  const c = $(id), src = toCanvas(im);
+  const c = $(id);
   c.width = im.w; c.height = im.h;
-  c.getContext("2d").drawImage(src, 0, 0);
+  c.getContext("2d").drawImage(toCanvas(im), 0, 0);
   const z = Math.min(ZOOM, Math.floor(180 / Math.max(im.w, im.h)) || 1);
   c.style.width = `${im.w * z}px`; c.style.height = `${im.h * z}px`;
   $(sizeId).textContent = `${im.w}×${im.h}${z !== ZOOM ? ` · ${z}×` : ""}`;
 }
 
-let cursorUrl = "";
 function render() {
   syncInputs();
   const out = recolour(srcCursor, state);
@@ -416,21 +578,22 @@ function render() {
   $("ini").textContent = iniText();
 
   // the scene: original on the left, recoloured on the right, at real size
-  const cv = $("scene"), r = cv.getBoundingClientRect(), dpr = 1;
-  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  const cv = $("scene"), r = cv.getBoundingClientRect();
+  cv.width = Math.max(1, Math.round(r.width)); cv.height = Math.max(1, Math.round(r.height));
   drawScene(cv, $("bg").value);
   const g = cv.getContext("2d");
-  g.drawImage(toCanvas(srcCursor), Math.round(cv.width * .3) - srcCursor.hx, Math.round(cv.height * .5) - srcCursor.hy);
-  g.drawImage(toCanvas(out), Math.round(cv.width * .7) - out.hx, Math.round(cv.height * .5) - out.hy);
-  g.font = "12px system-ui, sans-serif"; g.fillStyle = "rgba(220,220,220,.7)"; g.textAlign = "center";
-  g.fillText("original", cv.width * .3, cv.height * .5 + 48);
-  g.fillText("CursorBeacon", cv.width * .7, cv.height * .5 + 48 + (out.h - 32));
+  const ox = Math.round(cv.width * .32), nx = Math.round(cv.width * .66), y = Math.round(cv.height * .45);
+  g.drawImage(toCanvas(srcCursor), ox - srcCursor.hx, y - srcCursor.hy);
+  g.drawImage(toCanvas(out), nx - out.hx, y - out.hy);
+  g.font = "600 12px system-ui, sans-serif"; g.textAlign = "center";
+  const label = (t, x, ly) => { g.fillStyle = "rgba(0,0,0,.65)"; const tw = g.measureText(t).width + 12; g.fillRect(x - tw / 2, ly - 13, tw, 18); g.fillStyle = "#e6e6e6"; g.fillText(t, x, ly); };
+  label("original", ox + 8, y + 48);
+  label("CursorBeacon", nx + 8, y + Math.max(48, out.h - out.hy + 20));
 
   // the live cursor while hovering (browsers only allow cursor images up to 128 px)
   const big = out.w > 128 || out.h > 128;
-  cursorUrl = toCanvas(out).toDataURL("image/png");
-  $("stage").style.cursor = big ? "crosshair" : `url(${cursorUrl}) ${out.hx} ${out.hy}, auto`;
-  $("stage-tag").textContent = big ? "Too big for a browser cursor (max 128 px), the game is fine" : "Hover here to try the cursor";
+  $("stage").style.cursor = big ? "crosshair" : `url(${toCanvas(out).toDataURL("image/png")}) ${out.hx} ${out.hy}, auto`;
+  $("stage-tag").textContent = big ? "Too big for a browser cursor (max 128 px); the game is fine" : "Hover here to try the cursor";
 }
 
 $("picker").oninput = (e) => { state.color = e.target.value.toUpperCase(); render(); };
@@ -471,6 +634,16 @@ $("bg-file").onchange = (e) => {
 };
 $("bg-file").addEventListener("cancel", () => { $("bg").value = lastBg; });
 
+document.querySelectorAll("[data-scene]").forEach((b) => {
+  b.onclick = () => { $("bg").value = lastBg = b.dataset.scene; render(); $("preview").scrollIntoView(); };
+});
+
+function useDefaultCursor() {
+  srcCursor = drawStandIn();
+  $("cursor-btn").textContent = "Use your own cursor PNG…";
+  $("cursor-btn").onclick = () => $("cursor-file").click();
+  render();
+}
 $("cursor-btn").onclick = () => $("cursor-file").click();
 $("cursor-file").onchange = (e) => {
   const f = e.target.files[0]; if (!f) return;
@@ -482,7 +655,7 @@ $("cursor-file").onchange = (e) => {
     const g = c.getContext("2d"); g.drawImage(img, 0, 0, w, h);
     srcCursor = { w, h, px: g.getImageData(0, 0, w, h).data, hx: 0, hy: 0 };
     $("cursor-btn").textContent = "Back to the default cursor";
-    $("cursor-btn").onclick = () => { srcCursor = drawStandIn(); $("cursor-btn").textContent = "Use your own cursor PNG…"; $("cursor-btn").onclick = () => $("cursor-file").click(); render(); };
+    $("cursor-btn").onclick = useDefaultCursor;
     render();
   };
   img.src = URL.createObjectURL(f);
