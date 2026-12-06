@@ -10,7 +10,7 @@
 | `package/` | Copied into the zip as-is: installers, launchers, `CursorBeacon.ini`, `README.txt` |
 | `Makefile` | Builds the DLL and assembles the release zip |
 | `site/index.html` | The online preview/editor, a single static page deployed to GitHub Pages |
-| `site/img/` | Game screenshots: full size (`name.webp`, used 1:1 by the preview), 1280 px (`name-1280.webp`, gallery and README), `hero.webp` (the README's main image: the editor over a game screenshot) and `og.jpg` (1200×630 link preview) |
+| `site/img/` | Screenshots: full size (`name.webp`, opened from the gallery), `name-1280.webp` and `name-640.webp` (gallery, README and hero background, picked by screen size), `scene-*.webp` (800×450 crops used by the preview), `hero.webp` (the README's main image) and `og.jpg` (1200×630 link preview) |
 | `LICENSE` | MIT license, shipped in the zip as `LICENSE.txt` |
 | `.github/workflows/build.yml` | The CI pipeline, see [RELEASE.md](RELEASE.md) |
 | `.gitattributes` | Keeps Windows files (`.bat`, `.ps1`, `.ini`, `README.txt`) at CRLF and shell scripts at LF |
@@ -114,9 +114,14 @@ integer maths, so its output is pixel-identical to the DLL's. The default cursor
 redraw of the in-game cursor, not the game's own image. Visitors can load their own cursor PNG
 or a screenshot as the background.
 
-The game scenes are the screenshots in `site/img/`, drawn at 1:1 pixels so the cursor's size
-compared with the game is realistic. `SCENES` in the page sets which part of each screenshot is
-shown; it's chosen so the cursor captured in the screenshot stays out of view.
+The game scenes are 800×450 crops of the screenshots (`site/img/scene-*.webp`), drawn at 1:1
+pixels so the cursor's size compared with the game is realistic. Each crop is chosen so the
+cursor captured in the screenshot stays out of view, and 800×450 covers the widest preview.
+
+**Loading:** the page loads as little as possible up front. The scene crop loads when the editor
+gets near the screen, the gallery images when the Screenshots section does, and the GitHub
+release lookup when the Apply or Install section does (and it's cached for an hour). Phones get
+640 px images.
 
 If you change those C functions, the colour names or the setting limits, update the page to
 match.

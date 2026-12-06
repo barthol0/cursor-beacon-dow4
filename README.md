@@ -7,10 +7,7 @@
 [![Build](https://img.shields.io/github/actions/workflow/status/barthol0/cursor-beacon-dow4/build.yml)](https://github.com/barthol0/cursor-beacon-dow4/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**[⬇ Download](https://github.com/barthol0/cursor-beacon-dow4/releases/latest)** ·
-**[🌐 Website](https://barthol0.github.io/cursor-beacon-dow4/)** ·
 **[🎨 Settings editor](https://barthol0.github.io/cursor-beacon-dow4/#preview)** ·
-**[⌨ Commands for your system](https://barthol0.github.io/cursor-beacon-dow4/#apply)** ·
 **[🐞 Report a bug](https://github.com/barthol0/cursor-beacon-dow4/issues)**
 
 [![CursorBeacon: the settings editor next to the recoloured attack cursor in Dawn of War IV](site/img/hero-1280.webp)](https://barthol0.github.io/cursor-beacon-dow4/)
@@ -195,13 +192,11 @@ Dawn of War IV with CursorBeacon, in cyan (`Color=#00E1FF`, `Scale=1.5`, `Outlin
 including the attack cursor. Click an image for full size, or
 [try your own settings on these scenes](https://barthol0.github.io/cursor-beacon-dow4/#preview).
 
-| Battle, cyan | Attack cursor, yellow |
-| --- | --- |
-| [![Dawn of War IV battle with the cyan CursorBeacon cursor](site/img/battle-1280.webp)](site/img/battle.webp) | [![Dawn of War IV battle with the yellow attack cursor](site/img/attack-1280.webp)](site/img/attack.webp) |
+[![Dawn of War IV battle with the yellow attack cursor](site/img/attack-1280.webp)](site/img/attack.webp)
 
-| Main menu, cyan | Loading screen, cyan | Loading screen, yellow |
-| --- | --- | --- |
-| [![Dawn of War IV main menu with CursorBeacon](site/img/menu-1280.webp)](site/img/menu.webp) | [![Dawn of War IV loading screen with the cyan cursor](site/img/loading-1280.webp)](site/img/loading.webp) | [![Dawn of War IV loading screen with the yellow cursor](site/img/loading-yellow-1280.webp)](site/img/loading-yellow.webp) |
+[![Dawn of War IV main menu with the cyan cursor](site/img/menu-1280.webp)](site/img/menu.webp)
+
+[![Dawn of War IV loading screen with the yellow cursor](site/img/loading-yellow-1280.webp)](site/img/loading-yellow.webp)
 
 ## Uninstall
 
