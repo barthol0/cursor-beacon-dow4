@@ -28,6 +28,10 @@ die()  { printf '  %s%s%s\n' "$c_err" "$*" "$c_0"; exit 1; }
 echo
 printf '  %sCursorBeacon for Dawn of War IV%s\n' "$c_hi" "$c_0"
 printf '  %s-------------------------------%s\n' "$c_hi" "$c_0"
+if [ "$(uname -s)" = "Darwin" ]; then
+  warn "macOS hasn't been tested yet, but it should work the same as on Linux."
+  warn "Please report how it goes: https://github.com/barthol0/cursor-beacon-dow4/issues"
+fi
 
 # ---------------------------------------------------------------- find game
 steam_libraries() {

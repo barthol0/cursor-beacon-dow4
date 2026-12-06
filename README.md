@@ -22,7 +22,8 @@ cursors bigger or give them an outline.
 
 - Recolour every in-game cursor to any colour you like (`#RRGGBB` or a colour name)
 - Optional **Scale** (up to 4×) and **Outline** (1–4 px, any colour)
-- Works on **Windows**, **Linux / Steam Deck** (Proton) and **macOS** (CrossOver / Whisky)
+- Works on **Windows** and **Linux / Steam Deck** (Proton). **macOS** (CrossOver / Whisky) should
+  work the same way but hasn't been tested yet
 - One-click installers that find the game in your Steam libraries for you
 - No BepInEx needed, and it works alongside other mods
 - Never reads or writes game memory, files or network traffic
@@ -72,6 +73,10 @@ commands that download and install in one go.
 4. Return to Gaming Mode and play.
 
 **macOS (CrossOver / Whisky)**
+
+> Not tested on macOS yet. It uses the same Wine setup as Linux, so it should work. If you try
+> it, please [let us know how it went](https://github.com/barthol0/cursor-beacon-dow4/issues), whether it works or not.
+
 1. Start the game once in your bottle and quit.
 2. Double-click `Install - macOS.command`. The first time, right-click it → **Open** to get past
    Gatekeeper. Or run `bash CursorBeacon/files/install.sh` in Terminal.

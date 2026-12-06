@@ -14,6 +14,9 @@ INSTALL (double-click)
                                 (or run  files/install.sh  in a terminal)
   macOS (CrossOver / Whisky) .. Install - macOS.command
                                 (first time: right-click > Open)
+                                Not tested on macOS yet, but it uses the
+                                same Wine setup as Linux and should work.
+                                Please report how it goes (link below).
 
 The installer finds the game in your Steam libraries on its own. If it can't,
 it asks for the folder - or drag the game folder onto the installer.
