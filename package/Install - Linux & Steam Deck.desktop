@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Install CursorBeacon (Dawn of War IV)
+Comment=Installs the CursorBeacon mod into Dawn of War IV
+Exec=bash -c "exec bash \\"\\$(dirname \\"\\$0\\")/files/launch.sh\\"" %k
+Icon=input-mouse
+Terminal=true

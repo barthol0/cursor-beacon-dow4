@@ -1,0 +1,62 @@
+CursorBeacon for Warhammer 40,000: Dawn of War IV
+=================================================
+Recolours the game's mouse cursors so they're easy to see. Every cursor keeps
+its shape and still changes on hover (attack, move, etc.) - only the colour
+changes. Optionally make them bigger or add an outline.
+
+No BepInEx needed, and it works alongside other mods, BepInEx ones included.
+
+
+INSTALL (double-click)
+----------------------
+  Windows ..................... Install - Windows.bat
+  Linux / Steam Deck .......... Install - Linux & Steam Deck.desktop
+                                (or run  files/install.sh  in a terminal)
+  macOS (CrossOver / Whisky) .. Install - macOS.command
+                                (first time: right-click > Open)
+
+The installer finds the game in your Steam libraries on its own. If it can't,
+it asks for the folder - or drag the game folder onto the installer.
+Close the game before installing.
+
+Linux / Steam Deck / macOS: the installer also tells Proton/Wine to load the
+mod for this game only, so no launch options are needed. If the game has never
+been started it will ask you to launch it once, or offers this launch option:
+    WINEDLLOVERRIDES="version=n,b" %command%
+
+
+CHANGE THE COLOUR
+-----------------
+Open  <game folder>/CursorBeacon/CursorBeacon.ini  and set e.g.
+    Color=#00FF66        (any #RRGGBB, or yellow/green/cyan/magenta/pink/red/...)
+Save and restart the game. Optional: Scale=1.5 and Outline=1 for extra visibility.
+
+
+TROUBLESHOOTING
+---------------
+Check  <game folder>/CursorBeacon/CursorBeacon.log
+  * No CursorBeacon folder/log at all -> the mod isn't loading
+        (Linux/macOS: add the launch option above).
+  * "Hooked game window" but no "Recoloured a game cursor" lines
+        -> please report it and attach the log (link below).
+  * Turn it off without uninstalling: Enabled=0 in CursorBeacon.ini.
+
+
+UNINSTALL
+---------
+  Uninstall - Windows.bat / Uninstall - Linux & Steam Deck.desktop /
+  Uninstall - macOS.command   (or  files/install.sh --uninstall)
+
+
+HOW IT WORKS / SAFETY
+---------------------
+A small version.dll that Windows (and Wine) loads with the game. It forwards all
+real version.dll calls to the system copy. Whenever the game shows a cursor, the
+mod makes a recoloured copy of that exact cursor and shows it instead. It doesn't
+read or change game memory, files or network traffic, so it doesn't affect
+gameplay. Source code is in the  source  folder.
+
+
+BUGS / UPDATES
+--------------
+  https://github.com/barthol0/cursor-beacon-dow4

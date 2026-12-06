@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Uninstall CursorBeacon (Dawn of War IV)
+Exec=bash -c "exec bash \\"\\$(dirname \\"\\$0\\")/files/launch.sh\\" --uninstall" %k
+Icon=input-mouse
+Terminal=true
