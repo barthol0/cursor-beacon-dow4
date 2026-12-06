@@ -23,6 +23,15 @@ Steps, on Ubuntu 24.04:
 
 The workflow needs `contents: write` permission for step 6. That's set in the workflow file.
 
+## GitHub Pages
+
+`.github/workflows/pages.yml` publishes `site/` to
+<https://barthol0.github.io/cursor-beacon-dow4/>. It runs on pushes to `master`/`main` that
+change `site/` or the workflow itself, and can also be started by hand from the Actions tab.
+
+**One-time setup:** in the repo on GitHub, go to **Settings → Pages → Build and deployment →
+Source** and choose **GitHub Actions**. Until you do, the deploy step fails.
+
 ## Publishing a release
 
 1. Bump the version in the log line in `src/cursorbeacon.c` (see [BUILD.md](BUILD.md#versioning)).

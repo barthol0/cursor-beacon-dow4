@@ -9,6 +9,7 @@
 | `src/BUILD.txt` | One-line build command, shipped in the zip's `source/` folder |
 | `package/` | Copied into the zip as-is: installers, launchers, `CursorBeacon.ini`, `README.txt` |
 | `Makefile` | Builds the DLL and assembles the release zip |
+| `site/index.html` | The online preview/editor, a single static page deployed to GitHub Pages |
 | `LICENSE` | MIT license, shipped in the zip as `LICENSE.txt` |
 | `.github/workflows/build.yml` | The CI pipeline, see [RELEASE.md](RELEASE.md) |
 | `.gitattributes` | Keeps Windows files (`.bat`, `.ps1`, `.ini`, `README.txt`) at CRLF and shell scripts at LF |
@@ -103,6 +104,26 @@ x86_64-w64-mingw32-objdump -p build/version.dll | grep 'DLL Name'
 # installer syntax
 bash -n package/files/install.sh package/files/launch.sh
 ```
+
+## Online preview
+
+`site/index.html` is a self-contained page with no build step and no dependencies. It ports
+`tint()`, `resize()` and `outline()` from `src/cursorbeacon.c` to JavaScript with the same
+integer maths, so its output is pixel-identical to the DLL's. The default cursor is a vector
+redraw of the in-game cursor, not the game's own image. Visitors can load their own cursor PNG
+or a screenshot as the background.
+
+If you change those C functions, the colour names or the setting limits, update the page to
+match.
+
+To try it locally:
+
+```bash
+python3 -m http.server -d site 8000   # then open http://localhost:8000
+```
+
+It's deployed by `.github/workflows/pages.yml` on every push to `master` that touches `site/`.
+See [RELEASE.md](RELEASE.md#github-pages).
 
 ## Versioning
 

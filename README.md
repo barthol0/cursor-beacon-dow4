@@ -14,6 +14,9 @@ cursors bigger or give them an outline.
 - No BepInEx needed, and it works alongside other mods
 - Never reads or writes game memory, files or network traffic
 
+**[Try colours in your browser →](https://barthol0.github.io/cursor-beacon-dow4/)** Pick a colour,
+strength, scale and outline, see the result on the cursor, and copy the settings for your ini.
+
 > **Status:** v1.1 is early. The recolouring works while the mouse is still. v1.1 adds the fix
 > for the cursor reverting while it moves, but that fix hasn't been tested in the game yet.
 > Bug reports with your `CursorBeacon.log` are very welcome.
@@ -55,6 +58,10 @@ Edit `<game folder>/CursorBeacon/CursorBeacon.ini`, save, and restart the game.
 | `File` / `FileSize` | | Cursor file (and size) for `Mode=file` |
 | `ForceVisible` | `0` | `1` = show the pointer even when the game hides it |
 | `Enabled` | `1` | `0` = turn the mod off without uninstalling |
+
+To try settings before starting the game, use the
+[online preview](https://barthol0.github.io/cursor-beacon-dow4/). It gives you the lines to
+paste into the ini.
 
 A setup that shows up well on most maps:
 

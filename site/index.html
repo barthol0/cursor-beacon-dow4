@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CursorBeacon Preview</title>
+<meta name="description" content="Try CursorBeacon colours, scale and outline for the Dawn of War IV cursor, then copy the settings into CursorBeacon.ini.">
+<style>
+  :root {
+    --bg: #0f1012;
+    --panel: #17191c;
+    --line: #2a2d32;
+    --text: #e6e6e6;
+    --muted: #9a9ea6;
+    --accent: #ffee00;
+    --radius: 8px;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  header, main, footer { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+  header { padding-top: 28px; padding-bottom: 8px; }
+  h1 { margin: 0; font-size: 26px; letter-spacing: .3px; }
+  h1 span { color: var(--accent); }
+  header p { margin: 6px 0 0; color: var(--muted); }
+  main {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 20px;
+    padding-top: 16px;
+    padding-bottom: 24px;
+  }
+  @media (max-width: 820px) { main { grid-template-columns: 1fr; } }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+  .card h2 { margin: 0 0 12px; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+  .field { margin-bottom: 16px; }
+  .field:last-child { margin-bottom: 0; }
+  label { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 6px; }
+  label output { font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  input[type=color] { width: 44px; height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: none; cursor: pointer; }
+  input[type=text], select {
+    flex: 1; min-width: 0; height: 34px; padding: 0 10px;
+    background: #0c0d0f; color: var(--text); border: 1px solid var(--line); border-radius: 6px;
+    font: inherit;
+  }
+  input[type=text] { font-family: ui-monospace, Consolas, monospace; text-transform: uppercase; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .swatches button {
+    width: 26px; height: 26px; border-radius: 50%; border: 2px solid #0008; cursor: pointer; padding: 0;
+  }
+  .swatches button[aria-pressed=true] { outline: 2px solid var(--text); outline-offset: 1px; }
+  .hint { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+  button.ghost {
+    background: #0c0d0f; color: var(--text); border: 1px solid var(--line); border-radius: 6px;
+    height: 34px; padding: 0 12px; font: inherit; cursor: pointer;
+  }
+  button.ghost:hover { border-color: #444a52; }
+
+  .stage {
+    position: relative; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line);
+    aspect-ratio: 16 / 9; background: #000;
+  }
+  .stage canvas.scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .stage .tag {
+    position: absolute; left: 10px; top: 10px; padding: 3px 8px; border-radius: 4px;
+    background: #000a; color: #ddd; font-size: 12px; pointer-events: none;
+  }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .zoom {
+    display: grid; place-items: center; min-height: 190px; border-radius: var(--radius);
+    border: 1px solid var(--line); position: relative; overflow: hidden;
+    background-color: #1b1d20;
+    background-image: linear-gradient(45deg, #222 25%, transparent 25%, transparent 75%, #222 75%),
+                      linear-gradient(45deg, #222 25%, transparent 25%, transparent 75%, #222 75%);
+    background-size: 16px 16px; background-position: 0 0, 8px 8px;
+  }
+  .zoom canvas { image-rendering: pixelated; }
+  .zoom .tag { position: absolute; left: 8px; top: 8px; font-size: 12px; color: var(--muted); }
+  .zoom .size { position: absolute; right: 8px; bottom: 6px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  pre {
+    margin: 0; padding: 12px; background: #0c0d0f; border: 1px solid var(--line); border-radius: 6px;
+    font: 14px/1.5 ui-monospace, Consolas, monospace; overflow-x: auto;
+  }
+  .ini-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .ini-head span { color: var(--muted); font-size: 13px; }
+  .stack > * + * { margin-top: 20px; }
+  footer { color: var(--muted); font-size: 12.5px; padding-bottom: 32px; }
+  footer a { color: var(--text); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Cursor<span>Beacon</span> preview</h1>
+  <p>Try colours, scale and outline for the Dawn of War IV cursor, then copy the settings into <code>CursorBeacon.ini</code>. Move your mouse over the scene to use the recoloured cursor.</p>
+</header>
+
+<main>
+  <div class="stack">
+    <section class="card" aria-labelledby="h-settings">
+      <h2 id="h-settings">Settings</h2>
+
+      <div class="field">
+        <label for="hex">Color</label>
+        <div class="row">
+          <input type="color" id="picker" value="#ffee00" aria-label="Pick a colour">
+          <input type="text" id="hex" value="#FFEE00" maxlength="7" spellcheck="false" autocomplete="off">
+        </div>
+        <div class="swatches" id="swatches" aria-label="Colour names the mod understands"></div>
+      </div>
+
+      <div class="field">
+        <label for="strength">Strength <output id="strength-out">100</output></label>
+        <input type="range" id="strength" min="0" max="100" step="5" value="100">
+      </div>
+
+      <div class="field">
+        <label for="scale">Scale <output id="scale-out">1.0</output></label>
+        <input type="range" id="scale" min="0.5" max="4" step="0.1" value="1">
+      </div>
+
+      <div class="field">
+        <label for="outline">Outline <output id="outline-out">off</output></label>
+        <input type="range" id="outline" min="0" max="4" step="1" value="0">
+      </div>
+
+      <div class="field">
+        <label for="ohex">OutlineColor</label>
+        <div class="row">
+          <input type="color" id="opicker" value="#000000" aria-label="Pick an outline colour">
+          <input type="text" id="ohex" value="#000000" maxlength="7" spellcheck="false" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="field">
+        <button class="ghost" id="reset" type="button">Reset to defaults</button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="h-ini">
+      <div class="ini-head">
+        <h2 id="h-ini" style="margin:0">CursorBeacon.ini</h2>
+        <button class="ghost" id="copy" type="button">Copy</button>
+      </div>
+      <pre id="ini"></pre>
+      <p class="hint">Paste over the matching lines in <code>&lt;game&gt;/DawnOfWar4/CursorBeacon/CursorBeacon.ini</code>, save, and restart the game.</p>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section aria-labelledby="h-scene">
+      <h2 id="h-scene" class="sr">Scene</h2>
+      <div class="stage" id="stage">
+        <canvas class="scene" id="scene"></canvas>
+        <span class="tag" id="stage-tag">Hover here to try the cursor</span>
+      </div>
+      <div class="row" style="margin-top:10px; flex-wrap:wrap">
+        <select id="bg" aria-label="Background">
+          <option value="battle">Background: night battlefield</option>
+          <option value="black">Background: black</option>
+          <option value="mud">Background: mud and ash</option>
+          <option value="snow">Background: snow</option>
+          <option value="upload">Background: your screenshot…</option>
+        </select>
+        <button class="ghost" id="cursor-btn" type="button">Use your own cursor PNG…</button>
+        <input type="file" id="bg-file" accept="image/*" hidden>
+        <input type="file" id="cursor-file" accept="image/png,image/*" hidden>
+      </div>
+
+      <div class="compare">
+        <div class="zoom"><span class="tag">Original</span><canvas id="z-orig"></canvas><span class="size" id="s-orig"></span></div>
+        <div class="zoom"><span class="tag">CursorBeacon</span><canvas id="z-new"></canvas><span class="size" id="s-new"></span></div>
+      </div>
+      <p class="hint">The zoomed views are 4× size. The scene shows the cursor at its real size.</p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <p>The recolouring here uses the same maths as the mod's <code>version.dll</code>: brightness-based tint, then bilinear scale, then outline. The default cursor is a redrawn stand-in for the in-game one; load your own PNG for an exact match.
+  <a href="https://github.com/barthol0/cursor-beacon-dow4">CursorBeacon on GitHub</a>.</p>
+  <p>Unofficial fan-made mod, not affiliated with or endorsed by Games Workshop Limited or King Art Games. Warhammer, Warhammer 40,000, Dawn of War and Games Workshop are ®, ™ and/or © Games Workshop Limited.</p>
+</footer>
+
+<script>
+"use strict";
+
+// Same names and values as parse_colour() in src/cursorbeacon.c
+const NAMES = {
+  yellow: "#FFEE00", green: "#00FF66", cyan: "#00E6FF", magenta: "#FF28DC", pink: "#FF6EC7",
+  red: "#FF2020", orange: "#FF8C00", white: "#FFFFFF", blue: "#2E7DFF", lime: "#9DFF00",
+};
+const DEFAULTS = { color: "#FFEE00", strength: 100, scale: 1, outline: 0, ocolor: "#000000" };
+const ZOOM = 4;
+
+const $ = (id) => document.getElementById(id);
+const hexToRgb = (h) => { const v = parseInt(h.slice(1), 16); return [v >> 16 & 255, v >> 8 & 255, v & 255]; };
+const validHex = (h) => /^#[0-9a-f]{6}$/i.test(h);
+
+// ------------------------------------------------------------------ the maths
+// Ported from tint(), resize() and outline() in src/cursorbeacon.c, same integer maths.
+// Images are { w, h, px: Uint8ClampedArray RGBA }.
+
+function tint(im, [tr, tg, tb], s) {
+  const p = im.px, n = im.w * im.h;
+  const lum = (i) => Math.floor((p[i] * 299 + p[i + 1] * 587 + p[i + 2] * 114) / 1000);
+  let lmax = 1;
+  for (let i = 0; i < n * 4; i += 4) if (p[i + 3] >= 32) lmax = Math.max(lmax, lum(i));
+  for (let i = 0; i < n * 4; i += 4) {
+    if (!p[i + 3]) continue;
+    const ln = Math.min(255, Math.floor(lum(i) * 255 / lmax));
+    const r = Math.floor(tr * ln / 255), g = Math.floor(tg * ln / 255), b = Math.floor(tb * ln / 255);
+    p[i]     = Math.floor((p[i]     * (100 - s) + r * s) / 100);
+    p[i + 1] = Math.floor((p[i + 1] * (100 - s) + g * s) / 100);
+    p[i + 2] = Math.floor((p[i + 2] * (100 - s) + b * s) / 100);
+  }
+}
+
+function resize(im, nw, nh) {
+  const { w, h, px } = im, dst = new Uint8ClampedArray(nw * nh * 4);
+  for (let y = 0; y < nh; y++) {
+    const fy = Math.max(0, Math.floor((2 * y + 1) * h * 256 / (2 * nh)) - 128);
+    const y0 = fy >> 8, wy = fy & 255, y1 = y0 + 1 < h ? y0 + 1 : y0;
+    for (let x = 0; x < nw; x++) {
+      const fx = Math.max(0, Math.floor((2 * x + 1) * w * 256 / (2 * nw)) - 128);
+      const x0 = fx >> 8, wx = fx & 255, x1 = x0 + 1 < w ? x0 + 1 : x0;
+      const q = [(y0 * w + x0) * 4, (y0 * w + x1) * 4, (y1 * w + x0) * 4, (y1 * w + x1) * 4];
+      const wt = [(256 - wx) * (256 - wy), wx * (256 - wy), (256 - wx) * wy, wx * wy];
+      let sa = 0, sr = 0, sg = 0, sb = 0;
+      for (let k = 0; k < 4; k++) {
+        const a = px[q[k] + 3];
+        sa += a * wt[k]; sr += px[q[k]] * a * wt[k]; sg += px[q[k] + 1] * a * wt[k]; sb += px[q[k] + 2] * a * wt[k];
+      }
+      const o = (y * nw + x) * 4;
+      if (sa) { dst[o] = Math.floor(sr / sa); dst[o + 1] = Math.floor(sg / sa); dst[o + 2] = Math.floor(sb / sa); dst[o + 3] = Math.floor(sa / 65536); }
+    }
+  }
+  return { w: nw, h: nh, px: dst };
+}
+
+function outline(im, r, [or, og, ob]) {
+  const { w, h, px } = im, nw = w + 2 * r, nh = h + 2 * r, dst = new Uint8ClampedArray(nw * nh * 4);
+  for (let y = 0; y < nh; y++) for (let x = 0; x < nw; x++) {
+    const sx = x - r, sy = y - r;
+    let oa = 0;
+    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      if (dx * dx + dy * dy > r * r + r) continue;
+      const u = sx + dx, v = sy + dy;
+      if (u < 0 || v < 0 || u >= w || v >= h) continue;
+      oa = Math.max(oa, px[(v * w + u) * 4 + 3]);
+    }
+    const inside = sx >= 0 && sy >= 0 && sx < w && sy < h, si = (sy * w + sx) * 4;
+    const as = inside ? px[si + 3] : 0;
+    const ao = Math.floor(oa * (255 - as) / 255), a = as + ao;
+    if (!a) continue;
+    const o = (y * nw + x) * 4;
+    dst[o]     = Math.floor(((inside ? px[si] : 0)     * as + or * ao) / a);
+    dst[o + 1] = Math.floor(((inside ? px[si + 1] : 0) * as + og * ao) / a);
+    dst[o + 2] = Math.floor(((inside ? px[si + 2] : 0) * as + ob * ao) / a);
+    dst[o + 3] = a;
+  }
+  return { w: nw, h: nh, px: dst };
+}
+
+// Same order and limits as tinted_for(): tint, then scale, then outline.
+function recolour(src, st) {
+  let im = { w: src.w, h: src.h, px: new Uint8ClampedArray(src.px) };
+  let hx = src.hx, hy = src.hy;
+  tint(im, hexToRgb(st.color), st.strength);
+  const s100 = Math.min(400, Math.max(50, Math.round(st.scale * 100)));
+  if (s100 !== 100) {
+    im = resize(im, Math.floor((im.w * s100 + 50) / 100), Math.floor((im.h * s100 + 50) / 100));
+    hx = Math.floor(hx * s100 / 100); hy = Math.floor(hy * s100 / 100);
+  }
+  if (st.outline) { im = outline(im, st.outline, hexToRgb(st.ocolor)); hx += st.outline; hy += st.outline; }
+  return { ...im, hx, hy };
+}
+
+// ------------------------------------------------------------------ the cursor
+// A redrawn stand-in for the in-game cursor: a thin blade arrow with a bright
+// white edge, a dark green-grey spine and a dark hollow, 32x32, hotspot at the tip.
+function drawStandIn() {
+  const c = document.createElement("canvas"); c.width = c.height = 32;
+  const g = c.getContext("2d");
+  const poly = (pts, fill) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fillStyle = fill; g.fill(); };
+
+  g.save();                                           // soft dark rim behind everything
+  g.shadowColor = "rgba(0,0,0,.9)"; g.shadowBlur = 1.5;
+  poly([[1, 1], [22.5, 19.5], [21.5, 21], [16, 20.5], [6.2, 11.5], [6.6, 20], [5.6, 25.5], [4, 27.5], [2.2, 25.5], [1.6, 13]], "rgba(8,10,9,.85)");
+  g.restore();
+
+  poly([[3.2, 7], [15.2, 19.2], [6.4, 19.4]], "rgba(14,18,16,.92)");              // dark hollow
+  const blade = g.createLinearGradient(1, 1, 22, 20);                                 // bright blade edge
+  blade.addColorStop(0, "#ffffff"); blade.addColorStop(.7, "#eef3f1"); blade.addColorStop(1, "#b9cfc8");
+  poly([[1, 1], [22.2, 19.6], [21.2, 20.6], [16.4, 20], [2.8, 6]], blade);
+  const spine = g.createLinearGradient(0, 4, 0, 27);                                  // dark spine
+  spine.addColorStop(0, "#3d5a4b"); spine.addColorStop(1, "#18261f");
+  poly([[1, 1], [3, 5.5], [4.6, 18.5], [5.4, 25], [4, 27], [2.6, 25], [1.8, 18.5]], spine);
+  poly([[3.6, 12.5], [4.6, 13], [5.2, 19.5], [4.9, 22.5], [4.1, 22.5]], "#a8c9a6"); // pale sliver
+
+  const d = g.getImageData(0, 0, 32, 32);
+  return { w: 32, h: 32, px: d.data, hx: 1, hy: 1 };
+}
+
+let srcCursor = drawStandIn();
+
+function toCanvas(im) {
+  const c = document.createElement("canvas"); c.width = im.w; c.height = im.h;
+  c.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(im.px), im.w, im.h), 0, 0);
+  return c;
+}
+
+// ------------------------------------------------------------------ backgrounds
+let bgImage = null;
+
+function drawScene(cv, kind) {
+  const w = cv.width, h = cv.height, g = cv.getContext("2d");
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  if (kind === "upload" && bgImage) {
+    const s = Math.max(w / bgImage.width, h / bgImage.height);
+    g.drawImage(bgImage, (w - bgImage.width * s) / 2, (h - bgImage.height * s) / 2, bgImage.width * s, bgImage.height * s);
+    return;
+  }
+  if (kind === "black") { g.fillStyle = "#000"; g.fillRect(0, 0, w, h); return; }
+  if (kind === "snow") {
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#d9dee3"); gr.addColorStop(1, "#aeb6bd");
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(255,255,255,${rnd() * .5})`; g.fillRect(rnd() * w, rnd() * h, 2, 2); }
+    return;
+  }
+  if (kind === "mud") {
+    g.fillStyle = "#2f2a20"; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 2600; i++) {
+      const v = 30 + rnd() * 50 | 0; g.fillStyle = `rgba(${v + 10},${v + 6},${v - 6},.55)`;
+      g.beginPath(); g.arc(rnd() * w, rnd() * h, 1 + rnd() * 9, 0, 7); g.fill();
+    }
+    return;
+  }
+  // night battlefield: near-black ground, blue-grey ridges, burning embers
+  const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#0b0d12"); gr.addColorStop(1, "#050506");
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 26; i++) {
+    g.strokeStyle = `rgba(70,80,100,${.08 + rnd() * .12})`; g.lineWidth = 1 + rnd() * 3;
+    g.beginPath(); let x = -20, y = rnd() * h; g.moveTo(x, y);
+    while (x < w + 20) { x += 30 + rnd() * 60; y += (rnd() - .5) * 40; g.lineTo(x, y); }
+    g.stroke();
+  }
+  for (let i = 0; i < 22; i++) {
+    const x = rnd() * w, y = rnd() * h, r = 6 + rnd() * 30;
+    const e = g.createRadialGradient(x, y, 0, x, y, r);
+    e.addColorStop(0, "rgba(255,120,40,.85)"); e.addColorStop(.35, "rgba(200,50,20,.45)"); e.addColorStop(1, "rgba(120,20,10,0)");
+    g.fillStyle = e; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  }
+}
+
+// ------------------------------------------------------------------ UI
+const state = { ...DEFAULTS };
+let lastBg = "battle";
+
+const swatches = $("swatches");
+for (const [name, hex] of Object.entries(NAMES)) {
+  const b = document.createElement("button");
+  b.type = "button"; b.title = `${name} (${hex})`; b.style.background = hex; b.dataset.hex = hex;
+  b.setAttribute("aria-label", name);
+  b.onclick = () => { state.color = hex; state.colorName = name; render(); };
+  swatches.appendChild(b);
+}
+
+function syncInputs() {
+  $("picker").value = state.color.toLowerCase();
+  if (document.activeElement !== $("hex")) $("hex").value = state.color;
+  $("opicker").value = state.ocolor.toLowerCase();
+  if (document.activeElement !== $("ohex")) $("ohex").value = state.ocolor;
+  $("strength").value = state.strength; $("strength-out").value = state.strength;
+  $("scale").value = state.scale; $("scale-out").value = state.scale.toFixed(1);
+  $("outline").value = state.outline; $("outline-out").value = state.outline ? `${state.outline} px` : "off";
+  for (const b of swatches.children) b.setAttribute("aria-pressed", String(b.dataset.hex === state.color.toUpperCase()));
+}
+
+function iniText() {
+  const name = Object.entries(NAMES).find(([, v]) => v === state.color.toUpperCase());
+  return [
+    `Color=${name ? name[0] : state.color.toUpperCase()}`,
+    `Strength=${state.strength}`,
+    `Scale=${state.scale.toFixed(1)}`,
+    `Outline=${state.outline}`,
+    `OutlineColor=${state.ocolor.toUpperCase()}`,
+  ].join("\n");
+}
+
+function showZoom(id, sizeId, im) {
+  const c = $(id), src = toCanvas(im);
+  c.width = im.w; c.height = im.h;
+  c.getContext("2d").drawImage(src, 0, 0);
+  const z = Math.min(ZOOM, Math.floor(180 / Math.max(im.w, im.h)) || 1);
+  c.style.width = `${im.w * z}px`; c.style.height = `${im.h * z}px`;
+  $(sizeId).textContent = `${im.w}×${im.h}${z !== ZOOM ? ` · ${z}×` : ""}`;
+}
+
+let cursorUrl = "";
+function render() {
+  syncInputs();
+  const out = recolour(srcCursor, state);
+  showZoom("z-orig", "s-orig", srcCursor);
+  showZoom("z-new", "s-new", out);
+  $("ini").textContent = iniText();
+
+  // the scene: original on the left, recoloured on the right, at real size
+  const cv = $("scene"), r = cv.getBoundingClientRect(), dpr = 1;
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  drawScene(cv, $("bg").value);
+  const g = cv.getContext("2d");
+  g.drawImage(toCanvas(srcCursor), Math.round(cv.width * .3) - srcCursor.hx, Math.round(cv.height * .5) - srcCursor.hy);
+  g.drawImage(toCanvas(out), Math.round(cv.width * .7) - out.hx, Math.round(cv.height * .5) - out.hy);
+  g.font = "12px system-ui, sans-serif"; g.fillStyle = "rgba(220,220,220,.7)"; g.textAlign = "center";
+  g.fillText("original", cv.width * .3, cv.height * .5 + 48);
+  g.fillText("CursorBeacon", cv.width * .7, cv.height * .5 + 48 + (out.h - 32));
+
+  // the live cursor while hovering (browsers only allow cursor images up to 128 px)
+  const big = out.w > 128 || out.h > 128;
+  cursorUrl = toCanvas(out).toDataURL("image/png");
+  $("stage").style.cursor = big ? "crosshair" : `url(${cursorUrl}) ${out.hx} ${out.hy}, auto`;
+  $("stage-tag").textContent = big ? "Too big for a browser cursor (max 128 px), the game is fine" : "Hover here to try the cursor";
+}
+
+$("picker").oninput = (e) => { state.color = e.target.value.toUpperCase(); render(); };
+$("hex").oninput = (e) => {
+  let v = e.target.value.trim(); if (v && v[0] !== "#") v = "#" + v;
+  const named = NAMES[v.slice(1).toLowerCase()];
+  if (named) v = named;
+  if (validHex(v)) { state.color = v.toUpperCase(); render(); }
+};
+$("hex").onblur = () => { $("hex").value = state.color; };
+$("opicker").oninput = (e) => { state.ocolor = e.target.value.toUpperCase(); render(); };
+$("ohex").oninput = (e) => {
+  let v = e.target.value.trim(); if (v && v[0] !== "#") v = "#" + v;
+  if (validHex(v)) { state.ocolor = v.toUpperCase(); render(); }
+};
+$("ohex").onblur = () => { $("ohex").value = state.ocolor; };
+$("strength").oninput = (e) => { state.strength = +e.target.value; render(); };
+$("scale").oninput = (e) => { state.scale = +e.target.value; render(); };
+$("outline").oninput = (e) => { state.outline = +e.target.value; render(); };
+$("reset").onclick = () => { Object.assign(state, DEFAULTS); render(); };
+
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText(iniText()); $("copy").textContent = "Copied"; }
+  catch { $("copy").textContent = "Select and copy"; }
+  setTimeout(() => { $("copy").textContent = "Copy"; }, 1500);
+};
+
+$("bg").onchange = (e) => {
+  if (e.target.value === "upload") { $("bg-file").click(); return; }
+  lastBg = e.target.value; render();
+};
+$("bg-file").onchange = (e) => {
+  const f = e.target.files[0];
+  if (!f) { $("bg").value = lastBg; return; }
+  const img = new Image();
+  img.onload = () => { bgImage = img; lastBg = "upload"; render(); };
+  img.src = URL.createObjectURL(f);
+};
+$("bg-file").addEventListener("cancel", () => { $("bg").value = lastBg; });
+
+$("cursor-btn").onclick = () => $("cursor-file").click();
+$("cursor-file").onchange = (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    const s = Math.min(1, 64 / Math.max(img.width, img.height));    // keep it cursor-sized
+    const w = Math.max(1, Math.round(img.width * s)), h = Math.max(1, Math.round(img.height * s));
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const g = c.getContext("2d"); g.drawImage(img, 0, 0, w, h);
+    srcCursor = { w, h, px: g.getImageData(0, 0, w, h).data, hx: 0, hy: 0 };
+    $("cursor-btn").textContent = "Back to the default cursor";
+    $("cursor-btn").onclick = () => { srcCursor = drawStandIn(); $("cursor-btn").textContent = "Use your own cursor PNG…"; $("cursor-btn").onclick = () => $("cursor-file").click(); render(); };
+    render();
+  };
+  img.src = URL.createObjectURL(f);
+  e.target.value = "";
+};
+
+new ResizeObserver(() => render()).observe($("stage"));
+render();
+</script>
+</body>
+</html>
