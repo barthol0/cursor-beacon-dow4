@@ -717,7 +717,7 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
     path_in_dir(logp, L"CursorBeacon.log");
     g_log = CreateFileW(logp, GENERIC_WRITE, FILE_SHARE_READ, NULL, CREATE_ALWAYS,
                         FILE_ATTRIBUTE_NORMAL, NULL);
-    tlog("CursorBeacon 1.1 loaded");
+    tlog("CursorBeacon 1.0.0 loaded");
 
     load_config();
     if (!g_enabled) { tlog("Disabled in CursorBeacon.ini"); return TRUE; }

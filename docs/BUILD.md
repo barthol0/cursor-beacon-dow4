@@ -10,6 +10,7 @@
 | `package/` | Copied into the zip as-is: installers, launchers, `CursorBeacon.ini`, `README.txt` |
 | `Makefile` | Builds the DLL and assembles the release zip |
 | `site/index.html` | The online preview/editor, a single static page deployed to GitHub Pages |
+| `site/img/` | Game screenshots used on the website and in the README |
 | `LICENSE` | MIT license, shipped in the zip as `LICENSE.txt` |
 | `.github/workflows/build.yml` | The CI pipeline, see [RELEASE.md](RELEASE.md) |
 | `.gitattributes` | Keeps Windows files (`.bat`, `.ps1`, `.ini`, `README.txt`) at CRLF and shell scripts at LF |
@@ -81,7 +82,7 @@ KERNEL32, USER32 and GDI32.
 4. Start the game and read `<game>/DawnOfWar4/CursorBeacon/CursorBeacon.log`. A working run:
 
    ```
-   CursorBeacon 1.1 loaded
+   CursorBeacon 1.0.0 loaded
    Redirected SetCursor in UnityPlayer.dll
    Hooked game window (class UnityWndClass)
    Intercepting the game's SetCursor calls
@@ -113,6 +114,10 @@ integer maths, so its output is pixel-identical to the DLL's. The default cursor
 redraw of the in-game cursor, not the game's own image. Visitors can load their own cursor PNG
 or a screenshot as the background.
 
+The game scenes are the screenshots in `site/img/`, drawn at 1:1 pixels so the cursor's size
+compared with the game is realistic. `SCENES` in the page sets which part of each screenshot is
+shown; it's chosen so the cursor captured in the screenshot stays out of view.
+
 If you change those C functions, the colour names or the setting limits, update the page to
 match.
 
@@ -127,14 +132,22 @@ See [RELEASE.md](RELEASE.md#github-pages).
 
 ## Versioning
 
+Versions follow [semantic versioning](https://semver.org): `MAJOR.MINOR.PATCH`.
+
+- **PATCH** (1.0.0 → 1.0.1): bug fixes only, nothing changes for users' settings.
+- **MINOR** (1.0.1 → 1.1.0): new features or settings, old ini files still work.
+- **MAJOR** (1.1.0 → 2.0.0): breaking changes, e.g. a setting renamed or removed.
+
 The version is set in one place, the log line in `src/cursorbeacon.c`:
 
 ```c
-tlog("CursorBeacon 1.1 loaded");
+tlog("CursorBeacon 1.0.0 loaded");
 ```
 
-The Makefile reads it from there for the zip name. To bump the version, change that line,
-commit, and tag (see [RELEASE.md](RELEASE.md)).
+The Makefile reads it from there (`make version` prints it) and uses it for the zip name. The
+build stops if the line doesn't hold a valid `X.Y.Z` version. Release tags are the same
+version with a `v` in front (`v1.0.0`), and CI refuses a tag that doesn't match the source.
+See [RELEASE.md](RELEASE.md).
 
 ## Installers
 
