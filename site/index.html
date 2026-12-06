@@ -7,7 +7,10 @@
 <meta name="description" content="CursorBeacon makes the Dawn of War IV cursor easy to see: recolour, resize and outline it. Free mod for Windows, Linux/Steam Deck and macOS, with a live preview.">
 <meta property="og:title" content="CursorBeacon: a visible cursor for Dawn of War IV">
 <meta property="og:description" content="Recolour, resize and outline Dawn of War IV's cursor so you never lose it. Free, open source, Windows, Linux/Steam Deck and macOS.">
-<meta property="og:image" content="https://barthol0.github.io/cursor-beacon-dow4/img/battle.webp">
+<meta property="og:image" content="https://barthol0.github.io/cursor-beacon-dow4/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Dawn of War IV battle with CursorBeacon">
 <meta property="og:url" content="https://barthol0.github.io/cursor-beacon-dow4/">
 <meta name="twitter:card" content="summary_large_image">
 <style>
@@ -58,7 +61,7 @@
   .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
   .hero::before {
     content: ""; position: absolute; inset: 0;
-    background: linear-gradient(90deg, #0f1012 30%, #0f1012cc 55%, #0f101255), url(img/battle.webp) center / cover;
+    background: linear-gradient(90deg, #0f1012 30%, #0f1012cc 55%, #0f101255), url(img/battle-1280.webp) center / cover;
   }
   .hero .wrap { position: relative; padding-top: 64px; padding-bottom: 64px; }
   .hero h1 { margin: 0; font-size: clamp(32px, 5vw, 52px); line-height: 1.05; letter-spacing: -.5px; }
@@ -315,15 +318,15 @@
     <p class="sub">Dawn of War IV with CursorBeacon. Click "Preview here" to try your settings on that scene.</p>
     <div class="shots">
       <figure>
-        <a href="img/battle.webp"><img src="img/battle.webp" alt="Dawn of War IV battle on a dusty map with an Ork army, with the cursor near the centre" loading="lazy" width="2000" height="1125"></a>
+        <a href="img/battle.webp"><img src="img/battle-1280.webp" alt="Dawn of War IV battle on a dusty map with an Ork army, with the cursor near the centre" loading="lazy" decoding="async" width="1280" height="720"></a>
         <figcaption>Battle <button class="btn small" data-scene="battle" type="button">Preview here</button></figcaption>
       </figure>
       <figure>
-        <a href="img/menu.webp"><img src="img/menu.webp" alt="Dawn of War IV main menu with a planet and asteroid field" loading="lazy" width="2000" height="1125"></a>
+        <a href="img/menu.webp"><img src="img/menu-1280.webp" alt="Dawn of War IV main menu with a planet and asteroid field" loading="lazy" decoding="async" width="1280" height="720"></a>
         <figcaption>Main menu <button class="btn small" data-scene="menu" type="button">Preview here</button></figcaption>
       </figure>
       <figure>
-        <a href="img/loading.webp"><img src="img/loading.webp" alt="Dawn of War IV loading screen with Space Marines fighting Orks" loading="lazy" width="2000" height="1125"></a>
+        <a href="img/loading.webp"><img src="img/loading-1280.webp" alt="Dawn of War IV loading screen with Space Marines fighting Orks" loading="lazy" decoding="async" width="1280" height="720"></a>
         <figcaption>Loading screen <button class="btn small" data-scene="loading" type="button">Preview here</button></figcaption>
       </figure>
     </div>

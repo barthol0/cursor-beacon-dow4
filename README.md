@@ -11,7 +11,7 @@
 **[🎨 Try colours online](https://barthol0.github.io/cursor-beacon-dow4/)** ·
 **[🐞 Report a bug](https://github.com/barthol0/cursor-beacon-dow4/issues)**
 
-![Dawn of War IV battle with CursorBeacon](site/img/battle.webp)
+[![Dawn of War IV battle with CursorBeacon](site/img/battle-1280.webp)](site/img/battle.webp)
 
 Dawn of War IV has no setting for cursor size or colour, and its themed cursors are easy to
 lose in a busy battle. CursorBeacon recolours the game's own cursors so they stand out. Each
@@ -88,7 +88,7 @@ Outline=1
 
 | Main menu | Loading screen |
 | --- | --- |
-| ![Dawn of War IV main menu with CursorBeacon](site/img/menu.webp) | ![Dawn of War IV loading screen with CursorBeacon](site/img/loading.webp) |
+| [![Dawn of War IV main menu with CursorBeacon](site/img/menu-1280.webp)](site/img/menu.webp) | [![Dawn of War IV loading screen with CursorBeacon](site/img/loading-1280.webp)](site/img/loading.webp) |
 
 ## Uninstall
 

@@ -10,7 +10,7 @@
 | `package/` | Copied into the zip as-is: installers, launchers, `CursorBeacon.ini`, `README.txt` |
 | `Makefile` | Builds the DLL and assembles the release zip |
 | `site/index.html` | The online preview/editor, a single static page deployed to GitHub Pages |
-| `site/img/` | Game screenshots used on the website and in the README |
+| `site/img/` | Game screenshots: full size (`name.webp`, used 1:1 by the preview), 1280 px (`name-1280.webp`, gallery and README) and `og.jpg` (1200×630 link preview) |
 | `LICENSE` | MIT license, shipped in the zip as `LICENSE.txt` |
 | `.github/workflows/build.yml` | The CI pipeline, see [RELEASE.md](RELEASE.md) |
 | `.gitattributes` | Keeps Windows files (`.bat`, `.ps1`, `.ini`, `README.txt`) at CRLF and shell scripts at LF |
