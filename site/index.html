@@ -149,6 +149,29 @@
   footer .links a { color: var(--text); text-decoration: none; }
   footer .links a:hover { color: var(--accent); }
   footer p { margin: 6px 0; max-width: 900px; }
+  details.adv { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 12px; }
+  details.adv summary { cursor: pointer; font-weight: 600; color: var(--muted); margin-bottom: 12px; }
+  details.adv[open] summary { color: var(--text); }
+  .check { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; justify-content: flex-start; }
+  .check input { margin-top: 3px; accent-color: var(--accent); }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .presets button { font-size: 13px; height: 30px; padding: 0 10px; }
+  input[type=number] { width: 90px; height: 34px; padding: 0 10px; background: #0c0d0f; color: var(--text); border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+  input.path { text-transform: none; }
+  pre.ini { max-height: 360px; overflow: auto; }
+  .warn { color: #ffcf66; font-size: 13px; margin: 8px 0 0; }
+  .platform-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .platform-bar select { flex: 0 1 260px; }
+  .cmd { margin-top: 14px; min-width: 0; }
+  select { max-width: 100%; }
+  #mode { width: 100%; }
+  .two > *, .editor > *, .steps > * { min-width: 0; }  /* long command lines scroll instead of widening the page */
+  .cmd-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .cmd-head b { font-size: 14px; }
+  .cmd-head span { color: var(--muted); font-size: 13px; }
+  .cmd pre { max-height: 300px; overflow: auto; white-space: pre; }
+  ol.plain { margin: 0; padding-left: 20px; color: #c6c9ce; }
+  ol.plain li + li { margin-top: 6px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>
 </head>
@@ -164,6 +187,7 @@
   <div class="wrap">
     <a class="brand" href="#top">Cursor<span>Beacon</span></a>
     <a class="link" href="#preview">Preview</a>
+    <a class="link" href="#apply">Apply settings</a>
     <a class="link" href="#install">Install</a>
     <a class="link" href="#screenshots">Screenshots</a>
     <a class="btn small" href="https://github.com/barthol0/cursor-beacon-dow4"><svg><use href="#i-gh"/></svg>GitHub</a>
@@ -189,12 +213,18 @@
 <section class="block" id="preview">
   <div class="wrap">
     <h2>Preview</h2>
-    <p class="sub">Pick your settings and see the result on the cursor over real game scenes. Move your mouse over the scene to use the recoloured cursor, then copy the lines into <code>CursorBeacon.ini</code>.</p>
+    <p class="sub">Pick your settings and see the result on the cursor over real game scenes. Move your mouse over the scene to use the recoloured cursor, then <a href="#apply">apply them</a> with one command or download the ready-made <code>CursorBeacon.ini</code>.</p>
 
     <div class="editor">
       <div class="stack">
         <section class="card" aria-labelledby="h-settings">
           <h3 id="h-settings">Settings</h3>
+          <div class="presets" aria-label="Presets">
+            <button class="btn" type="button" data-preset="default">Default</button>
+            <button class="btn" type="button" data-preset="screens">Cyan + magenta</button>
+            <button class="btn" type="button" data-preset="bold">Big green</button>
+            <button class="btn" type="button" data-preset="white">White + black edge</button>
+          </div>
           <div class="field">
             <label for="hex">Color</label>
             <div class="row">
@@ -222,16 +252,43 @@
               <input type="text" id="ohex" value="#000000" maxlength="7" spellcheck="false" autocomplete="off">
             </div>
           </div>
+          <details class="adv" id="adv">
+            <summary>Advanced</summary>
+            <div class="field">
+              <label for="mode">Mode</label>
+              <select id="mode">
+                <option value="tint">tint: recolour the game's cursors (default)</option>
+                <option value="system">system: use your OS pointer (loses hover shapes)</option>
+                <option value="file">file: use a .cur / .ani cursor file</option>
+              </select>
+            </div>
+            <div class="field" id="file-fields" hidden>
+              <label for="file">File</label>
+              <input type="text" id="file" class="path" spellcheck="false" autocomplete="off" placeholder="mycursor.cur">
+              <p class="hint" id="file-hint"></p>
+              <label for="filesize" style="margin-top:10px">FileSize <output>px, 0 = the file's own size</output></label>
+              <input type="number" id="filesize" min="0" max="256" step="1" value="0">
+            </div>
+            <div class="field">
+              <label class="check"><input type="checkbox" id="forcevisible"> <span><b>ForceVisible</b>: show the pointer even when the game hides it. Normally off.</span></label>
+            </div>
+            <div class="field">
+              <label class="check"><input type="checkbox" id="enabled" checked> <span><b>Enabled</b>: untick to turn the mod off without uninstalling.</span></label>
+            </div>
+          </details>
           <div class="field"><button class="btn small" id="reset" type="button">Reset to defaults</button></div>
         </section>
 
         <section class="card" aria-labelledby="h-ini">
           <div class="ini-head">
             <h3 id="h-ini" style="margin:0">CursorBeacon.ini</h3>
-            <button class="btn small" id="copy" type="button">Copy</button>
+            <div class="row">
+              <button class="btn small" id="copy" type="button">Copy</button>
+              <button class="btn small" id="download-ini" type="button"><svg><use href="#i-dl"/></svg>Download</button>
+            </div>
           </div>
-          <pre id="ini"></pre>
-          <p class="hint">Paste over the matching lines in <code>&lt;game&gt;/DawnOfWar4/CursorBeacon/CursorBeacon.ini</code>, save, and restart the game.</p>
+          <pre id="ini" class="ini"></pre>
+          <p class="hint">The complete file with your settings. Replace your <code>CursorBeacon.ini</code> with it, or use the <a href="#apply">commands for your system</a>, then restart the game.</p>
         </section>
       </div>
 
@@ -262,6 +319,28 @@
   </div>
 </section>
 
+<section class="block" id="apply">
+  <div class="wrap">
+    <h2>Apply your settings</h2>
+    <p class="sub">The mod reads <code>CursorBeacon.ini</code> when the game starts. These commands find it, write the settings you picked above, and show the log. Close the game first, then start it again afterwards.</p>
+    <div class="platform-bar">
+      <label for="platform" style="margin:0">Your system</label>
+      <select id="platform" class="platform-select" aria-label="Your system"></select>
+    </div>
+    <div class="two" style="margin-top:0">
+      <div class="card">
+        <h3>The easy way</h3>
+        <ol class="plain" id="manual-steps"></ol>
+      </div>
+      <div class="card">
+        <h3>Where the file is</h3>
+        <p class="hint" style="margin-top:0" id="where"></p>
+      </div>
+    </div>
+    <div id="apply-cmds"></div>
+  </div>
+</section>
+
 <section class="block" id="install">
   <div class="wrap">
     <h2>Install</h2>
@@ -270,7 +349,7 @@
     <div class="steps">
       <div class="card step">
         <h3>Download</h3>
-        <p>Get <code>CursorBeacon-DoW4-vX.Y.Z.zip</code> from the <a href="https://github.com/barthol0/cursor-beacon-dow4/releases/latest">latest release</a> and unzip it anywhere.</p>
+        <p>Get <a id="dl-direct" href="https://github.com/barthol0/cursor-beacon-dow4/releases/latest"><code id="dl-name">CursorBeacon-DoW4-vX.Y.Z.zip</code></a> from the <a href="https://github.com/barthol0/cursor-beacon-dow4/releases/latest">latest release</a> and unzip it anywhere.</p>
       </div>
       <div class="card step">
         <h3>Close the game</h3>
@@ -278,7 +357,7 @@
       </div>
       <div class="card step">
         <h3>Run the installer</h3>
-        <p>Double-click the installer for your system (table below). If it can't find the game, it asks for the folder.</p>
+        <p>Double-click the installer for your system, or run the command below. If it can't find the game, it asks for the folder.</p>
       </div>
       <div class="card step">
         <h3>Play</h3>
@@ -288,20 +367,18 @@
 
     <div class="two">
       <div class="card">
-        <h3>Which installer</h3>
-        <table>
-          <tr><th>Windows</th><td><code>Install - Windows.bat</code></td></tr>
-          <tr><th>Linux / Steam Deck</th><td><code>Install - Linux &amp; Steam Deck.desktop</code><br>or run <code>files/install.sh</code> in a terminal</td></tr>
-          <tr><th>macOS (CrossOver / Whisky)</th><td><code>Install - macOS.command</code><br>first time: right-click → Open</td></tr>
-        </table>
-        <p class="hint">On Linux and macOS the installer also tells Proton/Wine to load the mod for this game only, so no launch options are needed. If the game has never been started, launch it once first, or use this Steam launch option:</p>
-        <pre style="margin-top:8px">WINEDLLOVERRIDES="version=n,b" %command%</pre>
+        <div class="platform-bar" style="margin-bottom:8px">
+          <h3 style="margin:0">Installing on</h3>
+          <select class="platform-select" aria-label="Your system"></select>
+        </div>
+        <ol class="plain" id="install-steps"></ol>
+        <div id="install-cmds"></div>
       </div>
       <div class="card">
         <h3>Troubleshooting</h3>
         <ul>
-          <li>Check <code>&lt;game&gt;/DawnOfWar4/CursorBeacon/CursorBeacon.log</code>. It should end with <code>Recoloured a game cursor</code>.</li>
-          <li>No <code>CursorBeacon</code> folder or log at all: the mod isn't loading. On Linux/macOS, add the launch option.</li>
+          <li>Check <code>CursorBeacon.log</code> in the same folder as the ini (the <a href="#apply">log command</a> shows it). It should contain <code>Recoloured a game cursor</code>.</li>
+          <li>No <code>CursorBeacon</code> folder or log at all: the mod isn't loading. On Linux, Steam Deck and macOS, start the game once and run the installer again, or add the launch option <code>WINEDLLOVERRIDES="version=n,b" %command%</code> in Steam.</li>
           <li>Turn it off without uninstalling: set <code>Enabled=0</code> in the ini.</li>
           <li>Uninstall: run the matching <code>Uninstall</code> file. On Linux/macOS it also removes the Wine override.</li>
           <li>Still stuck? <a href="https://github.com/barthol0/cursor-beacon-dow4/issues">Open an issue</a> and attach the log.</li>
@@ -368,7 +445,18 @@ const NAMES = {
   yellow: "#FFEE00", green: "#00FF66", cyan: "#00E6FF", magenta: "#FF28DC", pink: "#FF6EC7",
   red: "#FF2020", orange: "#FF8C00", white: "#FFFFFF", blue: "#2E7DFF", lime: "#9DFF00",
 };
-const DEFAULTS = { color: "#FFEE00", strength: 100, scale: 1, outline: 0, ocolor: "#000000" };
+// Same defaults as package/CursorBeacon.ini
+const DEFAULTS = {
+  color: "#FFEE00", strength: 100, scale: 1, outline: 0, ocolor: "#000000",
+  mode: "tint", file: "", filesize: 0, forcevisible: false, enabled: true,
+};
+const PRESETS = {
+  default: {},
+  screens: { color: "#00E1FF", scale: 1.5, outline: 1, ocolor: "#FF00E5" },
+  bold:    { color: "#00FF66", scale: 1.5, outline: 2, ocolor: "#000000" },
+  white:   { color: "#FFFFFF", scale: 1.2, outline: 1, ocolor: "#000000" },
+};
+const REPO = "barthol0/cursor-beacon-dow4";
 const ZOOM = 4;
 
 const $ = (id) => document.getElementById(id);
@@ -551,17 +639,274 @@ function syncInputs() {
   $("scale").value = state.scale; $("scale-out").value = state.scale.toFixed(1);
   $("outline").value = state.outline; $("outline-out").value = state.outline ? `${state.outline} px` : "off";
   for (const b of swatches.children) b.setAttribute("aria-pressed", String(b.dataset.hex === state.color.toUpperCase()));
+  $("mode").value = state.mode;
+  $("file-fields").hidden = state.mode !== "file";
+  if (document.activeElement !== $("file")) $("file").value = state.file;
+  if (document.activeElement !== $("filesize")) $("filesize").value = state.filesize;
+  $("forcevisible").checked = state.forcevisible;
+  $("enabled").checked = state.enabled;
+  if (state.mode !== "tint" || state.forcevisible || !state.enabled) $("adv").open = true;  // never hide a changed setting
+}
+
+// ---- the ini file
+// The deployed site has a copy of package/CursorBeacon.ini (the pages workflow adds it), so the
+// generated file always matches the one the mod ships with: same comments, only values change.
+let iniTemplate = null;
+fetch("CursorBeacon.ini").then((r) => r.ok ? r.text() : null).then((t) => {
+  if (t && t.includes("[Cursor]")) { iniTemplate = t.replace(/\r\n/g, "\n"); renderText(); }
+}).catch(() => {});
+
+function iniValues() {
+  const name = Object.entries(NAMES).find(([, v]) => v === state.color.toUpperCase());
+  return {
+    Color: name ? name[0] : state.color.toUpperCase(),
+    Strength: String(state.strength),
+    Scale: state.scale.toFixed(1),
+    Outline: String(state.outline),
+    OutlineColor: state.ocolor.toUpperCase(),
+    Mode: state.mode,
+    File: state.mode === "file" ? state.file : "",
+    FileSize: String(state.mode === "file" ? state.filesize : 0),
+    ForceVisible: state.forcevisible ? "1" : "0",
+    Enabled: state.enabled ? "1" : "0",
+  };
 }
 
 function iniText() {
-  const name = Object.entries(NAMES).find(([, v]) => v === state.color.toUpperCase());
-  return [
-    `Color=${name ? name[0] : state.color.toUpperCase()}`,
-    `Strength=${state.strength}`,
-    `Scale=${state.scale.toFixed(1)}`,
-    `Outline=${state.outline}`,
-    `OutlineColor=${state.ocolor.toUpperCase()}`,
-  ].join("\n");
+  const v = iniValues();
+  if (!iniTemplate) {
+    return ["[Cursor]", ...Object.entries(v).map(([k, x]) => `${k}=${x}`)].join("\n") + "\n";
+  }
+  return iniTemplate.replace(/^(\w+)=.*$/gm, (line, key) => key in v ? `${key}=${v[key]}` : line);
+}
+
+// ---- platforms
+const PLATFORMS = {
+  windows: "Windows",
+  linux: "Linux",
+  deck: "Steam Deck",
+  macos: "macOS (CrossOver / Whisky)",
+};
+
+function detectPlatform() {
+  const ua = navigator.userAgent || "";
+  const p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
+  if (/Steam ?Deck|SteamOS|Valve Steam/i.test(ua)) return "deck";
+  if (/Win/i.test(p) || /Windows/i.test(ua)) return "windows";
+  if (/Mac/i.test(p) || /Mac OS X/i.test(ua)) return "macos";
+  if (/Linux|X11|CrOS/i.test(p + " " + ua)) return "linux";
+  return "windows";
+}
+const detected = detectPlatform();
+let platformChoice = "auto";
+try { platformChoice = localStorage.getItem("cb-platform") || "auto"; } catch {}
+if (platformChoice !== "auto" && !PLATFORMS[platformChoice]) platformChoice = "auto";
+const platform = () => platformChoice === "auto" ? detected : platformChoice;
+
+for (const sel of document.querySelectorAll(".platform-select")) {
+  sel.add(new Option(`Detect automatically (${PLATFORMS[detected]})`, "auto"));
+  for (const [k, label] of Object.entries(PLATFORMS)) sel.add(new Option(label, k));
+  sel.onchange = () => {
+    platformChoice = sel.value;
+    try { localStorage.setItem("cb-platform", platformChoice); } catch {}
+    renderText();
+  };
+}
+
+// ---- latest release (for the direct download link and the one-line installers)
+let release = null;
+fetch(`https://api.github.com/repos/${REPO}/releases/latest`).then((r) => r.ok ? r.json() : null).then((d) => {
+  const a = d && (d.assets || []).find((x) => /\.zip$/i.test(x.name));
+  if (!a) return;
+  release = { tag: d.tag_name, name: a.name, url: a.browser_download_url };
+  $("dl-name").textContent = a.name; $("dl-direct").href = a.url;
+  renderText();
+}).catch(() => {});
+
+const ZIP_URL = () => release ? release.url : `https://github.com/${REPO}/releases/latest`;
+const ZIP_NAME = () => release ? release.name : "CursorBeacon-DoW4.zip";
+
+// Commands that find CursorBeacon.ini, per platform
+const FIND = {
+  windows: [
+    `$steam = (Get-ItemProperty 'HKCU:\\Software\\Valve\\Steam').SteamPath -replace '/', '\\'`,
+    `$libs = @($steam) + ([regex]::Matches((Get-Content "$steam\\steamapps\\libraryfolders.vdf" -Raw), '"path"\\s+"([^"]+)"') | ForEach-Object { $_.Groups[1].Value -replace '\\\\\\\\', '\\' })`,
+    `$ini = $libs | Select-Object -Unique | ForEach-Object { Get-ChildItem "$_\\steamapps\\common" -Filter CursorBeacon.ini -Recurse -Depth 4 -ErrorAction SilentlyContinue } | Select-Object -First 1 -ExpandProperty FullName`,
+    `if ($ini) { "Found: $ini" } else { "CursorBeacon.ini not found. Run the installer first." }`,
+  ].join("\n"),
+  linux: [
+    `INI="$(cat ~/.steam/steam/steamapps/libraryfolders.vdf ~/.local/share/Steam/steamapps/libraryfolders.vdf ~/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/libraryfolders.vdf 2>/dev/null | awk -F'"' '$2=="path"{print $4}' | sort -u | while IFS= read -r lib; do find "$lib/steamapps/common" -maxdepth 5 -path '*/CursorBeacon/CursorBeacon.ini' 2>/dev/null; done | head -n 1)"`,
+    `echo "\${INI:-CursorBeacon.ini not found. Run the installer first.}"`,
+  ].join("\n"),
+  macos: [
+    `INI="$(find ~/Library/Application\\ Support/CrossOver/Bottles ~/Library/Containers/com.isaacmarovitz.Whisky/Bottles -path '*/CursorBeacon/CursorBeacon.ini' 2>/dev/null | head -n 1)"`,
+    `echo "\${INI:-CursorBeacon.ini not found. Run the installer first.}"`,
+  ].join("\n"),
+};
+FIND.deck = FIND.linux;
+
+function applyCmd(pf) {
+  const ini = iniText().replace(/\n$/, "");
+  if (pf === "windows") {
+    // the here-string's closing '@ has to start a line, so it isn't indented
+    return `${FIND.windows}\nif ($ini) {\n@'\n${ini}\n'@ | Set-Content -Path $ini -Encoding ASCII\n"Saved. Start the game to use the new settings."\n}`;
+  }
+  // awk adds Windows line endings, the format the game's ini reader expects
+  return `${FIND[pf]}\n[ -n "$INI" ] && awk '{ printf "%s\\r\\n", $0 }' > "$INI" <<'EOF' && echo "Saved. Start the game to use the new settings."\n${ini}\nEOF`;
+}
+
+const OPEN = {
+  windows: "notepad $ini",
+  linux: `xdg-open "$INI"`,
+  deck: `kate "$INI" || xdg-open "$INI"`,
+  macos: `open -e "$INI"`,
+};
+const LOG = {
+  windows: "Get-Content (Join-Path (Split-Path $ini) 'CursorBeacon.log')",
+  linux: `cat "\${INI%/*}/CursorBeacon.log"`,
+  deck: `cat "\${INI%/*}/CursorBeacon.log"`,
+  macos: `cat "\${INI%/*}/CursorBeacon.log"`,
+};
+const SHELL = {
+  windows: "PowerShell (Start menu → type PowerShell)",
+  linux: "a terminal",
+  deck: "Konsole in Desktop Mode",
+  macos: "Terminal",
+};
+
+function installCmd(pf, uninstall) {
+  const url = ZIP_URL(), name = ZIP_NAME();
+  if (pf === "windows") {
+    const dir = `$env:USERPROFILE\\Downloads\\CursorBeacon-DoW4`;
+    return [
+      uninstall ? null : `$zip = "$env:USERPROFILE\\Downloads\\${name}"`,
+      uninstall ? null : `Invoke-WebRequest '${url}' -OutFile $zip`,
+      uninstall ? null : `Expand-Archive $zip "${dir}" -Force`,
+      `& "${dir}\\CursorBeacon\\${uninstall ? "Uninstall" : "Install"} - Windows.bat"`,
+    ].filter(Boolean).join("\n");
+  }
+  const unzip = pf === "macos" ? `unzip -o "${name}"` : `python3 -m zipfile -e "${name}" .`;
+  return uninstall
+    ? `bash ~/Downloads/CursorBeacon/files/install.sh --uninstall`
+    : `cd ~/Downloads && curl -fLO '${url}' && ${unzip} && bash CursorBeacon/files/install.sh`;
+}
+
+const MANUAL = {
+  windows: [
+    "Close the game.",
+    "In Steam, right-click Dawn of War IV → Manage → Browse local files.",
+    "Open the folder with DawnOfWar4.exe, then the CursorBeacon folder.",
+    "Replace CursorBeacon.ini with the downloaded file (or open it in Notepad and paste the copied text).",
+    "Start the game.",
+  ],
+  linux: [
+    "Close the game.",
+    "In Steam, right-click Dawn of War IV → Manage → Browse local files.",
+    "Open the folder with DawnOfWar4.exe, then the CursorBeacon folder.",
+    "Replace CursorBeacon.ini with the downloaded file (or open it in a text editor and paste the copied text).",
+    "Start the game.",
+  ],
+  deck: [
+    "Switch to Desktop Mode: Steam button → Power → Switch to Desktop.",
+    "Open Steam, right-click Dawn of War IV → Manage → Browse local files.",
+    "Open the folder with DawnOfWar4.exe, then the CursorBeacon folder.",
+    "Replace CursorBeacon.ini with the downloaded file, or open it in Kate and paste the copied text.",
+    "Return to Gaming Mode and start the game.",
+  ],
+  macos: [
+    "Close the game.",
+    "In CrossOver or Whisky, open the bottle's C: drive and go to the Steam library folder (usually Program Files (x86)/Steam/steamapps/common).",
+    "Open the Dawn of War IV folder, the folder with DawnOfWar4.exe, then the CursorBeacon folder.",
+    "Replace CursorBeacon.ini with the downloaded file (or open it in TextEdit and paste the copied text).",
+    "Start the game.",
+  ],
+};
+const WHERE = {
+  windows: String.raw`<code>&lt;Steam library&gt;\steamapps\common\&lt;Dawn of War IV&gt;\…\CursorBeacon\CursorBeacon.ini</code>, next to <code>DawnOfWar4.exe</code>. The commands below search all your Steam libraries for it.`,
+  linux: `<code>&lt;Steam library&gt;/steamapps/common/&lt;Dawn of War IV&gt;/…/CursorBeacon/CursorBeacon.ini</code>, next to <code>DawnOfWar4.exe</code>. The commands below search your Steam libraries (native and Flatpak Steam) for it.`,
+  deck: `Same as on Linux: <code>&lt;Steam library&gt;/steamapps/common/&lt;Dawn of War IV&gt;/…/CursorBeacon/CursorBeacon.ini</code>. Games on a microSD card live under <code>/run/media/…/steamapps/common</code>; the commands below search all your libraries, SD card included.`,
+  macos: `Inside your CrossOver or Whisky bottle: <code>drive_c/…/steamapps/common/&lt;Dawn of War IV&gt;/…/CursorBeacon/CursorBeacon.ini</code>. The commands below search your bottles for it.`,
+};
+const FILE_HINT = {
+  windows: String.raw`A full path like <code>C:\Users\you\Cursors\big.cur</code>, or just a file name if you put the cursor file in the CursorBeacon folder.`,
+  linux: "Easiest: copy the .cur file into the CursorBeacon folder and enter just its name, e.g. <code>big.cur</code>.",
+  deck: "Easiest: copy the .cur file into the CursorBeacon folder and enter just its name, e.g. <code>big.cur</code>.",
+  macos: "Easiest: copy the .cur file into the CursorBeacon folder inside the bottle and enter just its name, e.g. <code>big.cur</code>.",
+};
+
+function cmdBlock(title, note, code) {
+  const wrap = document.createElement("div"); wrap.className = "cmd";
+  const head = document.createElement("div"); head.className = "cmd-head";
+  const left = document.createElement("div");
+  const b = document.createElement("b"); b.textContent = title; left.appendChild(b);
+  if (note) { const sp = document.createElement("span"); sp.textContent = " · " + note; left.appendChild(sp); }
+  const btn = document.createElement("button"); btn.className = "btn small"; btn.type = "button"; btn.textContent = "Copy";
+  btn.onclick = async () => {
+    try { await navigator.clipboard.writeText(code); btn.textContent = "Copied"; } catch { btn.textContent = "Select and copy"; }
+    setTimeout(() => { btn.textContent = "Copy"; }, 1500);
+  };
+  head.append(left, btn);
+  const pre = document.createElement("pre"); pre.textContent = code;
+  wrap.append(head, pre);
+  return wrap;
+}
+
+function fillList(el, items) {
+  el.replaceChildren(...items.map((t) => { const li = document.createElement("li"); li.textContent = t; return li; }));
+}
+
+const INSTALL_STEPS = {
+  windows: [
+    "Unzip the download and double-click Install - Windows.bat.",
+    "If Windows shows \"Windows protected your PC\", click More info → Run anyway.",
+    "If it can't write to the game folder, right-click the .bat → Run as administrator.",
+    "Uninstall: double-click Uninstall - Windows.bat.",
+  ],
+  linux: [
+    "Start the game once and quit, so Proton creates its prefix.",
+    "Unzip the download and double-click Install - Linux & Steam Deck.desktop (if asked, choose Trust / Allow launching), or use the command below.",
+    "No launch options are needed: the installer sets the Wine DLL override for this game only.",
+    "Uninstall: double-click Uninstall - Linux & Steam Deck.desktop, or use the uninstall command.",
+  ],
+  deck: [
+    "In Gaming Mode, start the game once and quit, so Proton creates its prefix.",
+    "Switch to Desktop Mode: Steam button → Power → Switch to Desktop.",
+    "Download the zip, extract it in Dolphin, and double-click Install - Linux & Steam Deck.desktop. Or open Konsole and use the command below.",
+    "Return to Gaming Mode and play. No launch options are needed.",
+  ],
+  macos: [
+    "Start the game once in CrossOver or Whisky and quit, so the bottle is set up.",
+    "Unzip the download and double-click Install - macOS.command. The first time, right-click it → Open to get past Gatekeeper. Or use the command below.",
+    "If the installer can't find your bottle, run it with the game folder: bash CursorBeacon/files/install.sh \"/path/to/Dawn of War IV\".",
+    "If the mod doesn't load, add a DLL override in the bottle's Wine configuration: version = native, builtin.",
+  ],
+};
+
+function renderText() {
+  const ini = iniText();
+  $("ini").textContent = ini;
+  const pf = platform();
+  for (const sel of document.querySelectorAll(".platform-select")) sel.value = platformChoice;
+
+  fillList($("manual-steps"), MANUAL[pf]);
+  $("where").innerHTML = WHERE[pf];
+  $("file-hint").innerHTML = FILE_HINT[pf];
+
+  const sh = SHELL[pf];
+  $("apply-cmds").replaceChildren(
+    cmdBlock("1. Find CursorBeacon.ini", `run in ${sh}`, FIND[pf]),
+    cmdBlock("2. Write your settings", "finds the file and saves everything you picked above", applyCmd(pf)),
+    cmdBlock("Open it in a text editor", "after step 1", OPEN[pf]),
+    cmdBlock("Show the log", "after step 1, once the game has started with the mod", LOG[pf]),
+  );
+
+  fillList($("install-steps"), INSTALL_STEPS[pf]);
+  $("install-cmds").replaceChildren(
+    cmdBlock("Download and install", `run in ${sh}${release ? ` · ${release.tag}` : ""}`, installCmd(pf, false)),
+    cmdBlock("Uninstall", pf === "windows" ? "uses the folder the install command created" : "uses the folder the install command created in Downloads", installCmd(pf, true)),
+  );
+  if (pf !== "windows") $("install-cmds").appendChild(
+    cmdBlock("Only if the mod doesn't load", "Steam → Dawn of War IV → Properties → Launch Options", 'WINEDLLOVERRIDES="version=n,b" %command%'));
 }
 
 function showZoom(id, sizeId, im) {
@@ -575,10 +920,12 @@ function showZoom(id, sizeId, im) {
 
 function render() {
   syncInputs();
-  const out = recolour(srcCursor, state);
+  // what the game would show: the mod off or a non-tint mode leaves the preview untouched
+  const tinting = state.enabled && state.mode === "tint";
+  const out = tinting ? recolour(srcCursor, state) : srcCursor;
   showZoom("z-orig", "s-orig", srcCursor);
   showZoom("z-new", "s-new", out);
-  $("ini").textContent = iniText();
+  renderText();
 
   // the scene: original on the left, recoloured on the right, at real size
   const cv = $("scene"), r = cv.getBoundingClientRect();
@@ -596,7 +943,12 @@ function render() {
   // the live cursor while hovering (browsers only allow cursor images up to 128 px)
   const big = out.w > 128 || out.h > 128;
   $("stage").style.cursor = big ? "crosshair" : `url(${toCanvas(out).toDataURL("image/png")}) ${out.hx} ${out.hy}, auto`;
-  $("stage-tag").textContent = big ? "Too big for a browser cursor (max 128 px); the game is fine" : "Hover here to try the cursor";
+  $("stage-tag").textContent =
+    !state.enabled ? "Enabled is off: the game shows its normal cursor"
+    : state.mode === "system" ? "Mode=system: the game uses your OS pointer, so there's nothing to preview"
+    : state.mode === "file" ? "Mode=file: the game uses your cursor file, so there's nothing to preview"
+    : big ? "Too big for a browser cursor (max 128 px); the game is fine"
+    : "Hover here to try the cursor";
 }
 
 $("picker").oninput = (e) => { state.color = e.target.value.toUpperCase(); render(); };
@@ -616,12 +968,27 @@ $("ohex").onblur = () => { $("ohex").value = state.ocolor; };
 $("strength").oninput = (e) => { state.strength = +e.target.value; render(); };
 $("scale").oninput = (e) => { state.scale = +e.target.value; render(); };
 $("outline").oninput = (e) => { state.outline = +e.target.value; render(); };
+$("mode").onchange = (e) => { state.mode = e.target.value; render(); };
+$("file").oninput = (e) => { state.file = e.target.value.replace(/[\r\n]/g, "").trim(); renderText(); };
+$("filesize").oninput = (e) => { const n = Math.round(+e.target.value); state.filesize = Number.isFinite(n) ? Math.min(256, Math.max(0, n)) : 0; renderText(); };
+$("forcevisible").onchange = (e) => { state.forcevisible = e.target.checked; render(); };
+$("enabled").onchange = (e) => { state.enabled = e.target.checked; render(); };
 $("reset").onclick = () => { Object.assign(state, DEFAULTS); render(); };
+document.querySelectorAll("[data-preset]").forEach((b) => {
+  b.onclick = () => { Object.assign(state, DEFAULTS, PRESETS[b.dataset.preset]); render(); };
+});
 
 $("copy").onclick = async () => {
   try { await navigator.clipboard.writeText(iniText()); $("copy").textContent = "Copied"; }
   catch { $("copy").textContent = "Select and copy"; }
   setTimeout(() => { $("copy").textContent = "Copy"; }, 1500);
+};
+$("download-ini").onclick = () => {
+  const blob = new Blob([iniText().replace(/\n/g, "\r\n")], { type: "text/plain" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "CursorBeacon.ini";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 
 $("bg").onchange = (e) => {

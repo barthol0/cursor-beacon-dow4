@@ -35,8 +35,10 @@ The workflow needs `contents: write` permission for step 6. That's set in the wo
 ## GitHub Pages
 
 `.github/workflows/pages.yml` publishes `site/` to
-<https://barthol0.github.io/cursor-beacon-dow4/>. It runs on pushes to `master`/`main` that
-change `site/` or the workflow itself, and can also be started by hand from the Actions tab.
+<https://barthol0.github.io/cursor-beacon-dow4/>, adding a copy of `package/CursorBeacon.ini`
+that the settings editor uses as its template. It runs on pushes to `master`/`main` that change
+`site/`, `package/CursorBeacon.ini` or the workflow itself, and can also be started by hand from
+the Actions tab.
 Other changes don't start it. A newer deploy cancels one that's still running.
 
 **One-time setup:** in the repo on GitHub, go to **Settings → Pages → Build and deployment →

@@ -121,7 +121,21 @@ shown; it's chosen so the cursor captured in the screenshot stays out of view.
 If you change those C functions, the colour names or the setting limits, update the page to
 match.
 
-To try it locally:
+**The ini file:** the editor builds the full `CursorBeacon.ini` from the real
+`package/CursorBeacon.ini`, keeping its comments and changing only the values. The pages
+workflow copies that file into the site at deploy time, so it's never duplicated in the repo.
+If you add or rename a setting, add it to `iniValues()` and the Advanced section in the page.
+
+**Platform commands:** the "Apply your settings" and install commands (`FIND`, `applyCmd`,
+`OPEN`, `LOG`, `installCmd` in the page) are also shown in the README's "Finding and editing the
+file" section. Keep the two in step. The one-line installers use the latest release's zip,
+looked up from the GitHub API when the page loads.
+
+To try it locally (the first command gives the page its ini template):
+
+```bash
+cp package/CursorBeacon.ini site/
+```
 
 ```bash
 python3 -m http.server -d site 8000   # then open http://localhost:8000

@@ -3,3 +3,4 @@ dist/
 *.dll
 *.zip
 *.log
+site/CursorBeacon.ini
