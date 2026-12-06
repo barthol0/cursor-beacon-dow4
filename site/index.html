@@ -156,7 +156,9 @@
   .presets button { font-size: 13px; height: 30px; padding: 0 10px; }
   input[type=number] { width: 90px; height: 34px; padding: 0 10px; background: #0c0d0f; color: var(--text); border: 1px solid var(--line); border-radius: 6px; font: inherit; }
   input.path { text-transform: none; }
-  pre.ini { max-height: 360px; overflow: auto; }
+  pre.ini { max-height: 420px; overflow: auto; }
+  .ini-card { margin-top: 20px; }
+  .ini-head { flex-wrap: wrap; gap: 8px; }
   .warn { color: #ffcf66; font-size: 13px; margin: 8px 0 0; }
   .platform-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px; }
   .platform-bar select { flex: 0 1 260px; }
@@ -168,6 +170,7 @@
   .cmd-head b { font-size: 14px; }
   .cmd-head span { color: var(--muted); font-size: 13px; }
   .cmd pre { max-height: 300px; overflow: auto; white-space: pre; }
+  pre { overflow-anchor: none; }  /* keep code boxes scrolled to the top when their text changes */
   ol.plain { margin: 0; padding-left: 20px; color: #c6c9ce; }
   ol.plain li + li { margin-top: 6px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -274,17 +277,6 @@
           <div class="field"><button class="btn small" id="reset" type="button">Reset to defaults</button></div>
         </section>
 
-        <section class="card" aria-labelledby="h-ini">
-          <div class="ini-head">
-            <h3 id="h-ini" style="margin:0">CursorBeacon.ini</h3>
-            <div class="row">
-              <button class="btn small" id="copy" type="button">Copy</button>
-              <button class="btn small" id="download-ini" type="button"><svg><use href="#i-dl"/></svg>Download</button>
-            </div>
-          </div>
-          <pre id="ini" class="ini"></pre>
-          <p class="hint">The complete file with your settings. Replace your <code>CursorBeacon.ini</code> with it, or use the <a href="#apply">commands for your system</a>, then restart the game.</p>
-        </section>
       </div>
 
       <div>
@@ -311,6 +303,18 @@
         <p class="hint">Game scenes are shown at 1:1 pixels, so the cursor size is true to the game. The zoomed views are 4×. The recolouring uses the same maths as the mod's <code>version.dll</code>, so the result is pixel-identical. The default cursor is a redraw of the in-game one; load your own PNG for an exact match.</p>
       </div>
     </div>
+
+    <section class="card ini-card" aria-labelledby="h-ini">
+      <div class="ini-head">
+        <h3 id="h-ini" style="margin:0">CursorBeacon.ini</h3>
+        <div class="row">
+          <button class="btn small" id="copy" type="button">Copy</button>
+          <button class="btn small" id="download-ini" type="button"><svg><use href="#i-dl"/></svg>Download</button>
+        </div>
+      </div>
+      <pre id="ini" class="ini"></pre>
+      <p class="hint">The complete file with your settings. Replace your <code>CursorBeacon.ini</code> with it, or use the <a href="#apply">commands for your system</a>, then restart the game.</p>
+    </section>
   </div>
 </section>
 
@@ -829,15 +833,30 @@ const FILE_HINT = {
   macos: "Easiest: copy the .cur file into the CursorBeacon folder inside the bottle and enter just its name, e.g. <code>big.cur</code>.",
 };
 
+// Fills a container with command blocks, reusing existing ones so updating the text doesn't
+// rebuild the page (which would reset scroll positions and make the page jump).
+function setBlocks(container, specs) {
+  const have = [...container.children];
+  const same = have.length === specs.length && have.every((el, i) => el.dataset.title === specs[i][0]);
+  if (!same) { container.replaceChildren(...specs.map((s) => cmdBlock(...s))); return; }
+  specs.forEach(([, note, code], i) => {
+    const el = have[i];
+    el.querySelector(".note").textContent = note ? " · " + note : "";
+    const pre = el.querySelector("pre");
+    if (pre.textContent !== code) pre.textContent = code;
+    el.code = code;
+  });
+}
+
 function cmdBlock(title, note, code) {
-  const wrap = document.createElement("div"); wrap.className = "cmd";
+  const wrap = document.createElement("div"); wrap.className = "cmd"; wrap.dataset.title = title; wrap.code = code;
   const head = document.createElement("div"); head.className = "cmd-head";
   const left = document.createElement("div");
   const b = document.createElement("b"); b.textContent = title; left.appendChild(b);
-  if (note) { const sp = document.createElement("span"); sp.textContent = " · " + note; left.appendChild(sp); }
+  const sp = document.createElement("span"); sp.className = "note"; sp.textContent = note ? " · " + note : ""; left.appendChild(sp);
   const btn = document.createElement("button"); btn.className = "btn small"; btn.type = "button"; btn.textContent = "Copy";
   btn.onclick = async () => {
-    try { await navigator.clipboard.writeText(code); btn.textContent = "Copied"; } catch { btn.textContent = "Select and copy"; }
+    try { await navigator.clipboard.writeText(wrap.code); btn.textContent = "Copied"; } catch { btn.textContent = "Select and copy"; }
     setTimeout(() => { btn.textContent = "Copy"; }, 1500);
   };
   head.append(left, btn);
@@ -888,20 +907,20 @@ function renderText() {
   $("file-hint").innerHTML = FILE_HINT[pf];
 
   const sh = SHELL[pf];
-  $("apply-cmds").replaceChildren(
-    cmdBlock("1. Find CursorBeacon.ini", `run in ${sh}`, FIND[pf]),
-    cmdBlock("2. Write your settings", "finds the file and saves everything you picked above", applyCmd(pf)),
-    cmdBlock("Open it in a text editor", "after step 1", OPEN[pf]),
-    cmdBlock("Show the log", "after step 1, once the game has started with the mod", LOG[pf]),
-  );
+  setBlocks($("apply-cmds"), [
+    ["1. Find CursorBeacon.ini", `run in ${sh}`, FIND[pf]],
+    ["2. Write your settings", "finds the file and saves everything you picked above", applyCmd(pf)],
+    ["Open it in a text editor", "after step 1", OPEN[pf]],
+    ["Show the log", "after step 1, once the game has started with the mod", LOG[pf]],
+  ]);
 
   fillList($("install-steps"), INSTALL_STEPS[pf]);
-  $("install-cmds").replaceChildren(
-    cmdBlock("Download and install", `run in ${sh}${release ? ` · ${release.tag}` : ""}`, installCmd(pf, false)),
-    cmdBlock("Uninstall", pf === "windows" ? "uses the folder the install command created" : "uses the folder the install command created in Downloads", installCmd(pf, true)),
-  );
-  if (pf !== "windows") $("install-cmds").appendChild(
-    cmdBlock("Only if the mod doesn't load", "Steam → Dawn of War IV → Properties → Launch Options", 'WINEDLLOVERRIDES="version=n,b" %command%'));
+  const inst = [
+    ["Download and install", `run in ${sh}${release ? ` · ${release.tag}` : ""}`, installCmd(pf, false)],
+    ["Uninstall", pf === "windows" ? "uses the folder the install command created" : "uses the folder the install command created in Downloads", installCmd(pf, true)],
+  ];
+  if (pf !== "windows") inst.push(["Only if the mod doesn't load", "Steam → Dawn of War IV → Properties → Launch Options", 'WINEDLLOVERRIDES="version=n,b" %command%']);
+  setBlocks($("install-cmds"), inst);
 }
 
 function showZoom(id, sizeId, im) {
