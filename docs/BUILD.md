@@ -1,0 +1,125 @@
+# Building CursorBeacon
+
+## Repository layout
+
+| Path | What it is |
+| --- | --- |
+| `src/cursorbeacon.c` | The DLL source |
+| `src/version.def` | The export list: the 17 `version.dll` functions, each pointing to a `proxy_*` stub |
+| `src/BUILD.txt` | One-line build command, shipped in the zip's `source/` folder |
+| `package/` | Copied into the zip as-is: installers, launchers, `CursorBeacon.ini`, `README.txt` |
+| `Makefile` | Builds the DLL and assembles the release zip |
+| `.github/workflows/build.yml` | The CI pipeline, see [RELEASE.md](RELEASE.md) |
+| `.gitattributes` | Keeps Windows files (`.bat`, `.ps1`, `.ini`, `README.txt`) at CRLF and shell scripts at LF |
+| `.gitignore` | Keeps `build/`, `dist/`, `*.dll`, `*.zip` and `*.log` out of git |
+
+Built files are never committed. The DLL is always rebuilt from source.
+
+### Why there are two readmes
+
+- `README.md` is the project page on GitHub.
+- `package/README.txt` ships inside the zip. Most players get the mod from a mod site and
+  never see GitHub, so the zip carries its own short guide. It's plain text with CRLF line
+  endings so it opens properly in Notepad. When you change install steps or settings, update
+  both.
+
+## What ends up in the zip
+
+```
+CursorBeacon/
+  Install|Uninstall - Windows.bat                -> files/install.ps1
+  Install|Uninstall - Linux & Steam Deck.desktop -> files/launch.sh -> files/install.sh
+  Install|Uninstall - macOS.command              -> files/launch.sh -> files/install.sh
+  CursorBeacon.ini   README.txt
+  files/   version.dll  install.ps1  install.sh  launch.sh
+  source/  cursorbeacon.c  version.def  BUILD.txt
+```
+
+Everything comes straight from `package/`. The exceptions are `files/version.dll`, which is
+built, and `source/`, which is copied from `src/`.
+
+## Toolchain
+
+You need MinGW-w64 and `zip`:
+
+```bash
+# Arch / EndeavourOS
+sudo pacman -S mingw-w64-gcc zip
+```
+
+```bash
+# Debian / Ubuntu
+sudo apt install gcc-mingw-w64-x86-64 zip
+```
+
+**C runtime:** Arch's MinGW links against UCRT (the DLL imports `api-ms-win-crt-*`), while
+Debian/Ubuntu's MinGW, which CI uses, links against `msvcrt.dll`. Both work for DoW4: UCRT is
+built into Windows 10 and later, and Proton/Wine include it. The DLL otherwise only uses
+KERNEL32, USER32 and GDI32.
+
+## Dev loop
+
+1. Edit `src/cursorbeacon.c` or a file in `package/`.
+2. Build:
+
+   ```bash
+   make        # build/version.dll
+   make dist   # dist/CursorBeacon-DoW4-v<version>.zip
+   make clean  # delete build/ and dist/
+   ```
+
+   `make dist` builds the DLL if needed, copies `package/` into `build/stage/CursorBeacon/`,
+   adds `files/version.dll` and `source/`, then zips it.
+3. Test in the game, using either method:
+   - Unzip `dist/…zip` and run the installer, the same way players will.
+   - Or, quicker while iterating, copy `build/version.dll` to `<game>/DawnOfWar4/`. That only
+     works once the installer has run there at least once, since on Linux/macOS it's the
+     installer that sets up the Wine DLL override.
+4. Start the game and read `<game>/DawnOfWar4/CursorBeacon/CursorBeacon.log`. A working run:
+
+   ```
+   CursorBeacon 1.1 loaded
+   Redirected SetCursor in UnityPlayer.dll
+   Hooked game window (class UnityWndClass)
+   Intercepting the game's SetCursor calls
+   Recoloured a game cursor (WxH -> WxH)
+   ```
+
+### Checking a build without the game
+
+```bash
+# 17 exports, each a jmp through the forwarding table
+x86_64-w64-mingw32-objdump -p build/version.dll | sed -n '/Ordinal\/Name Pointer/,/^$/p'
+```
+
+```bash
+# imported DLLs
+x86_64-w64-mingw32-objdump -p build/version.dll | grep 'DLL Name'
+```
+
+```bash
+# installer syntax
+bash -n package/files/install.sh package/files/launch.sh
+```
+
+## Versioning
+
+The version is set in one place, the log line in `src/cursorbeacon.c`:
+
+```c
+tlog("CursorBeacon 1.1 loaded");
+```
+
+The Makefile reads it from there for the zip name. To bump the version, change that line,
+commit, and tag (see [RELEASE.md](RELEASE.md)).
+
+## Installers
+
+- **Detecting our DLL:** both installers treat a `version.dll` that contains the string
+  `CursorBeacon` as ours, and refuse to overwrite any other `version.dll`. Reinstalling keeps
+  an existing `CursorBeacon.ini`.
+- **Linux/macOS:** `install.sh` adds `"version"="native,builtin"` under
+  `[Software\\Wine\\DllOverrides]` in the game's prefix `user.reg`, after backing it up.
+  `--uninstall` removes only that value.
+- **Compatibility:** `install.sh` must stay bash 3.2 compatible, because that's macOS's
+  default bash.
