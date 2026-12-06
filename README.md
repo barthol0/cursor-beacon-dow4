@@ -4,7 +4,7 @@
 
 [![Latest release](https://img.shields.io/github/v/release/barthol0/cursor-beacon-dow4?label=download&color=ffee00)](https://github.com/barthol0/cursor-beacon-dow4/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/barthol0/cursor-beacon-dow4/total)](https://github.com/barthol0/cursor-beacon-dow4/releases)
-[![Build](https://img.shields.io/github/actions/workflow/status/barthol0/cursor-beacon-dow4/build.yml?branch=master)](https://github.com/barthol0/cursor-beacon-dow4/actions/workflows/build.yml)
+[![Build](https://img.shields.io/github/actions/workflow/status/barthol0/cursor-beacon-dow4/build.yml)](https://github.com/barthol0/cursor-beacon-dow4/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **[⬇ Download](https://github.com/barthol0/cursor-beacon-dow4/releases/latest)** ·
@@ -13,7 +13,7 @@
 **[⌨ Commands for your system](https://barthol0.github.io/cursor-beacon-dow4/#apply)** ·
 **[🐞 Report a bug](https://github.com/barthol0/cursor-beacon-dow4/issues)**
 
-[![Dawn of War IV battle with CursorBeacon](site/img/battle-1280.webp)](site/img/battle.webp)
+[![CursorBeacon: the settings editor next to the recoloured attack cursor in Dawn of War IV](site/img/hero-1280.webp)](https://barthol0.github.io/cursor-beacon-dow4/)
 
 Dawn of War IV has no setting for cursor size or colour, and its themed cursors are easy to
 lose in a busy battle. CursorBeacon recolours the game's own cursors so they stand out. Each
