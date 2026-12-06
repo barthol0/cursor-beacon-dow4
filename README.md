@@ -100,7 +100,21 @@ cached, so hover changes stay instant.
 - [docs/BUILD.md](docs/BUILD.md): repo layout, building the DLL and zip, testing locally, versioning
 - [docs/RELEASE.md](docs/RELEASE.md): the GitHub Actions pipeline and how to publish a release
 
+## License
+
+The code is released under the [MIT License](LICENSE). The license covers this project's
+own code only, not the game or any Games Workshop property.
+
 ## Disclaimer
 
-Unofficial fan mod, not affiliated with or endorsed by Games Workshop or King Art
-Games. Warhammer 40,000 and Dawn of War are trademarks of their respective owners.
+CursorBeacon is an unofficial, fan-made mod. It is not affiliated with, endorsed, sponsored
+or approved by Games Workshop Limited, King Art Games or any publisher of Dawn of War IV.
+
+Warhammer, Warhammer 40,000, 40K, Dawn of War, Games Workshop, the Games Workshop logo and all
+associated names, logos, races, characters, vehicles, locations, units and images are either
+®, ™ and/or © Games Workshop Limited, variably registered around the world, and are used here
+only to describe what the mod is for. No challenge to their status is intended. All other
+trademarks belong to their respective owners.
+
+CursorBeacon contains no game files or game assets. It recolours the cursors the game already
+shows, at run time, on your own computer. Use it at your own risk.

@@ -9,6 +9,7 @@
 | `src/BUILD.txt` | One-line build command, shipped in the zip's `source/` folder |
 | `package/` | Copied into the zip as-is: installers, launchers, `CursorBeacon.ini`, `README.txt` |
 | `Makefile` | Builds the DLL and assembles the release zip |
+| `LICENSE` | MIT license, shipped in the zip as `LICENSE.txt` |
 | `.github/workflows/build.yml` | The CI pipeline, see [RELEASE.md](RELEASE.md) |
 | `.gitattributes` | Keeps Windows files (`.bat`, `.ps1`, `.ini`, `README.txt`) at CRLF and shell scripts at LF |
 | `.gitignore` | Keeps `build/`, `dist/`, `*.dll`, `*.zip` and `*.log` out of git |
@@ -30,13 +31,14 @@ CursorBeacon/
   Install|Uninstall - Windows.bat                -> files/install.ps1
   Install|Uninstall - Linux & Steam Deck.desktop -> files/launch.sh -> files/install.sh
   Install|Uninstall - macOS.command              -> files/launch.sh -> files/install.sh
-  CursorBeacon.ini   README.txt
+  CursorBeacon.ini   README.txt   LICENSE.txt
   files/   version.dll  install.ps1  install.sh  launch.sh
   source/  cursorbeacon.c  version.def  BUILD.txt
 ```
 
 Everything comes straight from `package/`. The exceptions are `files/version.dll`, which is
-built, and `source/`, which is copied from `src/`.
+built, `source/`, which is copied from `src/`, and `LICENSE.txt`, which is `LICENSE` converted
+to CRLF line endings.
 
 ## Toolchain
 

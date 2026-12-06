@@ -60,3 +60,17 @@ gameplay. Source code is in the  source  folder.
 BUGS / UPDATES
 --------------
   https://github.com/barthol0/cursor-beacon-dow4
+
+
+LICENSE / DISCLAIMER
+--------------------
+CursorBeacon's code is released under the MIT License (see LICENSE.txt). It
+covers this mod's own code only.
+
+Unofficial, fan-made mod. Not affiliated with, endorsed, sponsored or approved
+by Games Workshop Limited, King Art Games or any publisher of Dawn of War IV.
+Warhammer, Warhammer 40,000, 40K, Dawn of War, Games Workshop and all associated
+names, logos and images are (R), TM and/or (C) Games Workshop Limited, variably
+registered around the world, and are used here only to describe what the mod is
+for. No challenge to their status is intended. The mod contains no game files or
+assets. Use it at your own risk.

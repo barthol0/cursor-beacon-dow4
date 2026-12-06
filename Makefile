@@ -26,12 +26,13 @@ $(DLL): src/cursorbeacon.c src/version.def
 
 dist: $(ZIP)
 
-$(ZIP): $(DLL) $(shell find package src -type f | sed 's/ /\\ /g')
+$(ZIP): $(DLL) LICENSE $(shell find package src -type f | sed 's/ /\\ /g')
 	rm -rf build/stage
 	mkdir -p $(STAGE)/source dist
 	cp -Rp package/. $(STAGE)/
 	cp -p $(DLL) $(STAGE)/files/version.dll
 	cp -p src/cursorbeacon.c src/version.def src/BUILD.txt $(STAGE)/source/
+	sed 's/$$/\r/' LICENSE > $(STAGE)/LICENSE.txt
 	rm -f $@
 	cd build/stage && zip -rX ../../$@ CursorBeacon
 	@echo "Built $@"
