@@ -185,13 +185,18 @@ open -e "$INI"
 
 ## Screenshots
 
-Dawn of War IV with CursorBeacon (`Color=#00E1FF`, `Scale=1.5`, `Outline=1`,
-`OutlineColor=#FF00E5`). Click an image for full size, or
+Dawn of War IV with CursorBeacon, in cyan (`Color=#00E1FF`, `Scale=1.5`, `Outline=1`,
+`OutlineColor=#FF00E5`) and in yellow with the same magenta outline. Every cursor shape stays,
+including the attack cursor. Click an image for full size, or
 [try your own settings on these scenes](https://barthol0.github.io/cursor-beacon-dow4/#preview).
 
-| Battle | Main menu | Loading screen |
+| Battle, cyan | Attack cursor, yellow |
+| --- | --- |
+| [![Dawn of War IV battle with the cyan CursorBeacon cursor](site/img/battle-1280.webp)](site/img/battle.webp) | [![Dawn of War IV battle with the yellow attack cursor](site/img/attack-1280.webp)](site/img/attack.webp) |
+
+| Main menu, cyan | Loading screen, cyan | Loading screen, yellow |
 | --- | --- | --- |
-| [![Dawn of War IV battle with CursorBeacon](site/img/battle-1280.webp)](site/img/battle.webp) | [![Dawn of War IV main menu with CursorBeacon](site/img/menu-1280.webp)](site/img/menu.webp) | [![Dawn of War IV loading screen with CursorBeacon](site/img/loading-1280.webp)](site/img/loading.webp) |
+| [![Dawn of War IV main menu with CursorBeacon](site/img/menu-1280.webp)](site/img/menu.webp) | [![Dawn of War IV loading screen with the cyan cursor](site/img/loading-1280.webp)](site/img/loading.webp) | [![Dawn of War IV loading screen with the yellow cursor](site/img/loading-yellow-1280.webp)](site/img/loading-yellow.webp) |
 
 ## Uninstall
 
