@@ -1,0 +1,15 @@
+* text=auto
+
+# Windows-side files keep CRLF so Notepad and cmd.exe are happy
+*.bat            text eol=crlf
+*.ps1            text eol=crlf
+*.ini            text eol=crlf
+package/README.txt text eol=crlf
+src/BUILD.txt    text eol=crlf
+
+# run by bash on Linux/macOS
+*.sh             text eol=lf
+*.command        text eol=lf
+*.desktop        text eol=lf
+
+*.dll            binary
