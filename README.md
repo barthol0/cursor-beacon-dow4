@@ -8,7 +8,9 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **[⬇ Download](https://github.com/barthol0/cursor-beacon-dow4/releases/latest)** ·
-**[🎨 Try colours online](https://barthol0.github.io/cursor-beacon-dow4/)** ·
+**[🌐 Website](https://barthol0.github.io/cursor-beacon-dow4/)** ·
+**[🎨 Settings editor](https://barthol0.github.io/cursor-beacon-dow4/#preview)** ·
+**[⌨ Commands for your system](https://barthol0.github.io/cursor-beacon-dow4/#apply)** ·
 **[🐞 Report a bug](https://github.com/barthol0/cursor-beacon-dow4/issues)**
 
 [![Dawn of War IV battle with CursorBeacon](site/img/battle-1280.webp)](site/img/battle.webp)
@@ -25,9 +27,17 @@ cursors bigger or give them an outline.
 - No BepInEx needed, and it works alongside other mods
 - Never reads or writes game memory, files or network traffic
 
-**[Try colours in your browser →](https://barthol0.github.io/cursor-beacon-dow4/)** Pick a colour,
-strength, scale and outline, see the result on the cursor over real game scenes, and copy the
-settings for your ini.
+### 🌐 [barthol0.github.io/cursor-beacon-dow4](https://barthol0.github.io/cursor-beacon-dow4/)
+
+The website has everything in one place:
+
+- **[Settings editor](https://barthol0.github.io/cursor-beacon-dow4/#preview):** pick every setting, see the result on the cursor over
+  real game scenes at true size, and move your mouse over the scene to try it. Then download
+  the complete `CursorBeacon.ini`.
+- **[Apply your settings](https://barthol0.github.io/cursor-beacon-dow4/#apply):** pick your system (it's detected automatically) and
+  copy a ready-made command that finds your `CursorBeacon.ini` and writes your settings into it.
+- **[Install guide](https://barthol0.github.io/cursor-beacon-dow4/#install):** step-by-step for Windows, Linux, Steam Deck and macOS,
+  with one-line download-and-install commands.
 
 > **Status:** 1.0.0 is the first release. If the cursor ever switches back to the game's default
 > colour, especially while the mouse is moving, please
@@ -36,21 +46,41 @@ settings for your ini.
 
 ## Install
 
-Download `CursorBeacon-DoW4-vX.Y.Z.zip` from [Releases](../../releases), unzip it, close the
-game, then double-click the installer for your system:
+Download `CursorBeacon-DoW4-vX.Y.Z.zip` from [Releases](../../releases/latest), unzip it, close
+the game, then run the installer for your system. It finds Dawn of War IV in your Steam
+libraries; if it can't, it asks for the folder. The [website](https://barthol0.github.io/cursor-beacon-dow4/#install) has one-line
+commands that download and install in one go.
 
-| System | Installer |
-| --- | --- |
-| Windows | `Install - Windows.bat` |
-| Linux / Steam Deck | `Install - Linux & Steam Deck.desktop` (or run `files/install.sh`) |
-| macOS (CrossOver / Whisky) | `Install - macOS.command` (first time: right-click → Open) |
+**Windows**
+1. Double-click `Install - Windows.bat`.
+2. If Windows shows "Windows protected your PC", click **More info → Run anyway**.
+3. If it can't write to the game folder, right-click the `.bat` → **Run as administrator**.
 
-The installer finds Dawn of War IV in your Steam libraries. If it can't, it asks you for the
-folder, or you can drag the game folder onto the installer.
+**Linux**
+1. Start the game once and quit, so Proton creates its prefix.
+2. Double-click `Install - Linux & Steam Deck.desktop` (choose **Trust / Allow launching** if
+   asked), or run it in a terminal:
+   ```bash
+   bash CursorBeacon/files/install.sh
+   ```
 
-On Linux and macOS the installer also tells Proton/Wine to load the mod for this game only,
-so you don't need launch options. If the game has never been started, the installer asks you
-to launch it once, or prints this launch option to paste into Steam:
+**Steam Deck**
+1. In Gaming Mode, start the game once and quit.
+2. Switch to Desktop Mode: **Steam button → Power → Switch to Desktop**.
+3. Extract the zip in Dolphin and double-click `Install - Linux & Steam Deck.desktop`, or run
+   the command above in Konsole.
+4. Return to Gaming Mode and play.
+
+**macOS (CrossOver / Whisky)**
+1. Start the game once in your bottle and quit.
+2. Double-click `Install - macOS.command`. The first time, right-click it → **Open** to get past
+   Gatekeeper. Or run `bash CursorBeacon/files/install.sh` in Terminal.
+3. If it can't find your bottle, pass the game folder:
+   `bash CursorBeacon/files/install.sh "/path/to/Dawn of War IV"`.
+
+On Linux, Steam Deck and macOS the installer tells Proton/Wine to load the mod for this game
+only, so no launch options are needed. **Only if the mod doesn't load** (for example the game
+had never been started), add this to Steam → Dawn of War IV → Properties → Launch Options:
 
 ```
 WINEDLLOVERRIDES="version=n,b" %command%
@@ -58,37 +88,110 @@ WINEDLLOVERRIDES="version=n,b" %command%
 
 ## Settings
 
-Edit `<game folder>/CursorBeacon/CursorBeacon.ini`, save, and restart the game.
+All settings are in `CursorBeacon.ini`, in the `CursorBeacon` folder next to `DawnOfWar4.exe`.
+The mod reads it when the game starts, so **close the game, edit, save, and start it again**.
+
+The easiest way is the [settings editor](https://barthol0.github.io/cursor-beacon-dow4/#preview): choose your settings, then download the
+file or use the [command for your system](https://barthol0.github.io/cursor-beacon-dow4/#apply) that writes it for you.
 
 | Key | Default | What it does |
 | --- | --- | --- |
-| `Color` | `#FFEE00` | New cursor colour: `#RRGGBB` or `yellow green cyan magenta pink red orange lime blue white` |
+| `Color` | `#FFEE00` | New colour for all the game's cursors: `#RRGGBB` or `yellow green cyan magenta pink red orange lime blue white` |
 | `Strength` | `100` | How much of the new colour to apply (100 = full, 50 = half-way blend) |
-| `Scale` | `1.0` | Cursor size, `1.0`–`4.0` |
-| `Outline` | `0` | Border around the cursor in pixels, `0`–`4` |
+| `Scale` | `1.0` | Cursor size, `0.5`–`4.0` |
+| `Outline` | `0` | Border around the cursor in pixels, `0` = off, `1`–`4` |
 | `OutlineColor` | `#000000` | Colour of the outline |
-| `Mode` | `tint` | `tint` = recolour the game's cursors, `system` = use your OS pointer, `file` = use a `.cur`/`.ani` file |
-| `File` / `FileSize` | | Cursor file (and size) for `Mode=file` |
-| `ForceVisible` | `0` | `1` = show the pointer even when the game hides it |
+| `Mode` | `tint` | `tint` = recolour the game's cursors, `system` = use your OS pointer (loses hover shapes), `file` = use a `.cur`/`.ani` file |
+| `File` | | Cursor file for `Mode=file`: a full path, or just a file name if the file is in the `CursorBeacon` folder |
+| `FileSize` | `0` | Size in pixels for `Mode=file`, `0` = the file's own size |
+| `ForceVisible` | `0` | `1` = show the pointer even when the game hides it. Normally keep `0` |
 | `Enabled` | `1` | `0` = turn the mod off without uninstalling |
 
-To try settings before starting the game, use the
-[online preview](https://barthol0.github.io/cursor-beacon-dow4/). It gives you the lines to
-paste into the ini.
-
-A setup that shows up well on most maps:
+A complete file, with the cyan cursor and magenta outline from the screenshots:
 
 ```ini
-Color=#00FF66
+; ============================================================
+;  CursorBeacon - Dawn of War IV cursor colour mod
+;  Edit, save, then restart the game.
+; ============================================================
+[Cursor]
+
+; New colour for ALL the game's cursors (normal, attack, move, hover...).
+; Shapes and hover changes are kept - only the colour changes.
+; Use #RRGGBB or a name: yellow green cyan magenta pink red orange lime blue white
+Color=#00E1FF
+
+; How much of the new colour to apply: 100 = full, 50 = half-way blend.
+Strength=100
+
+; Optional extras for visibility (leave as-is to only change colour):
+; Scale   1.0 = original size, up to 4.0     e.g. Scale=1.5
+; Outline 0 = off, 1-4 px border around the cursor
 Scale=1.5
 Outline=1
+OutlineColor=#FF00E5
+
+; ---- advanced ------------------------------------------------
+; Mode=tint    recolour the game's cursors (default)
+; Mode=system  use your OS pointer instead (loses hover shapes)
+; Mode=file    use a .cur/.ani file instead:  File=C:\path\to\cursor.cur
+Mode=tint
+File=
+FileSize=0
+
+; 1 = show the pointer even when the game hides it. Normally keep 0.
+ForceVisible=0
+
+; 0 = turn the mod off without uninstalling.
+Enabled=1
 ```
+
+### Finding and editing the file
+
+**Any system:** in Steam, right-click Dawn of War IV → **Manage → Browse local files**, open the
+folder with `DawnOfWar4.exe`, then `CursorBeacon`.
+
+Or with a command. Each one searches your Steam libraries for the file and opens it in a text
+editor:
+
+<details>
+<summary><b>Windows</b> (PowerShell)</summary>
+
+```powershell
+$steam = (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath -replace '/', '\'
+$libs = @($steam) + ([regex]::Matches((Get-Content "$steam\steamapps\libraryfolders.vdf" -Raw), '"path"\s+"([^"]+)"') | ForEach-Object { $_.Groups[1].Value -replace '\\\\', '\' })
+$ini = $libs | Select-Object -Unique | ForEach-Object { Get-ChildItem "$_\steamapps\common" -Filter CursorBeacon.ini -Recurse -Depth 4 -ErrorAction SilentlyContinue } | Select-Object -First 1 -ExpandProperty FullName
+notepad $ini
+```
+</details>
+
+<details>
+<summary><b>Linux / Steam Deck</b> (terminal or Konsole)</summary>
+
+```bash
+INI="$(cat ~/.steam/steam/steamapps/libraryfolders.vdf ~/.local/share/Steam/steamapps/libraryfolders.vdf ~/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/libraryfolders.vdf 2>/dev/null | awk -F'"' '$2=="path"{print $4}' | sort -u | while IFS= read -r lib; do find "$lib/steamapps/common" -maxdepth 5 -path '*/CursorBeacon/CursorBeacon.ini' 2>/dev/null; done | head -n 1)"
+xdg-open "$INI"
+```
+</details>
+
+<details>
+<summary><b>macOS</b> (Terminal)</summary>
+
+```bash
+INI="$(find ~/Library/Application\ Support/CrossOver/Bottles ~/Library/Containers/com.isaacmarovitz.Whisky/Bottles -path '*/CursorBeacon/CursorBeacon.ini' 2>/dev/null | head -n 1)"
+open -e "$INI"
+```
+</details>
 
 ## Screenshots
 
-| Main menu | Loading screen |
-| --- | --- |
-| [![Dawn of War IV main menu with CursorBeacon](site/img/menu-1280.webp)](site/img/menu.webp) | [![Dawn of War IV loading screen with CursorBeacon](site/img/loading-1280.webp)](site/img/loading.webp) |
+Dawn of War IV with CursorBeacon (`Color=#00E1FF`, `Scale=1.5`, `Outline=1`,
+`OutlineColor=#FF00E5`). Click an image for full size, or
+[try your own settings on these scenes](https://barthol0.github.io/cursor-beacon-dow4/#preview).
+
+| Battle | Main menu | Loading screen |
+| --- | --- | --- |
+| [![Dawn of War IV battle with CursorBeacon](site/img/battle-1280.webp)](site/img/battle.webp) | [![Dawn of War IV main menu with CursorBeacon](site/img/menu-1280.webp)](site/img/menu.webp) | [![Dawn of War IV loading screen with CursorBeacon](site/img/loading-1280.webp)](site/img/loading.webp) |
 
 ## Uninstall
 
@@ -98,7 +201,8 @@ removes the Wine DLL override. Only the override the installer added is removed.
 
 ## Troubleshooting
 
-Check `<game folder>/CursorBeacon/CursorBeacon.log`. A working run looks like this:
+Check `CursorBeacon.log` next to `CursorBeacon.ini` (the [website](https://barthol0.github.io/cursor-beacon-dow4/#apply) has a command
+that shows it). A working run looks like this:
 
 ```
 CursorBeacon 1.0.0 loaded
@@ -108,8 +212,10 @@ Intercepting the game's SetCursor calls
 Recoloured a game cursor (WxH -> WxH)
 ```
 
-- **No `CursorBeacon` folder or log at all:** the mod isn't loading. On Linux/macOS, add the
-  launch option above.
+- **No `CursorBeacon` folder or log at all:** the mod isn't loading. On Linux, Steam Deck and
+  macOS, start the game once and run the installer again, or add the launch option above.
+- **Settings don't change anything:** the mod reads the ini only when the game starts, so restart
+  the game after saving.
 - **"Hooked game window" but no "Recoloured" lines:** please open an issue and attach the log.
 
 ## How it works

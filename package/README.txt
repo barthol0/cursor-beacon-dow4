@@ -25,11 +25,23 @@ been started it will ask you to launch it once, or offers this launch option:
     WINEDLLOVERRIDES="version=n,b" %command%
 
 
-CHANGE THE COLOUR
------------------
-Open  <game folder>/CursorBeacon/CursorBeacon.ini  and set e.g.
-    Color=#00FF66        (any #RRGGBB, or yellow/green/cyan/magenta/pink/red/...)
-Save and restart the game. Optional: Scale=1.5 and Outline=1 for extra visibility.
+CHANGE THE COLOUR AND OTHER SETTINGS
+------------------------------------
+Easiest: use the settings editor on the website. Pick your settings, see them
+on the cursor, then download CursorBeacon.ini or copy a command for your system
+that writes it for you:
+    https://barthol0.github.io/cursor-beacon-dow4/
+
+Or by hand:
+  1. Close the game.
+  2. In Steam, right-click Dawn of War IV > Manage > Browse local files, open
+     the folder with DawnOfWar4.exe, then the CursorBeacon folder.
+  3. Open CursorBeacon.ini in a text editor and change e.g.
+        Color=#00FF66   (any #RRGGBB, or yellow/green/cyan/magenta/pink/red/...)
+        Scale=1.5       (bigger cursor, up to 4.0)
+        Outline=1       (1-4 px border, colour set by OutlineColor)
+     Every setting is explained inside the file.
+  4. Save and start the game. Settings are read when the game starts.
 
 
 TROUBLESHOOTING
