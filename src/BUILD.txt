@@ -1,0 +1,2 @@
+Build (MinGW-w64):
+  x86_64-w64-mingw32-gcc -shared -O2 -s -Wall -Wextra -o version.dll cursorbeacon.c version.def -luser32 -lkernel32 -lgdi32 -static-libgcc
