@@ -68,10 +68,10 @@
   .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
   .hero::before {
     content: ""; position: absolute; inset: 0;
-    background: linear-gradient(90deg, #0f1012 30%, #0f1012cc 55%, #0f101255), url(img/attack-1280.webp) center / cover;
+    background: linear-gradient(90deg, #0f1012 30%, #0f1012cc 55%, #0f101255), url(img/target-1280.webp) center / cover;
   }
   @media (max-width: 640px) {  /* phones get the small background (must come after the rule above) */
-    .hero::before { background-image: linear-gradient(90deg, #0f1012 30%, #0f1012cc 55%, #0f101255), url(img/attack-640.webp); }
+    .hero::before { background-image: linear-gradient(90deg, #0f1012 30%, #0f1012cc 55%, #0f101255), url(img/target-640.webp); }
   }
   .hero .wrap { position: relative; padding-top: 88px; padding-bottom: 88px; }
   .hero h1 { margin: 0; font-size: clamp(36px, 6vw, 60px); line-height: 1.05; letter-spacing: -.8px; }
@@ -148,11 +148,12 @@
 
   /* screenshots */
   .shots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; }
-  .shots figure { grid-column: span 3; }
-  .shots figure:first-child { grid-column: span 6; }  /* the battle shot gets the full first row */
-  @media (max-width: 820px) { .shots { grid-template-columns: 1fr; } .shots figure, .shots figure:first-child { grid-column: auto; } }
+  .shots figure { grid-column: span 2; }
+  .shots figure:first-child, .shots figure:last-child { grid-column: span 6; }  /* the main battle shot and the combinations get full rows */
+  @media (max-width: 820px) { .shots { grid-template-columns: 1fr; } .shots figure, .shots figure:first-child, .shots figure:last-child { grid-column: auto; } }
   .shots figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
   .shots img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #0c0d0f; }
+  .shots figure:last-child img { aspect-ratio: auto; }  /* the combinations image keeps its own shape */
 
   /* cta + footer */
   .cta { margin: 56px 0 0; padding: 36px; border-radius: var(--radius); border: 1px solid var(--line); background: linear-gradient(120deg, #1b1a0e, #17191c 60%); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
@@ -237,7 +238,7 @@
         <section class="card" aria-labelledby="h-settings">
           <h3 id="h-settings">Settings</h3>
           <div class="presets" aria-label="Presets">
-            <button class="btn" type="button" data-preset="default">Default</button>
+            <button class="btn" type="button" data-preset="default">Mod default</button>
             <button class="btn" type="button" data-preset="screens">Cyan + magenta</button>
             <button class="btn" type="button" data-preset="bold">Big green</button>
             <button class="btn" type="button" data-preset="white">White + black edge</button>
@@ -245,8 +246,8 @@
           <div class="field">
             <label for="hex">Color</label>
             <div class="row">
-              <input type="color" id="picker" value="#ffee00" aria-label="Pick a colour">
-              <input type="text" id="hex" value="#FFEE00" maxlength="7" spellcheck="false" autocomplete="off">
+              <input type="color" id="picker" value="#00e6ff" aria-label="Pick a colour">
+              <input type="text" id="hex" value="#00E6FF" maxlength="7" spellcheck="false" autocomplete="off">
             </div>
             <div class="swatches" id="swatches" aria-label="Colour names the mod understands"></div>
           </div>
@@ -255,18 +256,18 @@
             <input type="range" id="strength" min="0" max="100" step="5" value="100">
           </div>
           <div class="field">
-            <label for="scale">Scale <output id="scale-out">1.0</output></label>
-            <input type="range" id="scale" min="0.5" max="4" step="0.1" value="1">
+            <label for="scale">Scale <output id="scale-out">2.0</output></label>
+            <input type="range" id="scale" min="0.5" max="4" step="0.1" value="2">
           </div>
           <div class="field">
-            <label for="outline">Outline <output id="outline-out">off</output></label>
-            <input type="range" id="outline" min="0" max="4" step="1" value="0">
+            <label for="outline">Outline <output id="outline-out">2 px</output></label>
+            <input type="range" id="outline" min="0" max="4" step="1" value="2">
           </div>
           <div class="field">
             <label for="ohex">OutlineColor</label>
             <div class="row">
-              <input type="color" id="opicker" value="#000000" aria-label="Pick an outline colour">
-              <input type="text" id="ohex" value="#000000" maxlength="7" spellcheck="false" autocomplete="off">
+              <input type="color" id="opicker" value="#ffee00" aria-label="Pick an outline colour">
+              <input type="text" id="ohex" value="#FFEE00" maxlength="7" spellcheck="false" autocomplete="off">
             </div>
           </div>
           <details class="adv" id="adv">
@@ -305,7 +306,8 @@
         </div>
         <div class="row" style="margin-top:10px; flex-wrap:wrap">
           <select id="bg" aria-label="Background">
-            <option value="attack">Scene: battle</option>
+            <option value="target">Scene: battle</option>
+            <option value="attack">Scene: big battle</option>
             <option value="menu">Scene: main menu</option>
             <option value="loading">Scene: loading screen</option>
             <option value="black">Scene: black</option>
@@ -412,16 +414,22 @@
 <section class="block" id="screenshots">
   <div class="wrap">
     <h2>Screenshots</h2>
-    <p class="sub">Dawn of War IV with CursorBeacon, in yellow and in cyan, both with a magenta outline. Every cursor shape stays, including the attack cursor. Click an image for full size, or try your settings on these scenes in the <a href="#preview">preview</a>.</p>
+    <p class="sub">Dawn of War IV with CursorBeacon in a few colour and outline combinations. Every cursor shape stays, including the attack cursor. Click an image for full size, or try your settings on these scenes in the <a href="#preview">preview</a>.</p>
     <div class="shots">
       <figure>
-        <a href="img/attack.webp"><img data-src="img/attack-1280.webp" data-srcset="img/attack-640.webp 640w, img/attack-1280.webp 1280w" sizes="(max-width: 1100px) calc(100vw - 32px), 1068px" alt="Dawn of War IV battle with Orks fighting, the yellow attack cursor with a magenta outline over enemy units" loading="lazy" decoding="async" width="1280" height="720"></a>
+        <a href="img/target.webp"><img data-src="img/target-1280.webp" data-srcset="img/target-640.webp 640w, img/target-1280.webp 1280w" sizes="(max-width: 1100px) calc(100vw - 32px), 1068px" alt="Dawn of War IV battle: the cyan attack cursor with a yellow outline targeting an enemy walker" loading="lazy" decoding="async" width="1280" height="720"></a>
       </figure>
       <figure>
-        <a href="img/menu.webp"><img data-src="img/menu-1280.webp" data-srcset="img/menu-640.webp 640w, img/menu-1280.webp 1280w" sizes="(max-width: 820px) calc(100vw - 32px), (max-width: 1100px) calc(50vw - 25px), 525px" alt="Dawn of War IV main menu with a planet and asteroid field" loading="lazy" decoding="async" width="1280" height="720"></a>
+        <a href="img/attack.webp"><img data-src="img/attack-1280.webp" data-srcset="img/attack-640.webp 640w, img/attack-1280.webp 1280w" sizes="(max-width: 820px) calc(100vw - 32px), (max-width: 1100px) calc(33vw - 22px), 344px" alt="Dawn of War IV battle with Orks fighting, the yellow attack cursor with a magenta outline over enemy units" loading="lazy" decoding="async" width="1280" height="720"></a>
       </figure>
       <figure>
-        <a href="img/loading-yellow.webp"><img data-src="img/loading-yellow-1280.webp" data-srcset="img/loading-yellow-640.webp 640w, img/loading-yellow-1280.webp 1280w" sizes="(max-width: 820px) calc(100vw - 32px), (max-width: 1100px) calc(50vw - 25px), 525px" alt="Dawn of War IV loading screen with a yellow cursor with a magenta outline" loading="lazy" decoding="async" width="1280" height="720"></a>
+        <a href="img/menu.webp"><img data-src="img/menu-1280.webp" data-srcset="img/menu-640.webp 640w, img/menu-1280.webp 1280w" sizes="(max-width: 820px) calc(100vw - 32px), (max-width: 1100px) calc(33vw - 22px), 344px" alt="Dawn of War IV main menu with a planet and asteroid field" loading="lazy" decoding="async" width="1280" height="720"></a>
+      </figure>
+      <figure>
+        <a href="img/loading-yellow.webp"><img data-src="img/loading-yellow-1280.webp" data-srcset="img/loading-yellow-640.webp 640w, img/loading-yellow-1280.webp 1280w" sizes="(max-width: 820px) calc(100vw - 32px), (max-width: 1100px) calc(33vw - 22px), 344px" alt="Dawn of War IV loading screen with a yellow cursor with a magenta outline" loading="lazy" decoding="async" width="1280" height="720"></a>
+      </figure>
+      <figure>
+        <a href="img/combos.webp"><img data-src="img/combos-1280.webp" data-srcset="img/combos-640.webp 640w, img/combos-1280.webp 1280w" sizes="(max-width: 1100px) calc(100vw - 32px), 1068px" alt="Eight cursor colour combinations over Dawn of War IV scenes: cyan with a yellow outline, yellow with magenta, green with black, white with black, magenta with white, orange with black, red with white, and lime with no outline" loading="lazy" decoding="async" width="1280" height="533"></a>
       </figure>
     </div>
 
@@ -467,8 +475,10 @@ const DEFAULTS = {
   color: "#FFEE00", strength: 100, scale: 1, outline: 0, ocolor: "#000000",
   mode: "tint", file: "", filesize: 0, forcevisible: false, enabled: true,
 };
+// What the editor starts with (and "Reset" returns to): cyan, double size, yellow outline
+const START = { ...DEFAULTS, color: "#00E6FF", scale: 2, outline: 2, ocolor: "#FFEE00" };
 const PRESETS = {
-  default: {},
+  default: {},   // the mod's own defaults, as shipped in CursorBeacon.ini
   screens: { color: "#00E1FF", scale: 1.5, outline: 1, ocolor: "#FF00E5" },
   bold:    { color: "#00FF66", scale: 1.5, outline: 2, ocolor: "#000000" },
   white:   { color: "#FFFFFF", scale: 1.2, outline: 1, ocolor: "#000000" },
@@ -598,6 +608,7 @@ function toCanvas(im) {
 // captured in the screenshot stays out of view.
 const SCENES = {
   // 800x450 crops of the screenshots (enough for the widest preview), centred on the part to show
+  target:  { src: "img/scene-target.webp",  cx: 400, cy: 225 },
   attack:  { src: "img/scene-attack.webp",  cx: 400, cy: 225 },
   menu:    { src: "img/scene-menu.webp",    cx: 400, cy: 225 },
   loading: { src: "img/scene-loading.webp", cx: 400, cy: 225 },
@@ -642,8 +653,8 @@ function drawScene(cv, kind) {
 }
 
 // ------------------------------------------------------------------ UI
-const state = { ...DEFAULTS };
-let lastBg = "attack";
+const state = { ...START };
+let lastBg = "target";
 
 const swatches = $("swatches");
 for (const [name, hex] of Object.entries(NAMES)) {
@@ -1032,7 +1043,7 @@ $("file").oninput = (e) => { state.file = e.target.value.replace(/[\r\n]/g, "").
 $("filesize").oninput = (e) => { const n = Math.round(+e.target.value); state.filesize = Number.isFinite(n) ? Math.min(256, Math.max(0, n)) : 0; renderText(); };
 $("forcevisible").onchange = (e) => { state.forcevisible = e.target.checked; render(); };
 $("enabled").onchange = (e) => { state.enabled = e.target.checked; render(); };
-$("reset").onclick = () => { Object.assign(state, DEFAULTS); render(); };
+$("reset").onclick = () => { Object.assign(state, START); render(); };
 document.querySelectorAll("[data-preset]").forEach((b) => {
   b.onclick = () => { Object.assign(state, DEFAULTS, PRESETS[b.dataset.preset]); render(); };
 });

@@ -10,7 +10,7 @@
 | `package/` | Copied into the zip as-is: installers, launchers, `CursorBeacon.ini`, `README.txt` |
 | `Makefile` | Builds the DLL and assembles the release zip |
 | `site/index.html` | The online preview/editor, a single static page deployed to GitHub Pages |
-| `site/img/` | Screenshots: full size (`name.webp`, opened from the gallery), `name-1280.webp` and `name-640.webp` (gallery, README and hero background, picked by screen size), `scene-*.webp` (800×450 crops used by the preview), `hero.webp` (the README's main image) and `og.jpg` (1200×630 link preview) |
+| `site/img/` | Screenshots: full size (`name.webp`, opened from the gallery), `name-1280.webp` and `name-640.webp` (gallery, README and hero background, picked by screen size), `scene-*.webp` (800×450 crops used by the preview), `combos.webp` (cursor colour combinations, drawn with the editor's own recolour code), `hero.webp` (the README's main image) and `og.jpg` (1200×630 link preview) |
 | `LICENSE` | MIT license, shipped in the zip as `LICENSE.txt` |
 | `.github/workflows/build.yml` | The CI pipeline, see [RELEASE.md](RELEASE.md) |
 | `.gitattributes` | Keeps Windows files (`.bat`, `.ps1`, `.ini`, `README.txt`) at CRLF and shell scripts at LF |

@@ -10,7 +10,7 @@
 **[🎨 Settings editor](https://barthol0.github.io/cursor-beacon-dow4/#preview)** ·
 **[🐞 Report a bug](https://github.com/barthol0/cursor-beacon-dow4/issues)**
 
-[![CursorBeacon: the settings editor next to the recoloured attack cursor in Dawn of War IV](site/img/hero-1280.webp)](https://barthol0.github.io/cursor-beacon-dow4/)
+[![CursorBeacon: the settings editor next to the cyan attack cursor targeting an enemy in Dawn of War IV](site/img/hero-1280.webp)](https://barthol0.github.io/cursor-beacon-dow4/)
 
 Dawn of War IV has no setting for cursor size or colour, and its themed cursors are easy to
 lose in a busy battle. CursorBeacon recolours the game's own cursors so they stand out. Each
@@ -187,16 +187,20 @@ open -e "$INI"
 
 ## Screenshots
 
-Dawn of War IV with CursorBeacon, in cyan (`Color=#00E1FF`, `Scale=1.5`, `Outline=1`,
-`OutlineColor=#FF00E5`) and in yellow with the same magenta outline. Every cursor shape stays,
+Dawn of War IV with CursorBeacon in a few colour and outline combinations (cyan with a
+yellow or magenta outline, yellow with a magenta outline). Every cursor shape stays,
 including the attack cursor. Click an image for full size, or
 [try your own settings on these scenes](https://barthol0.github.io/cursor-beacon-dow4/#preview).
+
+[![Dawn of War IV battle with the cyan attack cursor targeting an enemy walker](site/img/target-1280.webp)](site/img/target.webp)
 
 [![Dawn of War IV battle with the yellow attack cursor](site/img/attack-1280.webp)](site/img/attack.webp)
 
 [![Dawn of War IV main menu with the cyan cursor](site/img/menu-1280.webp)](site/img/menu.webp)
 
 [![Dawn of War IV loading screen with the yellow cursor](site/img/loading-yellow-1280.webp)](site/img/loading-yellow.webp)
+
+[![Eight cursor colour combinations over Dawn of War IV scenes](site/img/combos-1280.webp)](site/img/combos.webp)
 
 ## Uninstall
 
