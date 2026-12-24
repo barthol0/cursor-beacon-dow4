@@ -6,6 +6,8 @@ entries for players: what they get and what they need to do.
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-24
+
 ### Added
 
 - **Vortex packages** for both editions, following the Dawn of War IV Vortex extension's rules:
@@ -71,6 +73,7 @@ entries for players: what they get and what they need to do.
 First release: recolours every in-game cursor, with optional scale and outline, and one-click
 installers for Windows, Linux, Steam Deck and macOS.
 
-[Unreleased]: https://github.com/barthol0/cursor-beacon-dow4/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/barthol0/cursor-beacon-dow4/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/barthol0/cursor-beacon-dow4/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/barthol0/cursor-beacon-dow4/compare/v1.0.0...v1.2.0
 [1.0.0]: https://github.com/barthol0/cursor-beacon-dow4/releases/tag/v1.0.0
