@@ -38,10 +38,11 @@ The website has everything in one place:
 - **[Install guide](https://barthol0.github.io/cursor-beacon-dow4/#install):** step-by-step for Windows, Linux, Steam Deck and macOS,
   with one-line download-and-install commands.
 
-> **Status:** 1.0.0 is the first release. If the cursor ever switches back to the game's default
-> colour, especially while the mouse is moving, please
+> **Status:** the standalone and MCM editions both work in game. The MCM edition is tested with
+> BepInEx 6.0.0-be.793 and DoW4 MCM 0.9.0 on Linux (Proton). If the cursor ever switches back to
+> the game's default colour, especially while the mouse is moving, please
 > [open an issue](https://github.com/barthol0/cursor-beacon-dow4/issues) and attach your
-> `CursorBeacon.log`.
+> `CursorBeacon.log`. See [CHANGELOG.md](CHANGELOG.md) for what changed in each release.
 
 ## Two editions
 
@@ -287,10 +288,17 @@ the game's `SetCursor` calls and swaps each cursor for a recoloured copy of the 
 The pixels are read, tinted by brightness, then optionally scaled and outlined. Results are
 cached, so hover changes stay instant.
 
+The MCM edition runs the same code from `CursorBeacon.native.dll`, loaded by a small BepInEx
+plugin. The plugin declares the settings as BepInEx config entries, which DoW4 MCM shows in its
+menu, and passes every change to the native code, which drops its cached cursors so the next
+one is redrawn with the new settings.
+
 ## Development
 
-- [docs/BUILD.md](docs/BUILD.md): repo layout, building the DLL and zip, testing locally, versioning
+- [docs/BUILD.md](docs/BUILD.md): repo layout, building the DLLs, the MCM plugin and both zips,
+  testing locally, versioning
 - [docs/RELEASE.md](docs/RELEASE.md): the GitHub Actions pipeline and how to publish a release
+- [CHANGELOG.md](CHANGELOG.md): what changed in each release
 
 ## Author
 
