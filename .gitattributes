@@ -6,6 +6,7 @@
 *.ini            text eol=crlf
 package/README.md text eol=crlf
 package-mcm/README.md text eol=crlf
+package-vortex/README.md text eol=crlf
 src/BUILD.md     text eol=crlf
 
 # run by bash on Linux/macOS
