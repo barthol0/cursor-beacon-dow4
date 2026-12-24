@@ -776,7 +776,8 @@ static DWORD WINAPI worker(LPVOID unused) {
    DoW4 MCM (which can't draw colours itself): the cursor the game is showing, recoloured with
    the current settings on a dark and a light tile, swatches for the colour and the outline, and
    the web editor's address. Preview=whileediting shows it for a few seconds after each change,
-   always keeps it up, off never shows it (CB_ShowPreview still can, for the MCM button).
+   always keeps it up, off never shows it (CB_ShowPreview still can, for the MCM button), and
+   CB_ShowPreview(0) hides it until the next change (the MCM "Hide preview" button).
    It's a topmost popup with its own thread: click-through, never takes focus, and hidden
    whenever the game isn't the active window. Not owned by the game window on purpose: a
    cross-thread owner would attach the two threads' input queues, so a hiccup here could stall
@@ -791,6 +792,7 @@ static DWORD WINAPI worker(LPVOID unused) {
 
 static HWND g_pv;
 static volatile DWORD g_pv_until;              /* shown until this tick (while editing / button) */
+static volatile LONG g_pv_hidden;              /* "Hide preview": hidden until the next change or Show */
 static volatile LONG g_pv_dirty, g_pv_applies;
 static HCURSOR g_pv_drawn;                     /* the game cursor last drawn */
 static HFONT g_pv_title, g_pv_text, g_pv_small;
@@ -936,6 +938,7 @@ static LRESULT CALLBACK pv_proc(HWND h, UINT m, WPARAM w, LPARAM l) {
 static int pv_wanted(HWND game) {
     if (!game || !IsWindow(game) || IsIconic(game) || !IsWindowVisible(game)) return 0;
     if (GetForegroundWindow() != game) return 0;
+    if (g_pv_hidden) return 0;                     /* the MCM "Hide preview" button, even in Always */
     if (ticks_left(g_pv_until)) return 1;          /* after a change, or the MCM button */
     return g_preview == PREVIEW_ALWAYS;
 }
@@ -996,11 +999,14 @@ static void pv_ensure(void) {
 }
 
 /* After the settings changed: redraw, and in "while editing" mode show for a few seconds.
-   The plugin's first apply is just loading the settings, not an edit. */
+   A real edit also undoes "Hide preview". The plugin's first apply is just loading the
+   settings, not an edit. */
 static void pv_settings_changed(void) {
     InterlockedExchange(&g_pv_dirty, 1);
-    if (InterlockedIncrement(&g_pv_applies) > 1 && g_preview == PREVIEW_EDITING)
-        g_pv_until = GetTickCount() + PV_EDIT_MS;
+    if (InterlockedIncrement(&g_pv_applies) > 1) {
+        InterlockedExchange(&g_pv_hidden, 0);
+        if (g_preview == PREVIEW_EDITING) g_pv_until = GetTickCount() + PV_EDIT_MS;
+    }
     if (g_preview != PREVIEW_OFF || ticks_left(g_pv_until)) pv_ensure();
 }
 
@@ -1031,10 +1037,17 @@ CB_API void WINAPI CB_Apply(void) {
 }
 
 /* Show the preview panel for ms milliseconds, whatever Preview says (the MCM "Show preview"
-   button). It still only shows while the game is the active window. */
+   button). It still only shows while the game is the active window.
+   ms = 0 hides it right away (the "Hide preview" button), even with Preview=always, until the
+   next settings change or the next CB_ShowPreview(ms > 0). */
 CB_API void WINAPI CB_ShowPreview(int ms) {
-    if (ms < 0) ms = 0;
+    if (ms <= 0) {
+        g_pv_until = 0;
+        InterlockedExchange(&g_pv_hidden, 1);
+        return;                                    /* the panel's timer hides it within 120 ms */
+    }
     if (ms > 600000) ms = 600000;
+    InterlockedExchange(&g_pv_hidden, 0);
     g_pv_until = GetTickCount() + (DWORD)ms;
     InterlockedExchange(&g_pv_dirty, 1);
     pv_ensure();
