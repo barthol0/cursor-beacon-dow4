@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # CursorBeacon installer for Linux, Steam Deck and macOS (Wine/CrossOver/Whisky).
+# Made by barthol0 - https://bartholo.io - MIT License.
 # Finds Dawn of War IV, copies the mod in, and tells Wine to load it.
 # Two editions:
 #   standalone  version.dll + CursorBeacon/CursorBeacon.ini in the game folder
 #   mcm         BepInEx/plugins/CursorBeacon/ (needs the BepInEx IL2CPP pack + DoW4 MCM)
-# The main zip carries both (files/version.dll and files/mcm/) and asks which one;
+# The main zip carries both (files/version.dll, and files/mcm/BepInEx/...) and asks which one;
 # the MCM zip carries only the MCM edition (CursorBeacon.MCM.dll next to files/).
 # Installing one edition removes the other.
 #   ./install.sh                 install (auto-detect game, ask which edition)
@@ -32,10 +33,14 @@ for a in "$@"; do
 done
 
 # What this package can install.
+# MCM_SRC is a folder holding the MCM edition in its game-folder layout:
+#   BepInEx/plugins/CursorBeacon/ (plugin) and BepInEx/patchers/CursorBeacon/ (updater).
 STD_DLL=""; MCM_SRC=""
 [ -f "$HERE/version.dll" ] && STD_DLL="$HERE/version.dll"
-if   [ -f "$PKG/CursorBeacon.MCM.dll" ];      then MCM_SRC="$PKG"        # MCM zip
-elif [ -f "$HERE/mcm/CursorBeacon.MCM.dll" ]; then MCM_SRC="$HERE/mcm"   # main zip
+if [ -f "$PKG/CursorBeacon.MCM.dll" ]; then                              # MCM zip
+  MCM_SRC="$(cd "$PKG/../../.." && pwd)"
+elif [ -f "$HERE/mcm/BepInEx/plugins/CursorBeacon/CursorBeacon.MCM.dll" ]; then   # main zip
+  MCM_SRC="$HERE/mcm"
 fi
 
 c_ok=$'\033[32m'; c_warn=$'\033[33m'; c_err=$'\033[31m'; c_hi=$'\033[36m'; c_0=$'\033[0m'
@@ -47,6 +52,7 @@ die()  { printf '  %s%s%s\n' "$c_err" "$*" "$c_0"; exit 1; }
 echo
 printf '  %sCursorBeacon for Dawn of War IV%s\n' "$c_hi" "$c_0"
 printf '  %s-------------------------------%s\n' "$c_hi" "$c_0"
+printf '  by barthol0 - https://bartholo.io\n'
 if [ "$(uname -s)" = "Darwin" ]; then
   warn "macOS hasn't been tested yet, but it should work the same as on Linux."
   warn "Please report how it goes: https://github.com/barthol0/cursor-beacon-dow4/issues"
@@ -90,12 +96,26 @@ steam_libraries() {
 }
 
 find_game() {
-  local lib hit
+  local libs lib hit acf dir
+  libs=$(steam_libraries | awk '!seen[$0]++')
+  # Fast: Steam's small appmanifest files name the game's folder, so only that folder is searched.
+  while IFS= read -r lib; do
+    [ -n "$lib" ] || continue
+    for acf in "$lib/steamapps"/appmanifest_*.acf; do
+      [ -f "$acf" ] || continue
+      grep -qiE '"name"[[:space:]]+"[^"]*Dawn of War (IV|4)' "$acf" || continue
+      dir=$(awk -F'"' '$2=="installdir"{print $4; exit}' "$acf")
+      [ -n "$dir" ] && [ -d "$lib/steamapps/common/$dir" ] || continue
+      hit=$(find "$lib/steamapps/common/$dir" -maxdepth 3 -name "$EXE" -type f 2>/dev/null | head -n 1)
+      if [ -n "$hit" ]; then dirname "$hit"; return 0; fi
+    done
+  done <<< "$libs"
+  # Slow fallback: search every game folder.
   while IFS= read -r lib; do
     [ -d "$lib/steamapps/common" ] || continue
     hit=$(find "$lib/steamapps/common" -maxdepth 4 -name "$EXE" -type f 2>/dev/null | head -n 1)
     if [ -n "$hit" ]; then dirname "$hit"; return 0; fi
-  done < <(steam_libraries | awk '!seen[$0]++')
+  done <<< "$libs"
   return 1
 }
 
@@ -185,6 +205,7 @@ PFX=$(find_prefix || true)
 REG="${PFX:+$PFX/user.reg}"
 [ -n "$REG" ] && [ ! -f "$REG" ] && REG=""
 PLUGIN_DIR="$GAME/BepInEx/plugins/CursorBeacon"
+PATCHER_DIR="$GAME/BepInEx/patchers/CursorBeacon"     # the MCM edition's auto-updater
 
 backup_reg() { [ -f "$REG.cursorbeacon-backup" ] || cp "$REG" "$REG.cursorbeacon-backup"; }
 has_bepinex() { [ -f "$GAME/winhttp.dll" ] && [ -d "$GAME/BepInEx/core" ]; }
@@ -204,8 +225,8 @@ remove_standalone() {   # keeps CursorBeacon/CursorBeacon.ini when $1 = keep-ini
 
 remove_mcm() {
   # Leaves the winhttp override alone: BepInEx and its other mods need it.
-  [ -d "$PLUGIN_DIR" ] || return 1
-  rm -rf "$PLUGIN_DIR"
+  [ -d "$PLUGIN_DIR" ] || [ -d "$PATCHER_DIR" ] || return 1
+  rm -rf "$PLUGIN_DIR" "$PATCHER_DIR"
 }
 
 # ---------------------------------------------------------------- uninstall
@@ -221,29 +242,29 @@ if has_bepinex; then BEPINEX=1; else BEPINEX=0; fi
 if [ -z "$EDITION" ]; then
   if   [ -z "$MCM_SRC" ]; then EDITION=standalone
   elif [ -z "$STD_DLL" ]; then EDITION=mcm
+  elif [ "$BEPINEX" = 0 ]; then
+    # MCM can't work without BepInEx, so there's nothing to ask.
+    EDITION=standalone
+    say "BepInEx isn't installed, so installing the standalone edition."
+    say "(For in-game settings later: install BepInEx + DoW4 MCM, then run this again.)"
+  elif [ -t 0 ]; then
+    echo
+    say "BepInEx found. Which edition do you want?"
+    say "  1) Standalone - settings in CursorBeacon.ini, restart the game after a change."
+    say "  2) MCM        - settings in the game (MODS > CursorBeacon), applied live,"
+    say "                  updates itself. Needs DoW4 MCM."
+    # One key, no Enter needed; MCM by itself after 10 seconds.
+    printf '  Press 1 or 2 (MCM in 10 s): '
+    IFS= read -r -s -n 1 -t 10 ans || ans=""
+    case "$ans" in
+      1|s|S) EDITION=standalone ;;
+      2|m|M|"") EDITION=mcm ;;
+      *) echo; die "Not 1 or 2. Nothing changed." ;;
+    esac
+    echo "$( [ "$EDITION" = mcm ] && echo 2 || echo 1)"
   else
-    if [ "$BEPINEX" = 1 ]; then def=2; else def=1; fi
-    if [ -t 0 ]; then
-      echo
-      say "Which edition do you want to install?"
-      say "  1) Standalone - nothing else needed. Settings in CursorBeacon.ini,"
-      say "                  restart the game after a change."
-      say "  2) MCM        - settings in the game (MODS > CursorBeacon), applied live."
-      say "                  Needs the BepInEx IL2CPP pack and DoW4 MCM."
-      if [ "$BEPINEX" = 1 ]; then say "  BepInEx found in the game folder."
-      else say "  BepInEx not found in the game folder."; fi
-      printf '  Choose 1 or 2 [%s]: ' "$def"
-      IFS= read -r ans || ans=""
-      [ -n "$ans" ] || ans="$def"
-      case "$ans" in
-        1|s|S|standalone) EDITION=standalone ;;
-        2|m|M|mcm)        EDITION=mcm ;;
-        *) die "Not 1 or 2. Nothing changed." ;;
-      esac
-    else
-      if [ "$def" = 2 ]; then EDITION=mcm; else EDITION=standalone; fi
-      say "No terminal to ask in: installing the $EDITION edition (pass --standalone or --mcm to choose)."
-    fi
+    EDITION=mcm
+    say "No terminal to ask in: installing the MCM edition (pass --standalone or --mcm to choose)."
   fi
 fi
 case "$EDITION" in
@@ -252,7 +273,7 @@ case "$EDITION" in
   *)          die "Unknown edition '$EDITION' (use standalone or mcm). Nothing changed." ;;
 esac
 echo
-printf '  %sInstalling the %s edition%s\n' "$c_hi" "$EDITION" "$c_0"
+printf '  %sInstalling the %s edition%s\n' "$c_hi" "$( [ "$EDITION" = mcm ] && echo MCM || echo standalone)" "$c_0"
 
 # ---------------------------------------------------------------- MCM edition
 if [ "$EDITION" = mcm ]; then
@@ -266,10 +287,14 @@ if [ "$EDITION" = mcm ]; then
   fi
 
   # Already extracted straight into the game folder? Then the files are in place.
-  if [ "$(cd "$MCM_SRC" && pwd -P)" != "$(mkdir -p "$PLUGIN_DIR" && cd "$PLUGIN_DIR" && pwd -P)" ]; then
-    mkdir -p "$PLUGIN_DIR" && cp -Rf "$MCM_SRC/." "$PLUGIN_DIR/" || die "Couldn't copy files (permissions?)."
+  if [ "$(cd "$MCM_SRC" && pwd -P)" != "$(cd "$GAME" && pwd -P)" ]; then
+    for d in plugins/CursorBeacon patchers/CursorBeacon; do
+      [ -d "$MCM_SRC/BepInEx/$d" ] || continue
+      mkdir -p "$GAME/BepInEx/$d" && cp -Rf "$MCM_SRC/BepInEx/$d/." "$GAME/BepInEx/$d/" \
+        || die "Couldn't copy files (permissions?)."
+    done
   fi
-  ok "Plugin copied to BepInEx/plugins/CursorBeacon."
+  ok "Plugin copied to BepInEx/plugins/CursorBeacon, auto-updater to BepInEx/patchers/CursorBeacon."
   if remove_standalone keep-ini; then
     say "Removed the standalone edition (your CursorBeacon.ini is kept, in case you switch back)."
   fi
@@ -311,7 +336,7 @@ else
   cp "$PKG/CursorBeacon.ini" "$GAME/CursorBeacon/CursorBeacon.ini"
 fi
 ok "Mod files copied."
-remove_mcm && say "Removed the MCM edition (BepInEx/plugins/CursorBeacon)."
+remove_mcm && say "Removed the MCM edition (BepInEx/plugins and patchers/CursorBeacon)."
 
 # Wine only loads a game-folder version.dll if told to. Do it per game, in the prefix.
 LAUNCH_OPT='WINEDLLOVERRIDES="version=n,b" %command%'

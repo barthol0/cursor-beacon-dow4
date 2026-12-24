@@ -1,8 +1,10 @@
 param([switch]$Uninstall, [string]$GamePath = "", [ValidateSet("", "standalone", "mcm")][string]$Edition = "")
 # CursorBeacon installer for Windows - finds Dawn of War IV and copies the mod in.
+# Made by barthol0 - https://bartholo.io - MIT License.
 # Two editions; installing one removes the other:
 #   standalone  version.dll + CursorBeacon\CursorBeacon.ini in the game folder
-#   mcm         BepInEx\plugins\CursorBeacon\ (needs the BepInEx IL2CPP pack + DoW4 MCM)
+#   mcm         BepInEx\plugins\CursorBeacon\ + its auto-updater in BepInEx\patchers\CursorBeacon\
+#               (needs the BepInEx IL2CPP pack + DoW4 MCM)
 # Asks which one unless -Edition standalone|mcm is given.
 $ErrorActionPreference = "Stop"
 $Exe = "DawnOfWar4.exe"
@@ -43,13 +45,50 @@ function Get-SteamLibraries {
 }
 
 function Find-Game {
-    foreach ($lib in Get-SteamLibraries) {
+    $libs = @(Get-SteamLibraries)
+    # Fast: Steam's small appmanifest files name the game's folder, so only that folder is searched.
+    foreach ($lib in $libs) {
+        foreach ($acf in (Get-ChildItem -Path (Join-Path $lib "steamapps") -Filter "appmanifest_*.acf" -ErrorAction SilentlyContinue)) {
+            $text = Get-Content $acf.FullName -Raw -ErrorAction SilentlyContinue
+            if (-not $text -or $text -notmatch '"name"\s+"[^"]*Dawn of War (IV|4)') { continue }
+            if ($text -notmatch '"installdir"\s+"([^"]+)"') { continue }
+            $dir = Join-Path $lib "steamapps\common\$($Matches[1])"
+            if (-not (Test-Path $dir)) { continue }
+            $hit = Get-ChildItem -Path $dir -Filter $Exe -Recurse -Depth 2 -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($hit) { return $hit.DirectoryName }
+        }
+    }
+    # Slow fallback: search every game folder.
+    foreach ($lib in $libs) {
         $common = Join-Path $lib "steamapps\common"
         if (-not (Test-Path $common)) { continue }
         $hit = Get-ChildItem -Path $common -Filter $Exe -Recurse -Depth 3 -ErrorAction SilentlyContinue | Select-Object -First 1
         if ($hit) { return $hit.DirectoryName }
     }
     return $null
+}
+
+# One key, no Enter needed; $default after $seconds. Falls back to a normal prompt when the
+# input isn't a console (e.g. piped).
+function Read-Key($prompt, $default, $seconds) {
+    Write-Host -NoNewline $prompt
+    try {
+        $end = (Get-Date).AddSeconds($seconds)
+        while ((Get-Date) -lt $end) {
+            if ([Console]::KeyAvailable) {
+                $k = [Console]::ReadKey($true)
+                if ($k.Key -eq "Enter") { break }
+                Write-Host $k.KeyChar
+                return [string]$k.KeyChar
+            }
+            Start-Sleep -Milliseconds 50
+        }
+        Write-Host $default
+        return $default
+    } catch {
+        $ans = Read-Host
+        if ($ans) { return $ans.Trim() } else { return $default }
+    }
 }
 
 function Resolve-GameDir($p) {
@@ -79,6 +118,7 @@ function Is-OurDll($path) {
 Say ""
 Say "  CursorBeacon for Dawn of War IV" "Cyan"
 Say "  -------------------------------" "Cyan"
+Say "  by barthol0 - https://bartholo.io"
 
 $game = Resolve-GameDir $GamePath
 if (-not $game) { $game = Find-Game }
@@ -92,8 +132,9 @@ if (Get-Process -Name "DawnOfWar4" -ErrorAction SilentlyContinue) {
 
 $dll     = Join-Path $game "version.dll"
 $mdir    = Join-Path $game "CursorBeacon"
-$plugins = Join-Path $game "BepInEx\plugins\CursorBeacon"
-$mcmSrc  = Join-Path $Here "mcm"
+$plugins  = Join-Path $game "BepInEx\plugins\CursorBeacon"
+$patchers = Join-Path $game "BepInEx\patchers\CursorBeacon"     # the MCM edition's auto-updater
+$mcmSrc   = Join-Path $Here "mcm"                                # holds BepInEx\plugins|patchers\CursorBeacon
 $hasBepInEx = (Test-Path (Join-Path $game "winhttp.dll")) -and (Test-Path (Join-Path $game "BepInEx\core"))
 
 function Remove-Standalone([switch]$KeepIni) {
@@ -105,9 +146,11 @@ function Remove-Standalone([switch]$KeepIni) {
 }
 
 function Remove-Mcm {
-    if (-not (Test-Path $plugins)) { return $false }
-    Remove-Item $plugins -Recurse -Force
-    return $true
+    $had = $false
+    foreach ($d in $plugins, $patchers) {
+        if (Test-Path $d) { Remove-Item $d -Recurse -Force; $had = $true }
+    }
+    return $had
 }
 
 if ($Uninstall) {
@@ -116,25 +159,26 @@ if ($Uninstall) {
     Say "  Uninstalled." "Green"; exit 0
 }
 
-if (-not $Edition) {
-    $def = if ($hasBepInEx) { "2" } else { "1" }
+if (-not $Edition -and -not $hasBepInEx) {
+    # MCM can't work without BepInEx, so there's nothing to ask.
+    $Edition = "standalone"
+    Say "  BepInEx isn't installed, so installing the standalone edition."
+    Say "  (For in-game settings later: install BepInEx + DoW4 MCM, then run this again.)"
+} elseif (-not $Edition) {
     Say ""
-    Say "  Which edition do you want to install?"
-    Say "    1) Standalone - nothing else needed. Settings in CursorBeacon.ini,"
-    Say "                    restart the game after a change."
-    Say "    2) MCM        - settings in the game (MODS > CursorBeacon), applied live."
-    Say "                    Needs the BepInEx IL2CPP pack and DoW4 MCM."
-    if ($hasBepInEx) { Say "    BepInEx found in the game folder." } else { Say "    BepInEx not found in the game folder." }
-    $ans = Read-Host "  Choose 1 or 2 [$def]"
-    if (-not $ans) { $ans = $def }
-    switch -Regex ($ans.Trim()) {
+    Say "  BepInEx found. Which edition do you want?"
+    Say "    1) Standalone - settings in CursorBeacon.ini, restart the game after a change."
+    Say "    2) MCM        - settings in the game (MODS > CursorBeacon), applied live,"
+    Say "                    updates itself. Needs DoW4 MCM."
+    $ans = Read-Key "  Press 1 or 2 (MCM in 10 s): " "2" 10
+    switch -Regex ($ans) {
         '^(1|s|standalone)$' { $Edition = "standalone" }
         '^(2|m|mcm)$'        { $Edition = "mcm" }
         default { Say "  Not 1 or 2. Nothing changed." "Red"; exit 1 }
     }
 }
 Say ""
-Say "  Installing the $Edition edition" "Cyan"
+Say "  Installing the $(if ($Edition -eq "mcm") { "MCM" } else { "standalone" }) edition" "Cyan"
 
 function Copy-Failed($e) {
     Say "  Couldn't write to the game folder: $($e.Exception.Message)" "Red"
@@ -151,10 +195,15 @@ if ($Edition -eq "mcm") {
         Say "  Nothing changed." "Red"; exit 1
     }
     try {
-        New-Item -ItemType Directory -Force -Path $plugins | Out-Null
-        Copy-Item (Join-Path $mcmSrc "*") $plugins -Recurse -Force
+        foreach ($d in "plugins", "patchers") {
+            $src = Join-Path $mcmSrc "BepInEx\$d\CursorBeacon"
+            if (-not (Test-Path $src)) { continue }
+            $dst = Join-Path $game "BepInEx\$d\CursorBeacon"
+            New-Item -ItemType Directory -Force -Path $dst | Out-Null
+            Copy-Item (Join-Path $src "*") $dst -Recurse -Force
+        }
     } catch { Copy-Failed $_ }
-    Say "  Plugin copied to BepInEx\plugins\CursorBeacon." "Green"
+    Say "  Plugin copied to BepInEx\plugins\CursorBeacon, auto-updater to BepInEx\patchers\CursorBeacon." "Green"
     if (Remove-Standalone -KeepIni) {
         Say "  Removed the standalone edition (your CursorBeacon.ini is kept, in case you switch back)."
     }
@@ -175,7 +224,7 @@ New-Item -ItemType Directory -Force -Path $mdir | Out-Null
 $ini = Join-Path $mdir "CursorBeacon.ini"
 if (Test-Path $ini) { Say "  Kept your existing CursorBeacon.ini" }
 else { Copy-Item (Join-Path $Pkg "CursorBeacon.ini") $ini }
-if (Remove-Mcm) { Say "  Removed the MCM edition (BepInEx\plugins\CursorBeacon)." }
+if (Remove-Mcm) { Say "  Removed the MCM edition (BepInEx\plugins and patchers\CursorBeacon)." }
 
 Say ""
 Say "  Installed! Start the game as usual." "Green"
