@@ -38,7 +38,15 @@ jobs:
             exit 1
           fi
 
-      - name: Build both editions (standalone and MCM)
+      - name: Take the release notes from CHANGELOG.md
+        run: |
+          if ! make -s release-notes > release-notes.md; then
+            echo "::error::CHANGELOG.md has no section for $GITHUB_REF_NAME. Release with scripts/release.sh, which writes it."
+            exit 1
+          fi
+          cat release-notes.md
+
+      - name: Build both zips (both editions, and MCM only)
         run: make dist
 
       - uses: actions/upload-artifact@v7
@@ -46,7 +54,9 @@ jobs:
           name: CursorBeacon-DoW4
           path: dist/*.zip
 
-      - name: Attach zip to release
+      - name: Publish the release with both zips
         uses: softprops/action-gh-release@v3
         with:
+          name: CursorBeacon ${{ github.ref_name }}
+          body_path: release-notes.md
           files: dist/*.zip
