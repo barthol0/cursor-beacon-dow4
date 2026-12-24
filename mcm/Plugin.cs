@@ -1,4 +1,5 @@
 // CursorBeacon for DoW4 MCM.
+// Made by barthol0 - https://bartholo.io - MIT License.
 //
 // A thin BepInEx plugin: it owns the settings as normal BepInEx config entries
 // (which DoW4 MCM discovers on its own and shows under MODS in the main menu),
@@ -7,6 +8,9 @@
 //
 // The native code is the same as the standalone version.dll. If that is also
 // installed, this plugin drives it instead of loading a second copy.
+//
+// The "Updates" settings are read by the updater (updater/), a BepInEx preloader
+// patcher that runs before this plugin loads. They live here so MCM shows them.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -25,7 +29,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "com.barthol0.cursorbeacon";
     public const string Name = "CursorBeacon";
-    public const string Version = "1.0.0";   // keep in step with src/cursorbeacon.c (make checks)
+    public const string Version = CbVersion.Value;   // from src/cursorbeacon.c, see Version.targets
 
     [UnmanagedFunctionPointer(CallingConvention.Winapi, CharSet = CharSet.Unicode)]
     private delegate void SetFn(string key, string value);
@@ -78,6 +82,10 @@ public class Plugin : BasePlugin
             new AcceptableValueRange<int>(0, 256))));
         Bind("ForceVisible", Config.Bind("Advanced", "ForceVisible", false,
             "Show the pointer even when the game hides it. Normally keep off."));
+
+        // Read by the updater at the next game start; nothing to send to the native code.
+        UpdateSettings.BindAutoUpdate(Config);
+        UpdateSettings.BindCheckHours(Config);
     }
 
     private void Bind<T>(string key, ConfigEntry<T> entry)

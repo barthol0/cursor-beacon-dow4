@@ -14,8 +14,13 @@
     <NoWarn>$(NoWarn);NU1603</NoWarn>
   </PropertyGroup>
   <ItemGroup>
+    <!-- The updater is its own project, in updater/. -->
+    <Compile Remove="updater/**" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- Same BepInEx build that DoW4 MCM 0.9.0 is tested with. Compile-time only:
          BepInEx itself is installed in the game. -->
     <PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.793" IncludeAssets="compile" PrivateAssets="all" />
   </ItemGroup>
+  <Import Project="Version.targets" />
 </Project>

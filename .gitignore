@@ -6,3 +6,5 @@ dist/
 site/CursorBeacon.ini
 mcm/bin/
 mcm/obj/
+mcm/updater/bin/
+mcm/updater/obj/

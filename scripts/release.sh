@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prepare a release locally: bump the version everywhere, date the changelog, build both zips,
+# Prepare a release locally: bump the version, date the changelog, build both zips,
 # commit and tag. Pushing is left to you; the tag push starts the GitHub release build.
 #   scripts/release.sh 1.1.0
 # Needs a clean working tree on master (or main), and something under "## [Unreleased]" in
@@ -31,13 +31,13 @@ fi
 
 echo "release: $old -> $new"
 
-# The version lives in three places (see docs/BUILD.md#versioning).
+# The version lives in src/cursorbeacon.c: the log line, which the Makefile and both C# projects
+# read (mcm/Version.targets), and the CB_VERSION fallback (see docs/BUILD.md#versioning).
 sed -i.bak "s/tlog(\"CursorBeacon $old loaded\")/tlog(\"CursorBeacon $new loaded\")/; \
             s/#define CB_VERSION \"$old\"/#define CB_VERSION \"$new\"/" src/cursorbeacon.c
-sed -i.bak "s/const string Version = \"$old\"/const string Version = \"$new\"/" mcm/Plugin.cs
-rm -f src/cursorbeacon.c.bak mcm/Plugin.cs.bak
+rm -f src/cursorbeacon.c.bak
 [ "$(make -s version)" = "$new" ] || die "couldn't update the version in src/cursorbeacon.c"
-grep -q "const string Version = \"$new\"" mcm/Plugin.cs || die "couldn't update mcm/Plugin.cs"
+grep -q "#define CB_VERSION \"$new\"" src/cursorbeacon.c || die "couldn't update CB_VERSION in src/cursorbeacon.c"
 
 # Changelog: Unreleased becomes the new version, with today's date and a compare link.
 repo="https://github.com/barthol0/cursor-beacon-dow4"
@@ -57,7 +57,7 @@ echo "release: notes for v$new:"
 make -s release-notes
 echo
 
-git add src/cursorbeacon.c mcm/Plugin.cs CHANGELOG.md
+git add src/cursorbeacon.c CHANGELOG.md
 git commit -q -m "chore(release): v$new"
 git tag -a "v$new" -m "CursorBeacon $new"
 

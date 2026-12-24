@@ -1,0 +1,30 @@
+<Project>
+  <!-- The version has one home: the "CursorBeacon X.Y.Z loaded" log line in cursorbeacon.c.
+       Both C# projects read it from there, so the assembly version (which the updater
+       compares) can never drift from the release. CbVersion.Value is the same string as a
+       C# constant, for the BepInPlugin / PatcherPluginInfo attributes. -->
+  <PropertyGroup>
+    <CbSource Condition="Exists('$(MSBuildThisFileDirectory)../src/cursorbeacon.c')">$(MSBuildThisFileDirectory)../src/cursorbeacon.c</CbSource>
+    <CbSource Condition="'$(CbSource)' == ''">$(MSBuildThisFileDirectory)../cursorbeacon.c</CbSource>
+    <Version>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(CbSource)')), 'CursorBeacon (\d+\.\d+\.\d+) loaded').Groups[1].Value)</Version>
+  </PropertyGroup>
+
+  <Target Name="CbCheckVersion" BeforeTargets="BeforeBuild">
+    <Error Condition="'$(Version)' == ''" Text="Couldn't read the version from $(CbSource)" />
+  </Target>
+
+  <Target Name="CbVersionSource" BeforeTargets="CoreCompile" DependsOnTargets="CbCheckVersion">
+    <!-- Set here, not above: IntermediateOutputPath (obj/...) only exists once the SDK's own
+         targets are in, so outside a target it would be empty and the file would land in
+         the source folder. -->
+    <PropertyGroup>
+      <CbVersionFile>$(IntermediateOutputPath)CbVersion.g.cs</CbVersionFile>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(CbVersionFile)" Overwrite="true" WriteOnlyWhenDifferent="true"
+      Lines="namespace CursorBeacon%3B internal static class CbVersion { public const string Value = &quot;$(Version)&quot;%3B }" />
+    <ItemGroup>
+      <Compile Include="$(CbVersionFile)" />
+      <FileWrites Include="$(CbVersionFile)" />
+    </ItemGroup>
+  </Target>
+</Project>
