@@ -788,7 +788,6 @@ static DWORD WINAPI worker(LPVOID unused) {
 #define PV_ROW      26
 #define PV_H        (40 + PV_TILE + 10 + 3 * PV_ROW + 30)
 #define PV_EDIT_MS  6000
-#define WM_PV_DIRTY (WM_APP + 1)
 
 static HWND g_pv;
 static volatile DWORD g_pv_until;              /* shown until this tick (while editing / button) */

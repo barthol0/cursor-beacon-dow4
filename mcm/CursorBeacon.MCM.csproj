@@ -1,26 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- BepInEx 6 IL2CPP plugin that puts CursorBeacon's settings in DoW4 MCM.
-       Build: make mcm   (or: dotnet build -c Release mcm/CursorBeacon.MCM.csproj) -->
+  <!-- BepInEx 6 IL2CPP plugin that puts CursorBeacon's settings in DoW4 MCM. Shared settings
+       and the version: Directory.Build.props. Build: make mcm -->
   <PropertyGroup>
-    <TargetFramework>net6.0</TargetFramework>
     <AssemblyName>CursorBeacon.MCM</AssemblyName>
     <RootNamespace>CursorBeacon.MCM</RootNamespace>
-    <LangVersion>latest</LangVersion>
-    <Nullable>disable</Nullable>
-    <GenerateDependencyFile>false</GenerateDependencyFile>
-    <DebugType>none</DebugType>
-    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    <!-- Cpp2IL is a compile-time-only dependency of BepInEx; a near version is fine. -->
-    <NoWarn>$(NoWarn);NU1603</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <!-- The updater is its own project, in updater/. -->
     <Compile Remove="updater/**" />
-  </ItemGroup>
-  <ItemGroup>
     <!-- Same BepInEx build that DoW4 MCM 0.9.0 is tested with. Compile-time only:
          BepInEx itself is installed in the game. -->
     <PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.793" IncludeAssets="compile" PrivateAssets="all" />
   </ItemGroup>
-  <Import Project="Version.targets" />
 </Project>

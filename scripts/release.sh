@@ -32,7 +32,7 @@ fi
 echo "release: $old -> $new"
 
 # The version lives in src/cursorbeacon.c: the log line, which the Makefile and both C# projects
-# read (mcm/Version.targets), and the CB_VERSION fallback (see docs/BUILD.md#versioning).
+# read (mcm/Directory.Build.props), and the CB_VERSION fallback (see docs/BUILD.md#versioning).
 sed -i.bak "s/tlog(\"CursorBeacon $old loaded\")/tlog(\"CursorBeacon $new loaded\")/; \
             s/#define CB_VERSION \"$old\"/#define CB_VERSION \"$new\"/" src/cursorbeacon.c
 rm -f src/cursorbeacon.c.bak

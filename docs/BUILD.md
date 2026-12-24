@@ -6,7 +6,7 @@
 | --- | --- |
 | `src/cursorbeacon.c` | The DLL source, built twice: with `-DCB_STANDALONE` as `version.dll`, and without it as `CursorBeacon.native.dll` for the MCM edition |
 | `src/version.def` | The standalone export list: the 17 `version.dll` functions, each pointing to a `proxy_*` stub, plus `CB_Set`/`CB_Apply`/`CB_Version` |
-| `mcm/` | The MCM edition's BepInEx 6 IL2CPP plugin (`Plugin.cs`, C#, net6.0), its colour editor (`ColourEditor.cs`: hex, swatch and H/S/B sliders kept in step) and optional DoW4 MCM extras (`McmIntegration.cs`), the settings it shares with the updater (`UpdateSettings.cs`), `Version.targets`, which gives both C# projects the version from `src/cursorbeacon.c`, and `Directory.Build.props`, the author details for both DLLs |
+| `mcm/` | The MCM edition's BepInEx 6 IL2CPP plugin (`Plugin.cs`, C#, net6.0), its colour editor (`ColourEditor.cs`: hex, swatch and H/S/B sliders kept in step) and optional DoW4 MCM extras (`McmIntegration.cs`), the settings it shares with the updater (`UpdateSettings.cs`), and `Directory.Build.props`: the build settings, author details and version (read from `src/cursorbeacon.c`) shared by both C# projects |
 | `mcm/updater/` | The MCM edition's auto-updater, a BepInEx preloader patcher: `UpdateCheck.cs` (the check, plain .NET) and `Updater.cs` (the BepInEx entry point). See [The auto-updater](#the-auto-updater) |
 | `package-mcm/README.md` | The MCM edition's readme, shipped in the MCM zip and in the main zip's `files/mcm/BepInEx/plugins/CursorBeacon/` |
 | `scripts/dotnet-docker.sh` | Runs `dotnet` from the official SDK container, for building the plugin without installing .NET |
@@ -16,7 +16,7 @@
 | `package/` | Copied into the zip as-is: installers, launchers, `CursorBeacon.ini`, `README.md` |
 | `Makefile` | Builds the DLLs and the plugin and assembles both release zips |
 | `site/index.html` | The online preview/editor, a single static page deployed to GitHub Pages |
-| `site/img/` | Screenshots: full size (`name.webp`, opened from the gallery), `name-1280.webp` and `name-640.webp` (gallery, README and hero background, picked by screen size), `scene-*.webp` (800×450 crops used by the preview), `combos.webp` (cursor colour combinations, drawn with the editor's own recolour code), `hero.webp` (the README's main image) and `og.jpg` (1200×630 link preview) |
+| `site/img/` | Screenshots: full size (`name.webp`, opened from the gallery), `name-1280.webp` and `name-640.webp` (gallery, README and hero background, picked by screen size), `scene-*.webp` (800×450 crops used by the preview), `combos.webp` (cursor colour combinations, drawn with the editor's own recolour code), `hero-1280.webp` (the README's main image) and `og.jpg` (1200×630 link preview) |
 | `LICENSE` | MIT license, shipped in the zip as `LICENSE.txt` |
 | `.github/workflows/build.yml` | The CI pipeline, see [RELEASE.md](RELEASE.md) |
 | `.gitattributes` | Keeps Windows files (`.bat`, `.ps1`, `.ini` and the shipped Markdown docs) at CRLF and shell scripts at LF |
@@ -68,7 +68,7 @@ CursorBeacon/
     mcm/BepInEx/plugins/CursorBeacon/   CursorBeacon.MCM.dll  CursorBeacon.native.dll  README.md  LICENSE.txt
     mcm/BepInEx/patchers/CursorBeacon/  CursorBeacon.Updater.dll
   source/  cursorbeacon.c  version.def  BUILD.md
-    mcm/   Plugin.cs  ColourEditor.cs  McmIntegration.cs  UpdateSettings.cs  Version.targets  Directory.Build.props  CursorBeacon.MCM.csproj  nuget.config
+    mcm/   Plugin.cs  ColourEditor.cs  McmIntegration.cs  UpdateSettings.cs  Directory.Build.props  CursorBeacon.MCM.csproj  nuget.config
       updater/  UpdateCheck.cs  Updater.cs  CursorBeacon.Updater.csproj
 ```
 
@@ -238,7 +238,7 @@ together:
   tlog("CursorBeacon 1.0.0 loaded");
   ```
 
-  The Makefile reads it, and so do both C# projects, through `mcm/Version.targets`: it sets the
+  The Makefile reads it, and so do both C# projects, through `mcm/Directory.Build.props`: it sets the
   assembly version and generates a `CbVersion.Value` constant for the `BepInPlugin` and
   `PatcherPluginInfo` attributes. One source matters because the updater compares the
   installed plugin DLL's assembly version with the latest release. If they could drift, a newer

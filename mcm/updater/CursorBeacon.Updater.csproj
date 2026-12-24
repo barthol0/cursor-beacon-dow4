@@ -1,21 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- BepInEx 6 preloader patcher that updates the CursorBeacon MCM edition from GitHub
-       before plugins load. Build: make mcm -->
+       before plugins load. Shared settings and the version: ../Directory.Build.props.
+       Build: make mcm -->
   <PropertyGroup>
-    <TargetFramework>net6.0</TargetFramework>
     <AssemblyName>CursorBeacon.Updater</AssemblyName>
     <RootNamespace>CursorBeacon.Updater</RootNamespace>
-    <LangVersion>latest</LangVersion>
-    <Nullable>disable</Nullable>
-    <GenerateDependencyFile>false</GenerateDependencyFile>
-    <DebugType>none</DebugType>
-    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    <NoWarn>$(NoWarn);NU1603</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../UpdateSettings.cs" />
     <!-- Compile-time only: BepInEx itself is installed in the game. -->
     <PackageReference Include="BepInEx.Preloader.Core" Version="6.0.0-be.793" IncludeAssets="compile" PrivateAssets="all" />
   </ItemGroup>
-  <Import Project="../Version.targets" />
 </Project>

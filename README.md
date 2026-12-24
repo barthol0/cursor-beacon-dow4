@@ -218,44 +218,9 @@ file or use the [command for your system](https://barthol0.github.io/cursor-beac
 | `ForceVisible` | `0` | `1` = show the pointer even when the game hides it. Normally keep `0` |
 | `Enabled` | `1` | `0` = turn the mod off without uninstalling |
 
-A complete file, with the cyan cursor and magenta outline from the screenshots:
-
-```ini
-; ============================================================
-;  CursorBeacon - Dawn of War IV cursor colour mod
-;  Edit, save, then restart the game.
-; ============================================================
-[Cursor]
-
-; New colour for ALL the game's cursors (normal, attack, move, hover...).
-; Shapes and hover changes are kept - only the colour changes.
-; Use #RRGGBB or a name: yellow green cyan magenta pink red orange lime blue white
-Color=#00E1FF
-
-; How much of the new colour to apply: 100 = full, 50 = half-way blend.
-Strength=100
-
-; Optional extras for visibility (leave as-is to only change colour):
-; Scale   1.0 = original size, up to 4.0     e.g. Scale=1.5
-; Outline 0 = off, 1-4 px border around the cursor
-Scale=1.5
-Outline=1
-OutlineColor=#FF00E5
-
-; ---- advanced ------------------------------------------------
-; Mode=tint    recolour the game's cursors (default)
-; Mode=system  use your OS pointer instead (loses hover shapes)
-; Mode=file    use a .cur/.ani file instead:  File=C:\path\to\cursor.cur
-Mode=tint
-File=
-FileSize=0
-
-; 1 = show the pointer even when the game hides it. Normally keep 0.
-ForceVisible=0
-
-; 0 = turn the mod off without uninstalling.
-Enabled=1
-```
+The installed `CursorBeacon.ini` explains every setting in its comments (the shipped file is
+[package/CursorBeacon.ini](package/CursorBeacon.ini)), and the settings editor builds a complete
+one with your choices.
 
 ### Finding and editing the file
 

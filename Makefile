@@ -36,8 +36,8 @@ MSTAGE  := build/stage-mcm
 MDIR    := $(MSTAGE)/BepInEx/plugins/CursorBeacon
 MZIP    := dist/CursorBeacon-DoW4-MCM-v$(VERSION).zip
 
-# The C# sources. Both projects read their version from src/cursorbeacon.c (mcm/Version.targets).
-MCM_SRC     := mcm/Plugin.cs mcm/ColourEditor.cs mcm/McmIntegration.cs mcm/UpdateSettings.cs mcm/Version.targets mcm/Directory.Build.props mcm/CursorBeacon.MCM.csproj mcm/nuget.config
+# The C# sources. Both projects read their version from src/cursorbeacon.c (mcm/Directory.Build.props).
+MCM_SRC     := mcm/Plugin.cs mcm/ColourEditor.cs mcm/McmIntegration.cs mcm/UpdateSettings.cs mcm/Directory.Build.props mcm/CursorBeacon.MCM.csproj mcm/nuget.config
 UPDATER_SRC := mcm/updater/UpdateCheck.cs mcm/updater/Updater.cs mcm/updater/CursorBeacon.Updater.csproj
 
 # $(call stage-mcm,<dir>): the MCM edition's game-folder layout under <dir>:
@@ -76,7 +76,7 @@ $(PLUGIN): $(MCM_SRC) src/cursorbeacon.c
 	@mkdir -p $(@D)
 	$(DOTNET) build -c Release -o build/mcm mcm/CursorBeacon.MCM.csproj
 
-$(UPDATER): $(UPDATER_SRC) mcm/UpdateSettings.cs mcm/Version.targets mcm/nuget.config src/cursorbeacon.c
+$(UPDATER): $(UPDATER_SRC) mcm/UpdateSettings.cs mcm/Directory.Build.props mcm/nuget.config src/cursorbeacon.c
 	@mkdir -p $(@D)
 	$(DOTNET) build -c Release -o build/mcm mcm/updater/CursorBeacon.Updater.csproj
 

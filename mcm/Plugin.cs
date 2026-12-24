@@ -36,7 +36,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "com.barthol0.cursorbeacon";
     public const string Name = "CursorBeacon";
-    public const string Version = CbVersion.Value;   // from src/cursorbeacon.c, see Version.targets
+    public const string Version = CbVersion.Value;   // from src/cursorbeacon.c, see Directory.Build.props
 
     // MCM shows "applies immediately" for these (MOD-AUTHORS.md).
     private const string Live = "DoW4.MCM.AppliesImmediately";
