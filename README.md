@@ -103,8 +103,18 @@ The MCM page has an in-game **colour editor** that works like the
   has clickable stops at Red, Yellow, Green, Cyan, Blue and Magenta.
 - **Colour:** the `#RRGGBB` value, so you can paste a colour from the web editor.
 
-All of them stay in step, and the cursor itself is the preview: it changes as you go. The
-outline colour has the same hex field and swatches.
+All of them stay in step, and the cursor changes as you go. The outline colour has the same
+hex field and swatches.
+
+- **Preview panel:** MCM can't draw colours, so CursorBeacon shows a small panel in the
+  top-right corner of the game while you edit: your current cursor recoloured on a dark and a
+  light background, swatches for the colour and the outline with their `#RRGGBB` values, and
+  the size. **Preview panel** chooses when: *WhileEditing* (a few seconds after each change, the
+  default), *Always* or *Off*. The **Show preview** button shows it for 15 seconds. It's
+  click-through and only shows while the game is the active window.
+- **Open web editor:** opens the [web editor](https://barthol0.github.io/cursor-beacon-dow4/#preview)
+  in your browser with your in-game settings already filled in, to try them on game scenes or
+  pick from more colours. Paste a `#RRGGBB` from it back into **Colour**.
 
 Without MCM, the same settings are in `BepInEx/config/com.barthol0.cursorbeacon.cfg`. If the
 standalone `version.dll` is also installed, the MCM edition uses it rather than hooking the

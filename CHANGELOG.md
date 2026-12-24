@@ -19,6 +19,11 @@ entries for players: what they get and what they need to do.
   magenta, Big green, White + black edge), colour swatches, and Hue / Saturation / Brightness
   sliders with stops at the named colours, all kept in step with the `#RRGGBB` field. The
   cursor updates as you change them. Settings have readable names in MCM.
+- **Preview panel** while you edit in MCM: your cursor recoloured on a dark and a light
+  background, with swatches and `#RRGGBB` values for the colour and the outline. Shows for a few
+  seconds after each change (or Always / Off), and with the Show preview button.
+- **Open web editor** button in MCM: opens the web editor with your in-game settings filled in.
+  The web editor now reads settings from its link (`?color=…&strength=…&scale=…&outline=…&ocolor=…`).
 - `CursorBeacon-DoW4-MCM-vX.Y.Z.zip`: the MCM edition on its own, laid out for Vortex.
 - Linux, Steam Deck and macOS installers for the MCM edition. They set the `winhttp` DLL
   override BepInEx needs under Proton/Wine, so no launch options are needed.

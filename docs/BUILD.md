@@ -274,6 +274,23 @@ when they take effect, and `[assembly: AssemblyMetadata("Author", ...)]` gives i
 `Colours` and `ColourControl` don't use MCM, so they can be tested with plain `ConfigFile`
 entries from `BepInEx.Core`.
 
+**Colour previews.** MCM's labels are Unity `Text` with rich text turned off, so a setting can't
+show a colour. Instead the native code draws a **preview panel** (`pv_*` in
+`src/cursorbeacon.c`): a small topmost, click-through, never-activating popup in the game
+window's top-right corner, on its own thread with plain GDI. It shows the last cursor the game
+set, run through the same `apply_look()` as the real cursors, zoomed up to 3× on a dark and a
+light tile, plus colour/outline swatches and the web editor's address. It isn't owned by the
+game window on purpose: a cross-thread owner attaches input queues. `Preview`
+(`off`/`whileediting`/`always`, sent like the other settings) decides when it shows:
+`whileediting` for 6 seconds after each `CB_Apply` except the plugin's first, and
+`CB_ShowPreview(ms)` (the MCM "Show preview" button) shows it regardless. It's hidden whenever
+the game isn't the foreground window.
+
+**Web editor link.** The MCM "Open web editor" button opens
+`https://barthol0.github.io/cursor-beacon-dow4/?color=RRGGBB&strength=N&scale=N&outline=N&ocolor=RRGGBB#preview`
+with `ShellExecute` (`winebrowser` under Proton). `site/index.html` reads those parameters at
+start-up (`fromLink()`), ignoring invalid values and clamping numbers to the settings' ranges.
+
 ## The auto-updater
 
 The MCM edition updates itself from GitHub releases. The design follows

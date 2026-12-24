@@ -48,12 +48,12 @@ MCM settings, but you can uninstall the standalone one.
 
 ## Settings (MODS → CursorBeacon)
 
-**Presets** (buttons at the top, the same as the web editor's): Mod default, Cyan + magenta,
-Big green, White + black edge.
+**Buttons** at the top: **Show preview**, **Open web editor (with these settings)**, and the web
+editor's presets: Mod default, Cyan + magenta, Big green, White + black edge.
 
 | Group | Settings |
 | --- | --- |
-| Cursor | Enabled, Colour (`#RRGGBB` or a name), Colour swatch, Strength 0–100, Size 0.5–4.0 |
+| Cursor | Enabled, Colour (`#RRGGBB` or a name), Colour swatch, Strength 0–100, Size 0.5–4.0, Preview panel |
 | Colour mixer | Hue (with stops at Red, Yellow, Green, Cyan, Blue, Magenta), Saturation, Brightness |
 | Outline | Outline width 0–4 px, Outline colour, Outline swatch |
 | Advanced | Mode (Tint / System / File), Cursor file, Cursor file size, Always show pointer |
@@ -62,6 +62,13 @@ Big green, White + black edge.
 The **colour editor** works like the web editor's colour picker: pick a swatch, drag the Hue,
 Saturation and Brightness sliders, or type or paste a `#RRGGBB` colour. All three stay in step,
 and the cursor changes as you go. Every setting except Updates applies right away.
+
+MCM can't draw colours, so a **preview panel** appears in the top-right corner of the game
+while you edit: your cursor recoloured on a dark and a light background, plus swatches for the
+colour and the outline. **Preview panel** sets when (WhileEditing, Always or Off).
+
+**Open web editor** opens <https://barthol0.github.io/cursor-beacon-dow4/> with your settings
+filled in, for more colours and a preview on game scenes.
 
 Try colours on real game scenes in the online editor:
 <https://barthol0.github.io/cursor-beacon-dow4/#preview>
