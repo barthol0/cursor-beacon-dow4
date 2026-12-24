@@ -1,0 +1,10 @@
+<Project>
+  <!-- Shared by both C# projects (mcm/ and mcm/updater/): who made them. Shows in each DLL's
+       file properties (Details tab on Windows). -->
+  <PropertyGroup>
+    <Product>CursorBeacon</Product>
+    <Authors>barthol0 (bartholo.io)</Authors>
+    <Copyright>Copyright (c) 2026 Bart Bialek, https://bartholo.io. MIT License.</Copyright>
+    <PackageProjectUrl>https://github.com/barthol0/cursor-beacon-dow4</PackageProjectUrl>
+  </PropertyGroup>
+</Project>

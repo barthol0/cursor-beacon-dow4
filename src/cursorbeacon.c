@@ -1,5 +1,6 @@
 /*
  * CursorBeacon - recolours a game's own mouse cursors.
+ * Made by barthol0 - https://bartholo.io - MIT License.
  *
  * Every cursor the game shows (normal, attack, move, hover...) is kept with
  * its shape and hotspot - only its colour is changed (optionally size and an
