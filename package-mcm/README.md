@@ -48,11 +48,20 @@ MCM settings, but you can uninstall the standalone one.
 
 ## Settings (MODS → CursorBeacon)
 
+**Presets** (buttons at the top, the same as the web editor's): Mod default, Cyan + magenta,
+Big green, White + black edge.
+
 | Group | Settings |
 | --- | --- |
-| Cursor | Enabled, Color (`#RRGGBB` or yellow green cyan magenta pink red orange lime blue white), Strength 0–100, Scale 0.5–4.0 |
-| Outline | Outline 0–4 px, OutlineColor |
-| Advanced | Mode (Tint / System / File), File, FileSize, ForceVisible |
+| Cursor | Enabled, Colour (`#RRGGBB` or a name), Colour swatch, Strength 0–100, Size 0.5–4.0 |
+| Colour mixer | Hue (with stops at Red, Yellow, Green, Cyan, Blue, Magenta), Saturation, Brightness |
+| Outline | Outline width 0–4 px, Outline colour, Outline swatch |
+| Advanced | Mode (Tint / System / File), Cursor file, Cursor file size, Always show pointer |
+| Updates | Auto-update, Check every (hours) |
+
+The **colour editor** works like the web editor's colour picker: pick a swatch, drag the Hue,
+Saturation and Brightness sliders, or type or paste a `#RRGGBB` colour. All three stay in step,
+and the cursor changes as you go. Every setting except Updates applies right away.
 
 Try colours on real game scenes in the online editor:
 <https://barthol0.github.io/cursor-beacon-dow4/#preview>
@@ -64,7 +73,7 @@ This edition keeps itself up to date. When the game starts, a small updater in
 [GitHub release](https://github.com/barthol0/cursor-beacon-dow4/releases/latest), at most once
 every 6 hours, and installs a newer version before the mod loads.
 
-- **Turn it off:** MODS → CursorBeacon → Updates → AutoUpdate, or `AutoUpdate = false` under
+- **Turn it off:** MODS → CursorBeacon → Updates → Auto-update, or `AutoUpdate = false` under
   `[Updates]` in `BepInEx/config/com.barthol0.cursorbeacon.cfg`. `CheckHours` sets how often
   it checks.
 - It only contacts GitHub, and only changes `BepInEx/plugins/CursorBeacon` and

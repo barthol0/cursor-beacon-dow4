@@ -6,7 +6,7 @@
 | --- | --- |
 | `src/cursorbeacon.c` | The DLL source, built twice: with `-DCB_STANDALONE` as `version.dll`, and without it as `CursorBeacon.native.dll` for the MCM edition |
 | `src/version.def` | The standalone export list: the 17 `version.dll` functions, each pointing to a `proxy_*` stub, plus `CB_Set`/`CB_Apply`/`CB_Version` |
-| `mcm/` | The MCM edition's BepInEx 6 IL2CPP plugin (`Plugin.cs`, C#, net6.0), the settings it shares with the updater (`UpdateSettings.cs`), `Version.targets`, which gives both C# projects the version from `src/cursorbeacon.c`, and `Directory.Build.props`, the author details for both DLLs |
+| `mcm/` | The MCM edition's BepInEx 6 IL2CPP plugin (`Plugin.cs`, C#, net6.0), its colour editor (`ColourEditor.cs`: hex, swatch and H/S/B sliders kept in step) and optional DoW4 MCM extras (`McmIntegration.cs`), the settings it shares with the updater (`UpdateSettings.cs`), `Version.targets`, which gives both C# projects the version from `src/cursorbeacon.c`, and `Directory.Build.props`, the author details for both DLLs |
 | `mcm/updater/` | The MCM edition's auto-updater, a BepInEx preloader patcher: `UpdateCheck.cs` (the check, plain .NET) and `Updater.cs` (the BepInEx entry point). See [The auto-updater](#the-auto-updater) |
 | `package-mcm/README.md` | The MCM edition's readme, shipped in the MCM zip and in the main zip's `files/mcm/BepInEx/plugins/CursorBeacon/` |
 | `scripts/dotnet-docker.sh` | Runs `dotnet` from the official SDK container, for building the plugin without installing .NET |
@@ -68,7 +68,7 @@ CursorBeacon/
     mcm/BepInEx/plugins/CursorBeacon/   CursorBeacon.MCM.dll  CursorBeacon.native.dll  README.md  LICENSE.txt
     mcm/BepInEx/patchers/CursorBeacon/  CursorBeacon.Updater.dll
   source/  cursorbeacon.c  version.def  BUILD.md
-    mcm/   Plugin.cs  UpdateSettings.cs  Version.targets  Directory.Build.props  CursorBeacon.MCM.csproj  nuget.config
+    mcm/   Plugin.cs  ColourEditor.cs  McmIntegration.cs  UpdateSettings.cs  Version.targets  Directory.Build.props  CursorBeacon.MCM.csproj  nuget.config
       updater/  UpdateCheck.cs  Updater.cs  CursorBeacon.Updater.csproj
 ```
 
@@ -246,6 +246,33 @@ together:
 `make version` prints it, and it names the zips. The build stops if the log line doesn't hold a
 valid `X.Y.Z` version. Release tags are the same version with a `v` in front (`v1.0.0`), and
 CI refuses a tag that doesn't match the source. See [RELEASE.md](RELEASE.md).
+
+## The in-game colour editor
+
+DoW4 MCM draws its controls from ordinary BepInEx config entries (bool = toggle, enum =
+dropdown, ranged number = slider, string = text field), so the colour editor is made of those:
+
+- `Color` (string): the value sent to the native code, and the one that wins on load.
+- `ColorSwatch` (enum `Swatch`): the colour names `parse_colour()` knows, plus Custom.
+- `Hue` / `Saturation` / `Brightness` (ranged ints, section "Colour mixer"): the colour picker.
+
+`ColourControl` (`mcm/ColourEditor.cs`) keeps them in step through `SettingChanged`: a slider
+writes the hex and picks the matching swatch (or Custom), a swatch writes the hex and moves the
+sliders, a parsable hex moves both. A guard stops its own updates from echoing, and only
+changes that actually differ are written, so one slider move is one hex change and one native
+update. Greys keep the hue slider where it was. The outline colour has the hex and swatch only.
+
+`McmIntegration.cs` adds MCM's optional extras through its reflection API (MCM's
+`MOD-AUTHORS.md`, revisions 1.0-1.5), after BepInEx has loaded every plugin
+(`IL2CPPChainloader.Instance.Finished`): display names and group order (1.1), the web editor's
+presets as action buttons (1.3, applied as one native update), and labelled stops on the Hue
+slider at the named colours (1.4). Each offer is optional: without MCM, with an older one, or
+if MCM rejects a request, the entries still work as plain settings, and the log says what
+wasn't accepted. `DoW4.MCM.AppliesImmediately` / `RequiresRestart` tags on the entries tell MCM
+when they take effect, and `[assembly: AssemblyMetadata("Author", ...)]` gives it the author.
+
+`Colours` and `ColourControl` don't use MCM, so they can be tested with plain `ConfigFile`
+entries from `BepInEx.Core`.
 
 ## The auto-updater
 

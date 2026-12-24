@@ -93,6 +93,19 @@ powershell -ExecutionPolicy Bypass -File CursorBeacon\files\install.ps1 -Edition
 3. Start the game, open **MODS** from the main menu and pick **CursorBeacon**. Changes apply
    right away.
 
+The MCM page has an in-game **colour editor** that works like the
+[web editor](https://barthol0.github.io/cursor-beacon-dow4/#preview):
+
+- **Presets:** buttons for the web editor's presets (Mod default, Cyan + magenta, Big green,
+  White + black edge), each setting colour, size and outline in one click.
+- **Colour swatch:** the colour names the mod knows, as a dropdown.
+- **Colour mixer:** Hue, Saturation and Brightness sliders, the colour picker. The Hue slider
+  has clickable stops at Red, Yellow, Green, Cyan, Blue and Magenta.
+- **Colour:** the `#RRGGBB` value, so you can paste a colour from the web editor.
+
+All of them stay in step, and the cursor itself is the preview: it changes as you go. The
+outline colour has the same hex field and swatches.
+
 Without MCM, the same settings are in `BepInEx/config/com.barthol0.cursorbeacon.cfg`. If the
 standalone `version.dll` is also installed, the MCM edition uses it rather than hooking the
 cursor twice, but you can uninstall the standalone one. Logs:
@@ -106,7 +119,7 @@ patcher (`BepInEx/patchers/CursorBeacon/`) checks the latest
 every 6 hours. If there's a newer version, it downloads the MCM zip and installs it before the
 mod loads, so the new version runs right away.
 
-- **Turn it off:** **MODS → CursorBeacon → Updates → AutoUpdate**, or `AutoUpdate = false` under
+- **Turn it off:** **MODS → CursorBeacon → Updates → Auto-update**, or `AutoUpdate = false` under
   `[Updates]` in `BepInEx/config/com.barthol0.cursorbeacon.cfg`. `CheckHours` sets how often it
   checks (1–168 hours).
 - **What it contacts:** only `api.github.com` and GitHub's release downloads. It sends nothing

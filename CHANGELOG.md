@@ -15,6 +15,10 @@ entries for players: what they get and what they need to do.
 - The installers choose the edition: standalone straight away without BepInEx, or one
   keypress (1 or 2, MCM after 10 seconds) when BepInEx is installed. Run the installer again to
   switch: installing one edition removes the other and keeps your `CursorBeacon.ini`.
+- **In-game colour editor** in MCM, like the web editor: preset buttons (Mod default, Cyan +
+  magenta, Big green, White + black edge), colour swatches, and Hue / Saturation / Brightness
+  sliders with stops at the named colours, all kept in step with the `#RRGGBB` field. The
+  cursor updates as you change them. Settings have readable names in MCM.
 - `CursorBeacon-DoW4-MCM-vX.Y.Z.zip`: the MCM edition on its own, laid out for Vortex.
 - Linux, Steam Deck and macOS installers for the MCM edition. They set the `winhttp` DLL
   override BepInEx needs under Proton/Wine, so no launch options are needed.
@@ -22,7 +26,7 @@ entries for players: what they get and what they need to do.
   release (at most every 6 hours) and installs it before the mod loads. It only installs a zip
   whose SHA-256 matches the release, only touches CursorBeacon's own folders, and gives up
   after 3 seconds when offline. Turn it off with **MODS → CursorBeacon → Updates →
-  AutoUpdate**. The design comes from
+  Auto-update**. The design comes from
   [DoW4Painter.com Integration](https://github.com/Uriel1339/dow4painter-ingame) by Uriel1339.
   The standalone edition doesn't use the network.
 
