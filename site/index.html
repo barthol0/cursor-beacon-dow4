@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CursorBeacon</title>
-<meta name="description" content="CursorBeacon makes the Dawn of War IV cursor easy to see: recolour, resize and outline it. Free mod for Windows, Linux/Steam Deck and macOS (untested), with a live preview.">
+<meta name="description" content="CursorBeacon makes the Dawn of War IV cursor easy to see: recolour, resize and outline it. Standalone, or with in-game settings, presets and auto-updates through DoW4 MCM. Free mod for Windows, Linux/Steam Deck and macOS (untested), with a live preview.">
 <meta property="og:title" content="CursorBeacon: a visible cursor for Dawn of War IV">
 <meta property="og:description" content="Recolour, resize and outline Dawn of War IV's cursor so you never lose it. Free, open source, Windows, Linux/Steam Deck and macOS (untested).">
 <meta property="og:image" content="https://barthol0.github.io/cursor-beacon-dow4/img/og.jpg">
@@ -145,6 +145,13 @@
   .two .card p, .two .card li { color: #c6c9ce; }
   .two .card ul { margin: 0; padding-left: 20px; }
   .two .card li + li { margin-top: 8px; }
+  .edition { display: flex; flex-direction: column; }
+  .edition .tag { align-self: flex-start; font-size: 12.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); margin-bottom: 10px; }
+  .edition.mcm { border-color: #5c541a; background: linear-gradient(160deg, #1d1b0f, var(--panel) 55%); }
+  .edition.mcm .tag { border-color: #5c541a; color: var(--accent); }
+  .edition .needs { margin: auto 0 0; padding-top: 14px; font-size: 15px; color: var(--muted); }
+  .edition .needs strong { color: var(--text); }
+  .one-download { margin: 16px 0 0; color: #c9ccd1; }
 
   /* screenshots */
   .shots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; }
@@ -160,11 +167,30 @@
   .cta h2 { margin: 0 0 6px; font-size: 28px; line-height: 1.2; }
   .cta p { margin: 0; color: #c9ccd1; font-size: 18px; }
   .cta .ctas { display: flex; flex-wrap: wrap; gap: 10px; }
-  footer { border-top: 1px solid var(--line); margin-top: 72px; padding: 32px 0 44px; color: var(--muted); font-size: 14.5px; }
-  footer .links { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-bottom: 16px; font-size: 16px; }
-  footer .links a { color: var(--text); text-decoration: none; }
-  footer .links a:hover { color: var(--accent); }
-  footer p { margin: 6px 0; max-width: 900px; }
+  footer { border-top: 1px solid var(--line); margin-top: 72px; padding: 44px 0 40px; color: var(--muted); font-size: 15px; background: linear-gradient(180deg, #131417, var(--bg) 70%); }
+  .foot { display: grid; grid-template-columns: 1.3fr .8fr .8fr 1.4fr; gap: 32px; align-items: start; }
+  .foot h3 { margin: 0 0 12px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .foot-brand .brand { display: inline-block; font-size: 24px; margin-bottom: 8px; }
+  .foot-brand p { margin: 0 0 16px; max-width: 30ch; color: #c9ccd1; }
+  .foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .foot ul a { color: var(--text); text-decoration: none; }
+  .foot ul a:hover { color: var(--accent); }
+  .author-card { display: flex; align-items: center; gap: 14px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); text-decoration: none; color: var(--text); transition: border-color .15s; }
+  .author-card:hover { border-color: var(--accent); }
+  .author-card .mono { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 800; font-size: 22px; letter-spacing: -.5px; }
+  .author-card .who { display: grid; line-height: 1.3; min-width: 0; }
+  .author-card .who small { color: var(--muted); font-size: 13px; }
+  .author-card .who strong { font-size: 19px; }
+  .author-card .who .site { color: var(--accent); font-weight: 600; font-size: 16px; }
+  .author-more { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; font-size: 14.5px; }
+  .author-more a { color: var(--text); text-decoration: none; }
+  .author-more a:hover { color: var(--accent); }
+  .credits { margin: 32px 0 0; padding-top: 18px; border-top: 1px solid var(--line); font-size: 14px; }
+  .credits a { color: var(--text); }
+  .legal { margin-top: 14px; font-size: 13px; color: #8a8f97; }
+  .legal p { margin: 6px 0; max-width: 900px; }
+  @media (max-width: 900px) { .foot { grid-template-columns: 1fr 1fr; } .foot-brand, .author { grid-column: span 2; } }
+  @media (max-width: 520px) { .foot { grid-template-columns: 1fr; } .foot-brand, .author { grid-column: auto; } }
   details.adv { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 14px; }
   details.adv summary { cursor: pointer; font-weight: 700; font-size: 17px; color: var(--muted); margin-bottom: 14px; }
   details.adv[open] summary { color: var(--text); }
@@ -207,6 +233,7 @@
 <nav>
   <div class="wrap">
     <a class="brand" href="#top">Cursor<span>Beacon</span></a>
+    <a class="link" href="#editions">Editions</a>
     <a class="link" href="#preview">Preview</a>
     <a class="link" href="#apply">Apply settings</a>
     <a class="link" href="#install">Install</a>
@@ -218,7 +245,7 @@
 <header class="hero" id="top">
   <div class="wrap">
     <h1>Never lose your cursor in<br><span>Dawn of War IV</span> again.</h1>
-    <p class="lead">CursorBeacon recolours the game's own cursor, and can make it bigger and add an outline. It keeps every shape and hover change. Free and open source.</p>
+    <p class="lead">CursorBeacon recolours the game's own cursor, and can make it bigger and add an outline. It keeps every shape and hover change. Use it on its own, or change everything in game through DoW4 MCM. Free and open source.</p>
     <div class="ctas">
       <a class="btn primary" href="https://github.com/barthol0/cursor-beacon-dow4/releases/latest"><svg><use href="#i-dl"/></svg>Download latest release</a>
       <a class="btn" href="#preview">Try colours</a>
@@ -228,10 +255,42 @@
 </header>
 
 <main>
+<section class="block" id="editions">
+  <div class="wrap">
+    <h2>Two editions</h2>
+    <p class="sub">The same cursor, set up two ways. Both look identical in game.</p>
+    <div class="two">
+      <div class="card edition">
+        <span class="tag">Standalone</span>
+        <h3>Nothing else to install</h3>
+        <ul>
+          <li>Settings in <code>CursorBeacon.ini</code>: use the <a href="#preview">settings editor</a> below and <a href="#apply">apply them</a> with one command.</li>
+          <li>Restart the game after a change.</li>
+          <li>Never uses the network.</li>
+        </ul>
+        <p class="needs"><strong>Needs:</strong> nothing. Works alongside other mods.</p>
+      </div>
+      <div class="card edition mcm">
+        <span class="tag">MCM edition</span>
+        <h3>Change everything in game</h3>
+        <ul>
+          <li>All settings in <strong>MODS → CursorBeacon</strong>, applied right away.</li>
+          <li>A colour editor like the one below: 20 presets, colour swatches and Hue / Saturation / Brightness sliders.</li>
+          <li>A preview panel in the corner of the game while you edit: your cursor on dark and light, with colour swatches.</li>
+          <li><strong>Open web editor</strong> brings your in-game settings to this page.</li>
+          <li>Updates itself from GitHub (you can turn that off).</li>
+        </ul>
+        <p class="needs"><strong>Needs:</strong> the Dawn of War IV BepInEx IL2CPP pack and <a href="https://www.nexusmods.com/warhammer40000dawnofwariv/mods/32">DoW4 MCM</a>.</p>
+      </div>
+    </div>
+    <p class="one-download">One download for both: <a href="#install">the installer</a> installs the standalone edition when BepInEx isn't there, and otherwise asks once (press 1 or 2). Run it again to switch. Using Vortex? Get <code>CursorBeacon-DoW4-MCM-vX.Y.Z.zip</code> from the <a href="https://github.com/barthol0/cursor-beacon-dow4/releases/latest">release</a>.</p>
+  </div>
+</section>
+
 <section class="block" id="preview">
   <div class="wrap">
     <h2>Preview</h2>
-    <p class="sub">Pick your settings and see the result on the cursor over real game scenes. Move your mouse over the scene to use the recoloured cursor, then <a href="#apply">apply them</a> with one command or download the ready-made <code>CursorBeacon.ini</code>.</p>
+    <p class="sub">Pick your settings and see the result on the cursor over real game scenes. Move your mouse over the scene to use the recoloured cursor, then <a href="#apply">apply them</a> with one command or download the ready-made <code>CursorBeacon.ini</code>. In the MCM edition, <strong>Open web editor</strong> opens this page with your in-game settings; copy a colour back into <strong>Colour</strong>.</p>
 
     <div class="editor">
       <div class="stack">
@@ -357,7 +416,7 @@
 <section class="block" id="apply">
   <div class="wrap">
     <h2>Apply your settings</h2>
-    <p class="sub">The mod reads <code>CursorBeacon.ini</code> when the game starts. These commands find it, write the settings you picked above, and show the log. Close the game first, then start it again afterwards.</p>
+    <p class="sub">For the standalone edition, which reads <code>CursorBeacon.ini</code> when the game starts. These commands find it, write the settings you picked above, and show the log. Close the game first, then start it again afterwards. The MCM edition doesn't need this: change the settings in <strong>MODS → CursorBeacon</strong>.</p>
     <div class="platform-bar">
       <label for="platform" style="margin:0">Your system</label>
       <select id="platform" class="platform-select" aria-label="Your system"></select>
@@ -393,11 +452,11 @@
       </div>
       <div class="card step">
         <h3>Run the installer</h3>
-        <p>Double-click the installer for your system, or run the command below. If it can't find the game, it asks for the folder.</p>
+        <p>Double-click the installer for your system, or run the command below. Without BepInEx it installs the standalone edition; with BepInEx, press <strong>1</strong> (standalone) or <strong>2</strong> (MCM).</p>
       </div>
       <div class="card step">
         <h3>Play</h3>
-        <p>Start the game as usual. To change the colour, edit <code>CursorBeacon.ini</code> (use the <a href="#preview">preview</a>) and restart the game.</p>
+        <p>Start the game as usual. Standalone: edit <code>CursorBeacon.ini</code> (use the <a href="#preview">preview</a>) and restart. MCM: open <strong>MODS → CursorBeacon</strong>.</p>
       </div>
     </div>
 
@@ -417,10 +476,11 @@
           <li>Check <code>CursorBeacon.log</code> in the same folder as the ini (the <a href="#apply">log command</a> shows it). It should contain <code>Recoloured a game cursor</code>.</li>
           <li>No <code>CursorBeacon</code> folder or log at all: the mod isn't loading. On Linux, Steam Deck and macOS, start the game once and run the installer again, or add the launch option <code>WINEDLLOVERRIDES="version=n,b" %command%</code> in Steam.</li>
           <li>Turn it off without uninstalling: set <code>Enabled=0</code> in the ini.</li>
-          <li>Uninstall: run the matching <code>Uninstall</code> file. On Linux/macOS it also removes the Wine override.</li>
+          <li>MCM edition: no <strong>MODS</strong> button means BepInEx or DoW4 MCM isn't loading; check <code>BepInEx/LogOutput.log</code>. On Linux the installer sets the <code>winhttp</code> override BepInEx needs; if BepInEx still doesn't start, add <code>WINEDLLOVERRIDES="winhttp=n,b" %command%</code>. CursorBeacon's own log is <code>BepInEx/plugins/CursorBeacon/CursorBeacon.log</code>.</li>
+          <li>Uninstall: run the matching <code>Uninstall</code> file. It removes whichever edition is installed; on Linux/macOS it also removes the standalone edition's Wine override.</li>
           <li>Still stuck? <a href="https://github.com/barthol0/cursor-beacon-dow4/issues">Open an issue</a> and attach the log.</li>
         </ul>
-        <p class="hint">Safe to use: CursorBeacon never reads or changes game memory, files or network traffic. It only changes which pointer image is shown.</p>
+        <p class="hint">Safe to use: CursorBeacon never reads or changes game memory or game files. It only changes which pointer image is shown. The standalone edition never uses the network; the MCM edition only checks GitHub for its own updates (MODS → CursorBeacon → Updates turns that off).</p>
       </div>
     </div>
   </div>
@@ -461,16 +521,54 @@
 
 <footer>
   <div class="wrap">
-    <div class="links">
-      <a href="https://github.com/barthol0/cursor-beacon-dow4">Source on GitHub</a>
-      <a href="https://github.com/barthol0/cursor-beacon-dow4/releases">Releases</a>
-      <a href="https://github.com/barthol0/cursor-beacon-dow4/issues">Report a bug</a>
-      <a href="https://github.com/barthol0/cursor-beacon-dow4/blob/master/LICENSE">MIT License</a>
-      <a href="https://github.com/barthol0">Made by barthol0</a>
-      <a href="https://bartholo.io">bartholo.io</a>
+    <div class="foot">
+      <div class="foot-brand">
+        <a class="brand" href="#top">Cursor<span>Beacon</span></a>
+        <p>A visible cursor for Dawn of War IV. Free and open source.</p>
+        <a class="btn primary small" href="https://github.com/barthol0/cursor-beacon-dow4/releases/latest">Download</a>
+      </div>
+      <nav aria-label="Project">
+        <h3>Project</h3>
+        <ul>
+          <li><a href="https://github.com/barthol0/cursor-beacon-dow4">Source on GitHub</a></li>
+          <li><a href="https://github.com/barthol0/cursor-beacon-dow4/releases">Releases</a></li>
+          <li><a href="https://github.com/barthol0/cursor-beacon-dow4/blob/master/CHANGELOG.md">Changelog</a></li>
+          <li><a href="https://github.com/barthol0/cursor-beacon-dow4/issues">Report a bug</a></li>
+          <li><a href="https://github.com/barthol0/cursor-beacon-dow4/blob/master/LICENSE">MIT License</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Use it">
+        <h3>Use it</h3>
+        <ul>
+          <li><a href="#editions">Editions</a></li>
+          <li><a href="#preview">Settings editor</a></li>
+          <li><a href="#apply">Apply settings</a></li>
+          <li><a href="#install">Install guide</a></li>
+          <li><a href="#screenshots">Screenshots</a></li>
+        </ul>
+      </nav>
+      <div class="author">
+        <h3>Made by</h3>
+        <a class="author-card" href="https://bartholo.io">
+          <span class="mono" aria-hidden="true">b0</span>
+          <span class="who">
+            <strong>barthol0</strong>
+            <span class="site">bartholo.io ↗</span>
+            <small>Developer of CursorBeacon</small>
+          </span>
+        </a>
+        <p class="author-more">
+          <a href="https://bartholo.io">Website</a>
+          <a href="https://github.com/barthol0">GitHub</a>
+          <a href="https://github.com/barthol0/cursor-beacon-dow4">⭐ Star the repo</a>
+        </p>
+      </div>
     </div>
+    <p class="credits">Thanks to <a href="https://github.com/Uriel1339/dow4painter-ingame">Uriel1339</a> for the auto-update design (DoW4Painter.com Integration) and to CowboyJohnn for <a href="https://www.nexusmods.com/warhammer40000dawnofwariv/mods/32">DoW4 MCM</a>, which the MCM edition plugs into.</p>
+    <div class="legal">
     <p>Unofficial, fan-made mod. Not affiliated with, endorsed, sponsored or approved by Games Workshop Limited, King Art Games or any publisher of Dawn of War IV. Warhammer, Warhammer 40,000, 40K, Dawn of War, Games Workshop and all associated names, logos and images are ®, ™ and/or © Games Workshop Limited, variably registered around the world, used here only to describe what the mod is for. No challenge to their status is intended.</p>
     <p>Screenshots are from Dawn of War IV and belong to their respective owners; they are shown only to illustrate the mod. The mod itself contains no game files or assets.</p>
+    </div>
   </div>
 </footer>
 
@@ -851,21 +949,25 @@ const SHELL = {
   macos: "Terminal",
 };
 
-function installCmd(pf, uninstall) {
+// edition: "" = let the installer choose, "mcm" = the MCM edition without asking
+function installCmd(pf, uninstall, edition = "") {
   const url = ZIP_URL(), name = ZIP_NAME();
   if (pf === "windows") {
     const dir = `$env:USERPROFILE\\Downloads\\CursorBeacon-DoW4`;
+    const run = edition
+      ? `powershell -NoProfile -ExecutionPolicy Bypass -File "${dir}\\CursorBeacon\\files\\install.ps1" -Edition ${edition}`
+      : `& "${dir}\\CursorBeacon\\${uninstall ? "Uninstall" : "Install"} - Windows.bat"`;
     return [
       uninstall ? null : `$zip = "$env:USERPROFILE\\Downloads\\${name}"`,
       uninstall ? null : `Invoke-WebRequest '${url}' -OutFile $zip`,
       uninstall ? null : `Expand-Archive $zip "${dir}" -Force`,
-      `& "${dir}\\CursorBeacon\\${uninstall ? "Uninstall" : "Install"} - Windows.bat"`,
+      run,
     ].filter(Boolean).join("\n");
   }
   const unzip = pf === "macos" ? `unzip -o "${name}"` : `python3 -m zipfile -e "${name}" .`;
   return uninstall
     ? `bash ~/Downloads/CursorBeacon/files/install.sh --uninstall`
-    : `cd ~/Downloads && curl -fLO '${url}' && ${unzip} && bash CursorBeacon/files/install.sh`;
+    : `cd ~/Downloads && curl -fLO '${url}' && ${unzip} && bash CursorBeacon/files/install.sh${edition ? ` --${edition}` : ""}`;
 }
 
 const MANUAL = {
@@ -952,23 +1054,25 @@ const INSTALL_STEPS = {
     "Unzip the download and double-click Install - Windows.bat.",
     "If Windows shows \"Windows protected your PC\", click More info → Run anyway.",
     "If it can't write to the game folder, right-click the .bat → Run as administrator.",
+    "With BepInEx installed, press 1 (standalone) or 2 (MCM edition). Without it, the standalone edition installs straight away.",
     "Uninstall: double-click Uninstall - Windows.bat.",
   ],
   linux: [
     "Start the game once and quit, so Proton creates its prefix.",
     "Unzip the download and double-click Install - Linux & Steam Deck.desktop (if asked, choose Trust / Allow launching), or use the command below.",
-    "No launch options are needed: the installer sets the Wine DLL override for this game only.",
+    "With BepInEx installed, press 1 (standalone) or 2 (MCM edition). Without it, the standalone edition installs straight away.",
+    "No launch options are needed: the installer sets the Wine DLL override for this game only (version for standalone, winhttp for BepInEx).",
     "Uninstall: double-click Uninstall - Linux & Steam Deck.desktop, or use the uninstall command.",
   ],
   deck: [
     "In Gaming Mode, start the game once and quit, so Proton creates its prefix.",
     "Switch to Desktop Mode: Steam button → Power → Switch to Desktop.",
-    "Download the zip, extract it in Dolphin, and double-click Install - Linux & Steam Deck.desktop. Or open Konsole and use the command below.",
+    "Download the zip, extract it in Dolphin, and double-click Install - Linux & Steam Deck.desktop. Or open Konsole and use the command below. With BepInEx installed, press 1 (standalone) or 2 (MCM edition).",
     "Return to Gaming Mode and play. No launch options are needed.",
   ],
   macos: [
     "Start the game once in CrossOver or Whisky and quit, so the bottle is set up.",
-    "Unzip the download and double-click Install - macOS.command. The first time, right-click it → Open to get past Gatekeeper. Or use the command below.",
+    "Unzip the download and double-click Install - macOS.command. The first time, right-click it → Open to get past Gatekeeper. Or use the command below. With BepInEx installed, press 1 (standalone) or 2 (MCM edition).",
     "If the installer can't find your bottle, run it with the game folder: bash CursorBeacon/files/install.sh \"/path/to/Dawn of War IV\".",
     "If the mod doesn't load, add a DLL override in the bottle's Wine configuration: version = native, builtin.",
   ],
@@ -995,7 +1099,8 @@ function renderText() {
 
   fillList($("install-steps"), INSTALL_STEPS[pf]);
   const inst = [
-    ["Download and install", `run in ${sh}${release ? ` · ${release.tag}` : ""}`, installCmd(pf, false)],
+    ["Download and install", `run in ${sh}${release ? ` · ${release.tag}` : ""} · picks the edition, or asks if BepInEx is installed`, installCmd(pf, false)],
+    ["Download and install the MCM edition", "skips the question; needs BepInEx and DoW4 MCM", installCmd(pf, false, "mcm")],
     ["Uninstall", pf === "windows" ? "uses the folder the install command created" : "uses the folder the install command created in Downloads", installCmd(pf, true)],
   ];
   if (pf !== "windows") inst.push(["Only if the mod doesn't load", "Steam → Dawn of War IV → Properties → Launch Options", 'WINEDLLOVERRIDES="version=n,b" %command%']);
