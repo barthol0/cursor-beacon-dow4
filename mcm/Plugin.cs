@@ -71,13 +71,30 @@ public class Plugin : BasePlugin
     private ConfigEntry<CursorMode> _mode;
     private ConfigEntry<PreviewMode> _preview;
 
-    // The web editor's presets (site/index.html PRESETS), on top of the mod's defaults.
+    // The web editor's presets (site/index.html PRESETS, same ids and values), on top of the
+    // mod's defaults. Keep the two lists in step.
     private static readonly (string Id, string Label, string Color, float Scale, int Outline, string OutlineColor)[] Presets =
     {
         ("preset.default", "Preset: Mod default", "#FFEE00", 1.0f, 0, "#000000"),
         ("preset.screens", "Preset: Cyan + magenta", "#00E1FF", 1.5f, 1, "#FF00E5"),
         ("preset.bold", "Preset: Big green", "#00FF66", 1.5f, 2, "#000000"),
         ("preset.white", "Preset: White + black edge", "#FFFFFF", 1.2f, 1, "#000000"),
+        ("preset.yellowedge", "Preset: Yellow + black edge", "#FFEE00", 1.5f, 2, "#000000"),
+        ("preset.cyanyellow", "Preset: Cyan + yellow edge", "#00E6FF", 2.0f, 2, "#FFEE00"),
+        ("preset.magentawhite", "Preset: Magenta + white edge", "#FF28DC", 1.5f, 1, "#FFFFFF"),
+        ("preset.redwhite", "Preset: Red + white edge", "#FF2020", 1.5f, 1, "#FFFFFF"),
+        ("preset.orange", "Preset: Orange + black edge", "#FF8C00", 1.5f, 2, "#000000"),
+        ("preset.pink", "Preset: Pink + black edge", "#FF6EC7", 1.5f, 1, "#000000"),
+        ("preset.lime", "Preset: Lime, no outline", "#9DFF00", 1.3f, 0, "#000000"),
+        ("preset.huge", "Preset: Huge cyan", "#00E6FF", 3.0f, 3, "#000000"),
+        ("preset.bluewhite", "Preset: Blue + white edge", "#2E7DFF", 1.5f, 1, "#FFFFFF"),
+        ("preset.bluegold", "Preset: Blue + gold edge", "#2E7DFF", 1.5f, 2, "#FFC800"),
+        ("preset.redgold", "Preset: Red + gold edge", "#FF2020", 1.5f, 2, "#FFC800"),
+        ("preset.yellowmagenta", "Preset: Yellow + magenta edge", "#FFEE00", 1.5f, 1, "#FF28DC"),
+        ("preset.whitered", "Preset: White + red edge", "#FFFFFF", 1.5f, 2, "#FF2020"),
+        ("preset.dark", "Preset: Dark + white edge", "#303030", 1.5f, 2, "#FFFFFF"),
+        ("preset.biglime", "Preset: Big lime + black edge", "#9DFF00", 2.0f, 2, "#000000"),
+        ("preset.hugeyellow", "Preset: Huge yellow", "#FFEE00", 3.0f, 3, "#000000"),
     };
 
     public override void Load()
@@ -110,7 +127,7 @@ public class Plugin : BasePlugin
             "A small panel in the corner of the game showing your cursor recoloured on a dark and a light " +
             "background, with the colour and outline swatches.\n" +
             "WhileEditing = for a few seconds after each change, Always = all the time, Off = never " +
-            "(the Show preview button still works).")));
+            "(the Show preview button still works). Hide preview hides it until your next change.")));
 
         // The colour picker: hue around the colour wheel, then how vivid and how bright.
         _hue = Config.Bind("Colour mixer", "Hue", 56, Desc(
@@ -199,8 +216,9 @@ public class Plugin : BasePlugin
         mcm.SliderPositions(_hue, stops);
 
         // Buttons, higher order first: the preview, the web editor, then its presets.
-        int order2 = Presets.Length + 2;
+        int order2 = Presets.Length + 3;
         mcm.Action("preview.show", "Show preview", order2--, () => _showPreview?.Invoke(15000));
+        mcm.Action("preview.hide", "Hide preview", order2--, () => _showPreview?.Invoke(0));
         mcm.Action("web.open", "Open web editor (with these settings)", order2--, OpenWebEditor);
         foreach (var p in Presets)
             mcm.Action(p.Id, p.Label, order2--, () => ApplyPreset(p.Color, p.Scale, p.Outline, p.OutlineColor));

@@ -242,6 +242,22 @@
             <button class="btn" type="button" data-preset="screens">Cyan + magenta</button>
             <button class="btn" type="button" data-preset="bold">Big green</button>
             <button class="btn" type="button" data-preset="white">White + black edge</button>
+            <button class="btn" type="button" data-preset="yellowedge">Yellow + black edge</button>
+            <button class="btn" type="button" data-preset="cyanyellow">Cyan + yellow edge</button>
+            <button class="btn" type="button" data-preset="magentawhite">Magenta + white edge</button>
+            <button class="btn" type="button" data-preset="redwhite">Red + white edge</button>
+            <button class="btn" type="button" data-preset="orange">Orange + black edge</button>
+            <button class="btn" type="button" data-preset="pink">Pink + black edge</button>
+            <button class="btn" type="button" data-preset="lime">Lime, no outline</button>
+            <button class="btn" type="button" data-preset="huge">Huge cyan</button>
+            <button class="btn" type="button" data-preset="bluewhite">Blue + white edge</button>
+            <button class="btn" type="button" data-preset="bluegold">Blue + gold edge</button>
+            <button class="btn" type="button" data-preset="redgold">Red + gold edge</button>
+            <button class="btn" type="button" data-preset="yellowmagenta">Yellow + magenta edge</button>
+            <button class="btn" type="button" data-preset="whitered">White + red edge</button>
+            <button class="btn" type="button" data-preset="dark">Dark + white edge</button>
+            <button class="btn" type="button" data-preset="biglime">Big lime + black edge</button>
+            <button class="btn" type="button" data-preset="hugeyellow">Huge yellow</button>
           </div>
           <div class="field">
             <label for="hex">Color</label>
@@ -473,11 +489,28 @@ const DEFAULTS = {
 };
 // What the editor starts with (and "Reset" returns to): cyan, double size, yellow outline
 const START = { ...DEFAULTS, color: "#00E6FF", scale: 2, outline: 2, ocolor: "#FFEE00" };
+// Same ids and values as the MCM edition's preset buttons (mcm/Plugin.cs Presets).
 const PRESETS = {
   default: {},   // the mod's own defaults, as shipped in CursorBeacon.ini
-  screens: { color: "#00E1FF", scale: 1.5, outline: 1, ocolor: "#FF00E5" },
-  bold:    { color: "#00FF66", scale: 1.5, outline: 2, ocolor: "#000000" },
-  white:   { color: "#FFFFFF", scale: 1.2, outline: 1, ocolor: "#000000" },
+  screens:      { color: "#00E1FF", scale: 1.5, outline: 1, ocolor: "#FF00E5" },
+  bold:         { color: "#00FF66", scale: 1.5, outline: 2, ocolor: "#000000" },
+  white:        { color: "#FFFFFF", scale: 1.2, outline: 1, ocolor: "#000000" },
+  yellowedge:   { color: "#FFEE00", scale: 1.5, outline: 2, ocolor: "#000000" },
+  cyanyellow:   { color: "#00E6FF", scale: 2.0, outline: 2, ocolor: "#FFEE00" },
+  magentawhite: { color: "#FF28DC", scale: 1.5, outline: 1, ocolor: "#FFFFFF" },
+  redwhite:     { color: "#FF2020", scale: 1.5, outline: 1, ocolor: "#FFFFFF" },
+  orange:       { color: "#FF8C00", scale: 1.5, outline: 2, ocolor: "#000000" },
+  pink:         { color: "#FF6EC7", scale: 1.5, outline: 1, ocolor: "#000000" },
+  lime:         { color: "#9DFF00", scale: 1.3, outline: 0 },
+  huge:         { color: "#00E6FF", scale: 3.0, outline: 3, ocolor: "#000000" },
+  bluewhite:    { color: "#2E7DFF", scale: 1.5, outline: 1, ocolor: "#FFFFFF" },
+  bluegold:     { color: "#2E7DFF", scale: 1.5, outline: 2, ocolor: "#FFC800" },
+  redgold:      { color: "#FF2020", scale: 1.5, outline: 2, ocolor: "#FFC800" },
+  yellowmagenta:{ color: "#FFEE00", scale: 1.5, outline: 1, ocolor: "#FF28DC" },
+  whitered:     { color: "#FFFFFF", scale: 1.5, outline: 2, ocolor: "#FF2020" },
+  dark:         { color: "#303030", scale: 1.5, outline: 2, ocolor: "#FFFFFF" },
+  biglime:      { color: "#9DFF00", scale: 2.0, outline: 2, ocolor: "#000000" },
+  hugeyellow:   { color: "#FFEE00", scale: 3.0, outline: 3, ocolor: "#000000" },
 };
 const REPO = "barthol0/cursor-beacon-dow4";
 const ZOOM = 4;
