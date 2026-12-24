@@ -1,0 +1,101 @@
+name: nexus
+
+# Uploads each published GitHub release to Nexus Mods as new versions of the mod page's files.
+# Does nothing until it's set up (see docs/NEXUS.md): in the repo's Settings > Secrets and
+# variables > Actions,
+#   secret   NEXUSMODS_API_KEY           your API key from https://www.nexusmods.com/settings/api-keys
+#   variable NEXUSMODS_MOD_ID            the mod's API id: a long number, NOT the short number in
+#                                        the mod page's address
+#   variable NEXUSMODS_FILE_STANDALONE   file id of the "Standalone (Vortex)" file
+#   variable NEXUSMODS_FILE_MCM          file id of the "MCM edition (Vortex)" file
+#   variable NEXUSMODS_FILE_INSTALLER    file id of the "Installer" file (optional)
+#   (file ids: mod page > Files > the file's "Advanced" details)
+# A file whose variable is empty is skipped. Pre-releases never upload.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to upload (e.g. the latest vX.Y.Z)
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexus-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    if: ${{ vars.NEXUSMODS_MOD_ID != '' && !github.event.release.prerelease }}
+    runs-on: ubuntu-24.04
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Check the API key is set
+        env:
+          KEY: ${{ secrets.NEXUSMODS_API_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then echo "::error::NEXUSMODS_API_KEY secret isn't set (see docs/NEXUS.md)"; exit 1; fi
+
+      - name: Download the release's zips and notes
+        run: |
+          echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
+          gh release download "$TAG" -p '*.zip'
+          ls -l *.zip
+          # The changelog part of the notes, without the SHA-256 list CI appends.
+          gh release view "$TAG" --json body -q .body | sed '/^### SHA-256/,$d' > changelog.md
+          {
+            echo 'CHANGELOG<<CB_EOF'
+            cat changelog.md
+            echo 'CB_EOF'
+          } >> "$GITHUB_ENV"
+
+      - name: Standalone (Vortex)
+        if: ${{ vars.NEXUSMODS_FILE_STANDALONE != '' }}
+        uses: Nexus-Mods/upload-action@98532f7670c27cbecc78fae03fa3e278147827e2 # v1.0.0-beta.11
+        with:
+          api_key: ${{ secrets.NEXUSMODS_API_KEY }}
+          mod_id: ${{ vars.NEXUSMODS_MOD_ID }}
+          file_id: ${{ vars.NEXUSMODS_FILE_STANDALONE }}
+          filename: CursorBeacon-DoW4-Vortex-Standalone-${{ env.TAG }}.zip
+          display_name: CursorBeacon - Standalone (Vortex)
+          description: Standalone edition, needs nothing else. Vortex puts version.dll next to DawnOfWar4.exe; settings in CursorBeacon.ini. Manual install - extract into the folder with DawnOfWar4.exe.
+          version: ${{ env.VERSION }}
+          category: main
+          archive_existing_version: true
+          update_mod_version: true
+          primary_mod_manager_download: true
+          changelog: ${{ env.CHANGELOG }}
+
+      - name: MCM edition (Vortex)
+        if: ${{ vars.NEXUSMODS_FILE_MCM != '' }}
+        uses: Nexus-Mods/upload-action@98532f7670c27cbecc78fae03fa3e278147827e2 # v1.0.0-beta.11
+        with:
+          api_key: ${{ secrets.NEXUSMODS_API_KEY }}
+          file_id: ${{ vars.NEXUSMODS_FILE_MCM }}
+          filename: CursorBeacon-DoW4-Vortex-MCM-${{ env.TAG }}.zip
+          display_name: CursorBeacon - MCM edition (Vortex)
+          description: In-game settings through DoW4 MCM (MODS > CursorBeacon), colour editor with presets and a preview panel. Needs the BepInEx IL2CPP pack and DoW4 MCM. Manual install - extract into the game's BepInEx folder.
+          version: ${{ env.VERSION }}
+          category: main
+          archive_existing_version: true
+          show_requirements_pop_up: true
+
+      - name: Installer (both editions, Linux / Steam Deck / macOS)
+        if: ${{ vars.NEXUSMODS_FILE_INSTALLER != '' }}
+        uses: Nexus-Mods/upload-action@98532f7670c27cbecc78fae03fa3e278147827e2 # v1.0.0-beta.11
+        with:
+          api_key: ${{ secrets.NEXUSMODS_API_KEY }}
+          file_id: ${{ vars.NEXUSMODS_FILE_INSTALLER }}
+          filename: CursorBeacon-DoW4-${{ env.TAG }}.zip
+          display_name: CursorBeacon - Installer (both editions)
+          description: Both editions with one-click installers for Windows, Linux, Steam Deck and macOS. Not for Vortex - unzip and run the installer for your system.
+          version: ${{ env.VERSION }}
+          category: optional
+          archive_existing_version: true
+          allow_mod_manager_download: false
