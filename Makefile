@@ -6,6 +6,7 @@
 #                   CursorBeacon-DoW4-MCM-vX.Y.Z.zip  MCM edition only, laid out for Vortex
 #   make dist-main / make dist-mcm   one zip
 #   make version  print the version
+#   make release-notes   print this version's CHANGELOG.md section (used for the GitHub Release)
 #   make clean
 # Needs MinGW-w64 (Arch: mingw-w64-gcc, Debian/Ubuntu: gcc-mingw-w64-x86-64) and zip.
 # The MCM plugin also needs the .NET SDK (dotnet). Without it locally, use Docker:
@@ -36,7 +37,7 @@ MZIP    := dist/CursorBeacon-DoW4-MCM-v$(VERSION).zip
 # The plugin's version is a C# const (BepInPlugin needs one); it must match the C source.
 PLUGIN_VERSION := $(shell sed -n 's/.*const string Version = "\([0-9.]*\)".*/\1/p' mcm/Plugin.cs)
 
-.PHONY: all mcm dist dist-main dist-mcm clean version
+.PHONY: all mcm dist dist-main dist-mcm clean version release-notes
 
 all: $(DLL) $(NATIVE)
 
@@ -97,6 +98,16 @@ $(MZIP): $(NATIVE) $(PLUGIN) LICENSE package-mcm/README.md src/cursorbeacon.c mc
 
 version:
 	@echo $(VERSION)
+
+# The "## [X.Y.Z]" section of CHANGELOG.md, without blank lines around it or the link list.
+release-notes:
+	@notes="$$(awk -v h="## [$(VERSION)]" ' \
+	    index($$0, h) == 1 { f = 1; next } \
+	    /^## \[/ || /^\[[^]]*\]: / { f = 0 } \
+	    f && NF { for (; b > 0; b--) print ""; print; s = 1; next } \
+	    f && s { b++ }' CHANGELOG.md)"; \
+	if [ -z "$$notes" ]; then echo "CHANGELOG.md has no notes under '## [$(VERSION)]'" >&2; exit 1; fi; \
+	printf '%s\n' "$$notes"
 
 clean:
 	rm -rf build dist
