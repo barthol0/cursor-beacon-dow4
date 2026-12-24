@@ -27,7 +27,7 @@
 
 #define CB_API __declspec(dllexport)
 #ifndef CB_VERSION
-#define CB_VERSION "1.0.0"
+#define CB_VERSION "1.2.0"
 #endif
 
 #ifdef CB_STANDALONE
@@ -1078,7 +1078,7 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
     path_in_dir(logp, L"CursorBeacon.log");
     g_log = CreateFileW(logp, GENERIC_WRITE, FILE_SHARE_READ, NULL, CREATE_ALWAYS,
                         FILE_ATTRIBUTE_NORMAL, NULL);
-    tlog("CursorBeacon 1.0.0 loaded");
+    tlog("CursorBeacon 1.2.0 loaded");
 
 #ifdef CB_STANDALONE
     tlog("Standalone build, settings from CursorBeacon.ini");
