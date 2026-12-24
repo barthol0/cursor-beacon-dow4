@@ -29,6 +29,8 @@ namespace CursorBeacon.MCM;
 
 public enum CursorMode { Tint, System, File }
 
+public enum PreviewMode { Off, WhileEditing, Always }
+
 [BepInPlugin(Guid, Name, Version)]
 public class Plugin : BasePlugin
 {
@@ -44,11 +46,20 @@ public class Plugin : BasePlugin
     [UnmanagedFunctionPointer(CallingConvention.Winapi)]
     private delegate void ApplyFn();
 
+    [UnmanagedFunctionPointer(CallingConvention.Winapi)]
+    private delegate void ShowPreviewFn(int ms);
+
     [DllImport("kernel32", CharSet = CharSet.Unicode)]
     private static extern IntPtr GetModuleHandleW(string name);
 
+    [DllImport("shell32", CharSet = CharSet.Unicode)]
+    private static extern IntPtr ShellExecuteW(IntPtr hwnd, string op, string file, string args, string dir, int show);
+
+    public const string WebEditor = "https://barthol0.github.io/cursor-beacon-dow4/";
+
     private SetFn _set;
     private ApplyFn _apply;
+    private ShowPreviewFn _showPreview;   // null with an older standalone version.dll
     private bool _batch;   // applying a preset: push once at the end
     private readonly List<(string Key, Func<string> Value)> _values = new();
 
@@ -58,6 +69,7 @@ public class Plugin : BasePlugin
     private ConfigEntry<int> _strength, _outline, _fileSize, _hue, _saturation, _brightness, _checkHours;
     private ConfigEntry<float> _scale;
     private ConfigEntry<CursorMode> _mode;
+    private ConfigEntry<PreviewMode> _preview;
 
     // The web editor's presets (site/index.html PRESETS), on top of the mod's defaults.
     private static readonly (string Id, string Label, string Color, float Scale, int Outline, string OutlineColor)[] Presets =
@@ -83,8 +95,9 @@ public class Plugin : BasePlugin
             "Turn the mod on or off.")));
         _color = Bind("Color", Config.Bind("Cursor", "Color", "#FFEE00", Desc(
             "New colour for all the game's cursors (normal, attack, move, hover...). Shapes are kept.\n" +
-            "#RRGGBB (paste one from the web editor), or a name: yellow green cyan magenta pink red orange lime blue white.\n" +
-            "The swatch and the colour mixer below change this too.")));
+            "#RRGGBB, or a name: yellow green cyan magenta pink red orange lime blue white.\n" +
+            "The swatch and the colour mixer below change this too. More colours and a preview on game scenes: " +
+            WebEditor + " (or the Open web editor button).")));
         _colorSwatch = Config.Bind("Cursor", "ColorSwatch", Swatch.Yellow, Desc(
             "Pick one of the colours the mod knows by name. Custom = whatever Color says."));
         _strength = Bind("Strength", Config.Bind("Cursor", "Strength", 100, Desc(
@@ -93,6 +106,11 @@ public class Plugin : BasePlugin
         _scale = Bind("Scale", Config.Bind("Cursor", "Scale", 1.0f, Desc(
             "Cursor size. 1.0 = original size.",
             new AcceptableValueRange<float>(0.5f, 4.0f))));
+        _preview = Bind("Preview", Config.Bind("Cursor", "Preview", PreviewMode.WhileEditing, Desc(
+            "A small panel in the corner of the game showing your cursor recoloured on a dark and a light " +
+            "background, with the colour and outline swatches.\n" +
+            "WhileEditing = for a few seconds after each change, Always = all the time, Off = never " +
+            "(the Show preview button still works).")));
 
         // The colour picker: hue around the colour wheel, then how vivid and how bright.
         _hue = Config.Bind("Colour mixer", "Hue", 56, Desc(
@@ -150,6 +168,7 @@ public class Plugin : BasePlugin
         float f => f.ToString("0.00", CultureInfo.InvariantCulture),
         int i => i.ToString(CultureInfo.InvariantCulture),
         CursorMode m => m.ToString().ToLowerInvariant(),
+        PreviewMode p => p.ToString().ToLowerInvariant(),
         _ => v?.ToString() ?? "",
     };
 
@@ -161,7 +180,7 @@ public class Plugin : BasePlugin
         var names = new (ConfigEntryBase Entry, string Name, int Order)[]
         {
             (_enabled, "Enabled", 0), (_color, "Colour", 0), (_colorSwatch, "Colour swatch", 0),
-            (_strength, "Strength", 0), (_scale, "Size", 0),
+            (_strength, "Strength", 0), (_scale, "Size", 0), (_preview, "Preview panel", 0),
             (_hue, "Hue", 1), (_saturation, "Saturation", 1), (_brightness, "Brightness", 1),
             (_outline, "Outline width", 2), (_outlineColor, "Outline colour", 2), (_outlineSwatch, "Outline swatch", 2),
             (_mode, "Mode", 3), (_file, "Cursor file", 3), (_fileSize, "Cursor file size", 3), (_forceVisible, "Always show pointer", 3),
@@ -179,8 +198,10 @@ public class Plugin : BasePlugin
             stops.Add((sw.ToString(), Colours.ToHsv(Colours.Named[sw]).h));
         mcm.SliderPositions(_hue, stops);
 
-        // The web editor's presets, as buttons. Higher order shows first.
-        int order2 = Presets.Length;
+        // Buttons, higher order first: the preview, the web editor, then its presets.
+        int order2 = Presets.Length + 2;
+        mcm.Action("preview.show", "Show preview", order2--, () => _showPreview?.Invoke(15000));
+        mcm.Action("web.open", "Open web editor (with these settings)", order2--, OpenWebEditor);
         foreach (var p in Presets)
             mcm.Action(p.Id, p.Label, order2--, () => ApplyPreset(p.Color, p.Scale, p.Outline, p.OutlineColor));
 
@@ -201,6 +222,29 @@ public class Plugin : BasePlugin
         }
         finally { _batch = false; }
         Push();
+    }
+
+    /// The web editor with the current look filled in (it reads these from the link).
+    public string WebEditorLink()
+    {
+        static string Hex(string v, string fallback) =>
+            (Colours.TryParse(v, out int rgb) ? Colours.Hex(rgb) : fallback).TrimStart('#');
+        var inv = CultureInfo.InvariantCulture;
+        return $"{WebEditor}?color={Hex(_color.Value, "#FFEE00")}&strength={_strength.Value}" +
+               $"&scale={_scale.Value.ToString("0.##", inv)}&outline={_outline.Value}" +
+               $"&ocolor={Hex(_outlineColor.Value, "#000000")}#preview";
+    }
+
+    private void OpenWebEditor()
+    {
+        string url = WebEditorLink();
+        Log.LogInfo($"Opening the web editor: {url}");
+        // Off the UI thread: the browser can take a moment to start (under Proton, via winebrowser).
+        System.Threading.Tasks.Task.Run(() =>
+        {
+            try { ShellExecuteW(IntPtr.Zero, "open", url, null, null, 1); }
+            catch (Exception e) { Log.LogWarning($"Couldn't open the browser ({e.Message}). The address: {url}"); }
+        });
     }
 
     // ---------------------------------------------------------------- native code
@@ -233,6 +277,8 @@ public class Plugin : BasePlugin
         }
         _set = Marshal.GetDelegateForFunctionPointer<SetFn>(set);
         _apply = Marshal.GetDelegateForFunctionPointer<ApplyFn>(apply);
+        if (NativeLibrary.TryGetExport(lib, "CB_ShowPreview", out IntPtr show))
+            _showPreview = Marshal.GetDelegateForFunctionPointer<ShowPreviewFn>(show);
         return true;
     }
 
