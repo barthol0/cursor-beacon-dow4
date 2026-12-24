@@ -9,6 +9,8 @@
 | `mcm/` | The MCM edition's BepInEx 6 IL2CPP plugin (`Plugin.cs`, C#, net6.0) |
 | `package-mcm/README.md` | The MCM edition's readme, shipped in the MCM zip and in the main zip's `files/mcm/` |
 | `scripts/dotnet-docker.sh` | Runs `dotnet` from the official SDK container, for building the plugin without installing .NET |
+| `scripts/release.sh` | Prepares a release: bumps the version, dates the changelog, builds, commits and tags. See [RELEASE.md](RELEASE.md) |
+| `CHANGELOG.md` | Player-facing changes per version; each version's section becomes its GitHub Release notes |
 | `src/BUILD.md` | Short build commands, shipped in the zips' `source/` folders |
 | `package/` | Copied into the zip as-is: installers, launchers, `CursorBeacon.ini`, `README.md` |
 | `Makefile` | Builds the DLLs and the plugin and assembles both release zips |
@@ -212,18 +214,22 @@ Versions follow [semantic versioning](https://semver.org): `MAJOR.MINOR.PATCH`.
 - **MINOR** (1.0.1 → 1.1.0): new features or settings, old ini files still work.
 - **MAJOR** (1.1.0 → 2.0.0): breaking changes, e.g. a setting renamed or removed.
 
-The version is set in the log line in `src/cursorbeacon.c`, and repeated in the
-`Version` const in `mcm/Plugin.cs` (BepInEx needs a compile-time constant). `make mcm` stops if
-they differ:
+The version is set in three places, all changed by `scripts/release.sh`:
 
-```c
-tlog("CursorBeacon 1.0.0 loaded");
-```
+- the log line in `src/cursorbeacon.c`, which is where the Makefile reads it:
 
-The Makefile reads it from there (`make version` prints it) and uses it for the zip name. The
-build stops if the line doesn't hold a valid `X.Y.Z` version. Release tags are the same
-version with a `v` in front (`v1.0.0`), and CI refuses a tag that doesn't match the source.
-See [RELEASE.md](RELEASE.md).
+  ```c
+  tlog("CursorBeacon 1.0.0 loaded");
+  ```
+
+- the `CB_VERSION` fallback in `src/cursorbeacon.c`, used only when building without the
+  Makefile (which passes `-DCB_VERSION`);
+- the `Version` const in `mcm/Plugin.cs` (BepInEx needs a compile-time constant). `make mcm`
+  stops if it differs from the C source.
+
+`make version` prints it, and it names the zips. The build stops if the log line doesn't hold a
+valid `X.Y.Z` version. Release tags are the same version with a `v` in front (`v1.0.0`), and
+CI refuses a tag that doesn't match the source. See [RELEASE.md](RELEASE.md).
 
 ## Installers
 
