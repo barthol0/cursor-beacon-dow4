@@ -15,13 +15,18 @@ entries for players: what they get and what they need to do.
 - The installers choose the edition: standalone straight away without BepInEx, or one
   keypress (1 or 2, MCM after 10 seconds) when BepInEx is installed. Run the installer again to
   switch: installing one edition removes the other and keeps your `CursorBeacon.ini`.
-- **In-game colour editor** in MCM, like the web editor: preset buttons (Mod default, Cyan +
-  magenta, Big green, White + black edge), colour swatches, and Hue / Saturation / Brightness
+- **In-game colour editor** in MCM, like the web editor: 20 preset buttons, colour swatches, and Hue / Saturation / Brightness
   sliders with stops at the named colours, all kept in step with the `#RRGGBB` field. The
   cursor updates as you change them. Settings have readable names in MCM.
 - **Preview panel** while you edit in MCM: your cursor recoloured on a dark and a light
   background, with swatches and `#RRGGBB` values for the colour and the outline. Shows for a few
-  seconds after each change (or Always / Off), and with the Show preview button.
+  seconds after each change (or Always / Off), and with the Show preview button. Hide preview
+  hides it until your next change.
+- **16 more presets**, the same in the web editor and in MCM (20 in all): Yellow + black edge,
+  Cyan + yellow edge, Magenta + white edge, Red + white edge, Orange + black edge, Pink + black
+  edge, Lime with no outline, Huge cyan, Blue + white edge, Blue + gold edge, Red + gold edge,
+  Yellow + magenta edge, White + red edge, Dark + white edge, Big lime + black edge and Huge
+  yellow.
 - **Open web editor** button in MCM: opens the web editor with your in-game settings filled in.
   The web editor now reads settings from its link (`?color=…&strength=…&scale=…&outline=…&ocolor=…`).
 - `CursorBeacon-DoW4-MCM-vX.Y.Z.zip`: the MCM edition on its own, laid out for Vortex.

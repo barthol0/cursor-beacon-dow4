@@ -283,8 +283,12 @@ light tile, plus colour/outline swatches and the web editor's address. It isn't 
 game window on purpose: a cross-thread owner attaches input queues. `Preview`
 (`off`/`whileediting`/`always`, sent like the other settings) decides when it shows:
 `whileediting` for 6 seconds after each `CB_Apply` except the plugin's first, and
-`CB_ShowPreview(ms)` (the MCM "Show preview" button) shows it regardless. It's hidden whenever
-the game isn't the foreground window.
+`CB_ShowPreview(ms)` (the MCM "Show preview" button) shows it regardless, and
+`CB_ShowPreview(0)` ("Hide preview") hides it, even with `always`, until the next real settings
+change or the next show. It's hidden whenever the game isn't the foreground window.
+
+**Presets** live in two lists that must match: `PRESETS` in `site/index.html` and `Presets` in
+`mcm/Plugin.cs` (same ids, same values).
 
 **Web editor link.** The MCM "Open web editor" button opens
 `https://barthol0.github.io/cursor-beacon-dow4/?color=RRGGBB&strength=N&scale=N&outline=N&ocolor=RRGGBB#preview`

@@ -48,8 +48,8 @@ MCM settings, but you can uninstall the standalone one.
 
 ## Settings (MODS → CursorBeacon)
 
-**Buttons** at the top: **Show preview**, **Open web editor (with these settings)**, and the web
-editor's presets: Mod default, Cyan + magenta, Big green, White + black edge.
+**Buttons** at the top: **Show preview**, **Hide preview** (until your next change),
+**Open web editor (with these settings)**, and the web editor's 20 presets: Mod default, Cyan + magenta, Big green, White + black edge, Yellow + black edge, Cyan + yellow edge, Magenta + white edge, Red + white edge, Orange + black edge, Pink + black edge, Lime with no outline, Huge cyan, Blue + white edge, Blue + gold edge, Red + gold edge, Yellow + magenta edge, White + red edge, Dark + white edge, Big lime + black edge, Huge yellow.
 
 | Group | Settings |
 | --- | --- |

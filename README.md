@@ -96,8 +96,8 @@ powershell -ExecutionPolicy Bypass -File CursorBeacon\files\install.ps1 -Edition
 The MCM page has an in-game **colour editor** that works like the
 [web editor](https://barthol0.github.io/cursor-beacon-dow4/#preview):
 
-- **Presets:** buttons for the web editor's presets (Mod default, Cyan + magenta, Big green,
-  White + black edge), each setting colour, size and outline in one click.
+- **Presets:** 20 buttons, the same as the web editor's, each setting colour, size and outline
+  in one click: Mod default, Cyan + magenta, Big green, White + black edge, Yellow + black edge, Cyan + yellow edge, Magenta + white edge, Red + white edge, Orange + black edge, Pink + black edge, Lime with no outline, Huge cyan, Blue + white edge, Blue + gold edge, Red + gold edge, Yellow + magenta edge, White + red edge, Dark + white edge, Big lime + black edge, Huge yellow.
 - **Colour swatch:** the colour names the mod knows, as a dropdown.
 - **Colour mixer:** Hue, Saturation and Brightness sliders, the colour picker. The Hue slider
   has clickable stops at Red, Yellow, Green, Cyan, Blue and Magenta.
@@ -110,7 +110,8 @@ hex field and swatches.
   top-right corner of the game while you edit: your current cursor recoloured on a dark and a
   light background, swatches for the colour and the outline with their `#RRGGBB` values, and
   the size. **Preview panel** chooses when: *WhileEditing* (a few seconds after each change, the
-  default), *Always* or *Off*. The **Show preview** button shows it for 15 seconds. It's
+  default), *Always* or *Off*. The **Show preview** button shows it for 15 seconds, and **Hide preview** hides it
+  until your next change, even when set to *Always*. It's
   click-through and only shows while the game is the active window.
 - **Open web editor:** opens the [web editor](https://barthol0.github.io/cursor-beacon-dow4/#preview)
   in your browser with your in-game settings already filled in, to try them on game scenes or
