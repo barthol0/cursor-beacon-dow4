@@ -9,13 +9,13 @@ minutes, so check a change locally with `make dist` before you tag.
 Steps, on Ubuntu 24.04:
 
 1. Check out the repo.
-2. Install MinGW-w64 (`gcc-mingw-w64-x86-64`) and `zip`.
+2. Install MinGW-w64 (`gcc-mingw-w64-x86-64`), `zip` and the .NET 8 SDK (for the MCM plugin).
 3. Syntax-check the shell installers (`bash -n` on `install.sh` and `launch.sh`).
    Check that the tag matches the version in the source, and stop if not.
-4. `make dist`, the same command you run locally.
+4. `make dist`, the same command you run locally. It builds both zips: the main one (both editions) and the MCM-only one.
 5. Upload `dist/*.zip` as the `CursorBeacon-DoW4` artifact. You can download it from the
    workflow run's page.
-6. Attach the zip to the GitHub Release for that tag, creating the release if it doesn't exist
+6. Attach both zips to the GitHub Release for that tag, creating the release if it doesn't exist
    (`softprops/action-gh-release`).
 
 The workflow needs `contents: write` permission for step 6. That's set in the workflow file.
@@ -60,7 +60,8 @@ git push origin v1.0.0
 
 1. Pick the next version: a bug fix is `1.0.1`, a new feature is `1.1.0`, a breaking change is
    `2.0.0`.
-2. Change the version in the log line in `src/cursorbeacon.c`, and check it with `make version`.
+2. Change the version in the log line in `src/cursorbeacon.c` and in the `Version` const in
+   `mcm/Plugin.cs`, and check it with `make version`.
 3. Commit it, e.g. `chore(release): v1.0.1`, and push.
 4. Tag and push the tag:
 
@@ -75,13 +76,15 @@ git push origin v1.0.0
 ### What happens next
 
 1. The **build** workflow runs for the tag, builds the DLL and zip, and creates a GitHub
-   Release named after the tag with `CursorBeacon-DoW4-v<version>.zip` attached.
+   Release named after the tag with `CursorBeacon-DoW4-v<version>.zip` and
+   `CursorBeacon-DoW4-MCM-v<version>.zip` attached.
 2. The README's and website's **Download** buttons point to `releases/latest`, so they pick up
    the new release automatically.
-3. Optional: edit the release on GitHub to add notes, and upload the same zip to mod sites
-   (Nexus, ModDB).
+3. Optional: edit the release on GitHub to add notes, and upload the zips to mod sites
+   (Nexus, ModDB). On Nexus, list DoW4 MCM and the BepInEx IL2CPP pack as requirements of the
+   MCM file only.
 
-To check it locally first, run `make dist` and look at the zip in `dist/`.
+To check it locally first, run `make dist` and look at the zips in `dist/`.
 
 If a release goes wrong, delete the release and tag on GitHub, fix the problem, and tag again.
 To delete the local and remote tag:

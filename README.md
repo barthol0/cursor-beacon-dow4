@@ -22,7 +22,8 @@ cursors bigger or give them an outline.
 - Works on **Windows** and **Linux / Steam Deck** (Proton). **macOS** (CrossOver / Whisky) should
   work the same way but hasn't been tested yet
 - One-click installers that find the game in your Steam libraries for you
-- No BepInEx needed, and it works alongside other mods
+- No BepInEx needed, and it works alongside other mods. If you do use BepInEx, the
+  **MCM edition** puts every setting in the in-game [DoW4 MCM](https://www.nexusmods.com/warhammer40000dawnofwariv/mods/32) menu, with changes applied live
 - Never reads or writes game memory, files or network traffic
 
 ### 🌐 [barthol0.github.io/cursor-beacon-dow4](https://barthol0.github.io/cursor-beacon-dow4/)
@@ -42,10 +43,62 @@ The website has everything in one place:
 > [open an issue](https://github.com/barthol0/cursor-beacon-dow4/issues) and attach your
 > `CursorBeacon.log`.
 
+## Two editions
+
+CursorBeacon comes in two editions. Both use the same cursor code and the same settings, so they
+look identical in game:
+
+| | **Standalone** | **MCM** |
+| --- | --- | --- |
+| Needs | Nothing | [BepInEx IL2CPP pack](https://www.nexusmods.com/warhammer40000dawnofwariv) + [DoW4 MCM](https://www.nexusmods.com/warhammer40000dawnofwariv/mods/32) |
+| Settings | `CursorBeacon.ini`, restart the game after a change | In game: **MODS → CursorBeacon**, applied immediately |
+
+**`CursorBeacon-DoW4-vX.Y.Z.zip` contains both.** Its installer asks which one you want, and
+suggests MCM if it finds BepInEx in the game folder. Run it again and pick the other one to
+switch: installing one edition removes the other, and your `CursorBeacon.ini` is kept in case
+you switch back. To skip the question:
+
+```bash
+bash CursorBeacon/files/install.sh --standalone    # or --mcm
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File CursorBeacon\files\install.ps1 -Edition mcm   # or standalone
+```
+
+`CursorBeacon-DoW4-MCM-vX.Y.Z.zip` holds only the MCM edition, laid out for Vortex.
+
+### MCM edition
+
+1. Install the Dawn of War IV BepInEx IL2CPP pack (BepInEx 6.0.0-be.793) and
+   [DoW4 MCM](https://www.nexusmods.com/warhammer40000dawnofwariv/mods/32).
+2. Run the installer from `CursorBeacon-DoW4-vX.Y.Z.zip` (see [Install](#install)) and choose
+   **2) MCM**. Or install `CursorBeacon-DoW4-MCM-vX.Y.Z.zip`:
+   - **Windows:** with Vortex, or close the game and extract the zip into the folder with
+     `DawnOfWar4.exe`, which gives `BepInEx/plugins/CursorBeacon/`.
+   - **Linux / Steam Deck / macOS:** extract the zip anywhere, open
+     `BepInEx/plugins/CursorBeacon/` and double-click `Install - Linux & Steam Deck.desktop` (or
+     `Install - macOS.command`), or run:
+     ```bash
+     bash BepInEx/plugins/CursorBeacon/files/install.sh
+     ```
+     It finds the game, checks BepInEx is there, copies the plugin in, and sets the
+     `winhttp` DLL override that Proton/Wine needs to load BepInEx, so you don't need
+     `WINEDLLOVERRIDES="winhttp=n,b" %command%` in the launch options. Uninstall with the
+     `Uninstall` launcher next to it, which leaves BepInEx's override in place for your other mods.
+3. Start the game, open **MODS** from the main menu and pick **CursorBeacon**. Changes apply
+   right away.
+
+Without MCM, the same settings are in `BepInEx/config/com.barthol0.cursorbeacon.cfg`. If the
+standalone `version.dll` is also installed, the MCM edition uses it rather than hooking the
+cursor twice, but you can uninstall the standalone one. Logs:
+`BepInEx/LogOutput.log` and `BepInEx/plugins/CursorBeacon/CursorBeacon.log`.
+
 ## Install
 
 Download `CursorBeacon-DoW4-vX.Y.Z.zip` from [Releases](../../releases/latest), unzip it, close
-the game, then run the installer for your system. It finds Dawn of War IV in your Steam
+the game, then run the installer for your system. It asks which edition to install
+(standalone or MCM, see [Two editions](#two-editions)); the steps below are the same for both. It finds Dawn of War IV in your Steam
 libraries; if it can't, it asks for the folder. The [website](https://barthol0.github.io/cursor-beacon-dow4/#install) has one-line
 commands that download and install in one go.
 
