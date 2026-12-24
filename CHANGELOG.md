@@ -42,6 +42,10 @@ entries for players: what they get and what they need to do.
 
 ### Changed
 
+- Website: a "Two editions" section, the MCM edition in the install steps, commands and
+  troubleshooting, 20 presets in the editor, settings from the link, and a new footer with the
+  author (barthol0, [bartholo.io](https://bartholo.io)) and credits.
+
 - Installing is quicker: the installers find the game through Steam's own records instead of
   searching every game folder, and the window closes by itself after a successful install.
 - `Enabled=0` now passes the game's own cursor straight through.

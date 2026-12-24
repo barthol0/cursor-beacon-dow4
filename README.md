@@ -23,7 +23,10 @@ cursors bigger or give them an outline.
   work the same way but hasn't been tested yet
 - One-click installers that find the game in your Steam libraries for you
 - No BepInEx needed, and it works alongside other mods. If you do use BepInEx, the
-  **MCM edition** puts every setting in the in-game [DoW4 MCM](https://www.nexusmods.com/warhammer40000dawnofwariv/mods/32) menu, with changes applied live
+  **MCM edition** puts every setting in the in-game [DoW4 MCM](https://www.nexusmods.com/warhammer40000dawnofwariv/mods/32) menu, with changes applied live:
+  a colour editor with 20 presets, swatches and Hue / Saturation / Brightness sliders, a preview
+  panel while you edit, a button that opens the web editor with your settings, and automatic
+  updates
 - Never reads or writes game memory or game files. The standalone edition never uses the
   network; the MCM edition only checks GitHub for its own updates, which you can turn off
 

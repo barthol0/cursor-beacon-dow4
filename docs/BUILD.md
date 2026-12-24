@@ -177,7 +177,10 @@ bash -n package/files/install.sh package/files/launch.sh
 
 ## Online preview
 
-`site/index.html` is a self-contained page with no build step and no dependencies. It ports
+`site/index.html` is a self-contained page with no build step and no dependencies. Besides the
+editor it describes both editions (`#editions`), the install steps and commands for each
+system (including an MCM-only command), and has a footer with the author card and credits.
+Keep its edition, install and troubleshooting text in step with the README. It ports
 `tint()`, `resize()` and `outline()` from `src/cursorbeacon.c` to JavaScript with the same
 integer maths, so its output is pixel-identical to the DLL's. The default cursor is a vector
 redraw of the in-game cursor, not the game's own image. Visitors can load their own cursor PNG

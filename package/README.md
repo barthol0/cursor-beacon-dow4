@@ -11,7 +11,9 @@ bigger or add an outline.
 2. **MCM**: settings in the game under **MODS → CursorBeacon**, applied live. Needs the
    Dawn of War IV BepInEx IL2CPP pack and
    [DoW4 MCM](https://www.nexusmods.com/warhammer40000dawnofwariv/mods/32).
-   Keeps itself up to date from GitHub (you can turn that off).
+   Comes with an in-game colour editor (20 presets, swatches, colour sliders), a
+   preview panel while you edit, and keeps itself up to date from GitHub (you can
+   turn that off).
    More in `files/mcm/BepInEx/plugins/CursorBeacon/README.md`.
 
 Without BepInEx in the game folder, the installer installs the standalone edition straight

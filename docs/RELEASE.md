@@ -27,7 +27,7 @@ Steps of `build.yml`, on Ubuntu 24.04:
 5. Take the release notes: `make release-notes` prints the `## [X.Y.Z]` section of
    `CHANGELOG.md`. The build stops if that section is missing or empty.
 6. `make dist`, the same command you run locally. It builds both zips: the main one (both
-   editions, the installer asks which) and the MCM-only one.
+   editions, the installer picks or asks) and the MCM-only one.
 7. Add a `### SHA-256` list to the notes with `make checksums`: one
    `` `name.zip`: `hash` `` line per zip. The MCM edition's auto-updater only installs a zip
    whose hash it finds there (or in GitHub's asset digest).
@@ -50,6 +50,11 @@ still running.
 
 Because of that, a change to `package/CursorBeacon.ini` alone doesn't update the website's
 template. It goes live with the next change to `site/`.
+
+**Release first, then the site.** The site's install commands download the *latest release*,
+and its text describes what that release contains. So when site changes describe a new release
+(for example the MCM edition, first in 1.1.0), push them together with that release's tag, or
+after it, never before: until the release exists, a "--mcm" command would download the old zip.
 
 **One-time setup:** in the repo on GitHub, go to **Settings → Pages → Build and deployment →
 Source** and choose **GitHub Actions**. Until you do, the deploy step fails.
