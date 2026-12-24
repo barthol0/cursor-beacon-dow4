@@ -244,10 +244,20 @@ public sealed class UpdateCheck
             if (!DateTime.TryParse(File.ReadAllText(StampFile).Trim(), null,
                     System.Globalization.DateTimeStyles.RoundtripKind, out var last)) return true;
             var since = UtcNow() - last.ToUniversalTime();
-            return since < TimeSpan.Zero || since >= Interval;   // clock went backwards: check
+            if (since < TimeSpan.Zero || since >= Interval) return true;   // clock went backwards: check
+            // Say so, or a skipped check looks like a broken updater.
+            var next = Interval - since;
+            Info($"Last update check {Ago(since)} ago; next one in {Ago(next)} (Updates > Check every). " +
+                 $"Delete {Path.GetFileName(StampFile)} in BepInEx/cache to check at the next start.");
+            return false;
         }
         catch (IOException) { return true; }
     }
+
+    private static string Ago(TimeSpan t) =>
+        t.TotalMinutes < 1 ? "less than a minute"
+        : t.TotalHours < 1 ? $"{(int)t.TotalMinutes} min"
+        : $"{(int)t.TotalHours} h {t.Minutes} min";
 
     private void WriteStamp()
     {

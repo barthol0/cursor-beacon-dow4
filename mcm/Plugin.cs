@@ -161,8 +161,13 @@ public class Plugin : BasePlugin
             "Show the pointer even when the game hides it. Normally keep off.")));
 
         // Read by the updater at the next game start; nothing to send to the native code.
-        _autoUpdate = UpdateSettings.BindAutoUpdate(Config);
-        _checkHours = UpdateSettings.BindCheckHours(Config);
+        // Only when the updater is installed: the Vortex / Nexus Mods package leaves it out
+        // (Vortex handles updates there), and a toggle that does nothing would only confuse.
+        if (File.Exists(Path.Combine(Paths.BepInExRootPath, "patchers", "CursorBeacon", "CursorBeacon.Updater.dll")))
+        {
+            _autoUpdate = UpdateSettings.BindAutoUpdate(Config);
+            _checkHours = UpdateSettings.BindCheckHours(Config);
+        }
 
         // Keep each colour's hex field, swatch and (for the cursor colour) sliders in step.
         new ColourControl(_color, _colorSwatch, _hue, _saturation, _brightness);
@@ -205,6 +210,7 @@ public class Plugin : BasePlugin
         };
         foreach (var (entry, name, order) in names)
         {
+            if (entry == null) continue;   // the Updates settings without the updater
             mcm.Register(entry);
             mcm.Present(entry, name, order);
         }
