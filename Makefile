@@ -37,7 +37,7 @@ MDIR    := $(MSTAGE)/BepInEx/plugins/CursorBeacon
 MZIP    := dist/CursorBeacon-DoW4-MCM-v$(VERSION).zip
 
 # The C# sources. Both projects read their version from src/cursorbeacon.c (mcm/Version.targets).
-MCM_SRC     := mcm/Plugin.cs mcm/UpdateSettings.cs mcm/Version.targets mcm/Directory.Build.props mcm/CursorBeacon.MCM.csproj mcm/nuget.config
+MCM_SRC     := mcm/Plugin.cs mcm/ColourEditor.cs mcm/McmIntegration.cs mcm/UpdateSettings.cs mcm/Version.targets mcm/Directory.Build.props mcm/CursorBeacon.MCM.csproj mcm/nuget.config
 UPDATER_SRC := mcm/updater/UpdateCheck.cs mcm/updater/Updater.cs mcm/updater/CursorBeacon.Updater.csproj
 
 # $(call stage-mcm,<dir>): the MCM edition's game-folder layout under <dir>:
