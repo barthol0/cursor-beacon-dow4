@@ -49,6 +49,12 @@ jobs:
       - name: Build both zips (both editions, and MCM only)
         run: make dist
 
+      # The MCM edition's auto-updater only installs a zip whose SHA-256 it finds here.
+      - name: Add the zips' SHA-256 to the release notes
+        run: |
+          { printf '\n### SHA-256\n\n'; make -s checksums; } >> release-notes.md
+          cat release-notes.md
+
       - uses: actions/upload-artifact@v7
         with:
           name: CursorBeacon-DoW4
