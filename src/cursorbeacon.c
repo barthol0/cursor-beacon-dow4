@@ -107,6 +107,8 @@ static int     g_scale100 = 100;                          /* 100 = 1.0x */
 static int     g_outline;                                 /* px */
 static BYTE    g_or, g_og, g_ob;                          /* outline colour */
 static int     g_force_visible;
+enum { PREVIEW_OFF, PREVIEW_EDITING, PREVIEW_ALWAYS };
+static int     g_preview;                                 /* the preview panel, see below */
 static WCHAR   g_file[MAX_PATH];                          /* Mode=file */
 static int     g_file_size;
 static HCURSOR g_fixed;                                   /* system/file modes */
@@ -212,6 +214,10 @@ static void set_value(const WCHAR *k, const WCHAR *v) {
                : lstrcmpiW(v, L"file")   == 0 ? MODE_FILE : MODE_TINT;
     else if (!lstrcmpiW(k, L"File"))         lstrcpynW(g_file, v, MAX_PATH);
     else if (!lstrcmpiW(k, L"FileSize"))     g_file_size = clampi(parse_int(v), 0, 256);
+    else if (!lstrcmpiW(k, L"Preview"))
+        g_preview = !lstrcmpiW(v, L"always") || !lstrcmpiW(v, L"2") ? PREVIEW_ALWAYS
+                  : !lstrcmpiW(v, L"whileediting") || !lstrcmpiW(v, L"1") ? PREVIEW_EDITING
+                  : PREVIEW_OFF;
 }
 
 #ifdef CB_STANDALONE
@@ -404,6 +410,17 @@ static int outline(Img *im, int r) {
     return 1;
 }
 
+/* The settings' look: tint, then size, then outline. Shared by the cursors the game shows and
+   the preview panel, so the preview is exactly what the game gets. */
+static void apply_look(Img *im, int *hx, int *hy) {
+    tint(im);
+    if (g_scale100 != 100) {
+        int nw = (im->w * g_scale100 + 50) / 100, nh = (im->h * g_scale100 + 50) / 100;
+        if (resize(im, nw, nh)) { *hx = *hx * g_scale100 / 100; *hy = *hy * g_scale100 / 100; }
+    }
+    if (g_outline && outline(im, g_outline)) { *hx += g_outline; *hy += g_outline; }
+}
+
 static HCURSOR build_cursor(const Img *im, int hx, int hy) {
     BITMAPV5HEADER bh;
     ZeroMemory(&bh, sizeof bh);
@@ -475,12 +492,7 @@ static HCURSOR tinted_for(HCURSOR game) {
         }
 
     int ow = im.w, oh = im.h;
-    tint(&im);
-    if (g_scale100 != 100) {
-        int nw = (im.w * g_scale100 + 50) / 100, nh = (im.h * g_scale100 + 50) / 100;
-        if (resize(&im, nw, nh)) { hx = hx * g_scale100 / 100; hy = hy * g_scale100 / 100; }
-    }
-    if (g_outline && outline(&im, g_outline)) { hx += g_outline; hy += g_outline; }
+    apply_look(&im, &hx, &hy);
     HCURSOR mine = build_cursor(&im, hx, hy);
     HeapFree(GetProcessHeap(), 0, im.px);
 
@@ -504,8 +516,11 @@ static HCURSOR tinted_for(HCURSOR game) {
 
 static CRITICAL_SECTION g_cs;
 
+static volatile HCURSOR g_last_game;   /* the last cursor the game asked for: what the preview shows */
+
 static HCURSOR tinted_fast(HCURSOR game) {
     DWORD now = GetTickCount();
+    g_last_game = game;
     HCURSOR mine = NULL;
     EnterCriticalSection(&g_cs);
     for (int i = 0; i < HMAP_N; i++)
@@ -755,6 +770,241 @@ static DWORD WINAPI worker(LPVOID unused) {
 }
 
 /* ================================================================== */
+/*  preview panel                                                      */
+/* ================================================================== */
+/* A small panel in the top-right corner of the game window while you change settings in
+   DoW4 MCM (which can't draw colours itself): the cursor the game is showing, recoloured with
+   the current settings on a dark and a light tile, swatches for the colour and the outline, and
+   the web editor's address. Preview=whileediting shows it for a few seconds after each change,
+   always keeps it up, off never shows it (CB_ShowPreview still can, for the MCM button).
+   It's a topmost popup with its own thread: click-through, never takes focus, and hidden
+   whenever the game isn't the active window. Not owned by the game window on purpose: a
+   cross-thread owner would attach the two threads' input queues, so a hiccup here could stall
+   the game's input. Plain GDI, no game or Unity code. */
+#define PV_W        300
+#define PV_PAD      12
+#define PV_TILE     132
+#define PV_ROW      26
+#define PV_H        (40 + PV_TILE + 10 + 3 * PV_ROW + 30)
+#define PV_EDIT_MS  6000
+#define WM_PV_DIRTY (WM_APP + 1)
+
+static HWND g_pv;
+static volatile DWORD g_pv_until;              /* shown until this tick (while editing / button) */
+static volatile LONG g_pv_dirty, g_pv_applies;
+static HCURSOR g_pv_drawn;                     /* the game cursor last drawn */
+static HFONT g_pv_title, g_pv_text, g_pv_small;
+
+static int ticks_left(DWORD until) { return (LONG)(until - GetTickCount()) > 0; }
+
+static void pv_fill(DWORD *px, int x, int y, int w, int h, DWORD c) {
+    for (int j = y; j < y + h; j++)
+        if (j >= 0 && j < PV_H)
+            for (int i = x; i < x + w; i++)
+                if (i >= 0 && i < PV_W) px[j * PV_W + i] = c;
+}
+
+/* nearest-neighbour zoom of a straight-alpha image, blended over what's there */
+static void pv_blit(DWORD *px, int x0, int y0, const Img *im, int z) {
+    for (int y = 0; y < im->h * z; y++) {
+        int dy = y0 + y;
+        if (dy < 0 || dy >= PV_H) continue;
+        for (int x = 0; x < im->w * z; x++) {
+            int dx = x0 + x;
+            if (dx < 0 || dx >= PV_W) continue;
+            DWORD s = im->px[(y / z) * im->w + x / z], d = px[dy * PV_W + dx];
+            int a = A(s);
+            if (!a) continue;
+            px[dy * PV_W + dx] = PX(255, (R(s) * a + R(d) * (255 - a)) / 255,
+                                    (G(s) * a + G(d) * (255 - a)) / 255,
+                                    (B(s) * a + B(d) * (255 - a)) / 255);
+        }
+    }
+}
+
+static void pv_text(HDC dc, HFONT f, COLORREF c, int x, int y, int w, int h, const WCHAR *t, UINT fmt) {
+    RECT r = { x, y, x + w, y + h };
+    SelectObject(dc, f);
+    SetTextColor(dc, c);
+    DrawTextW(dc, t, -1, &r, fmt | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS);
+}
+
+static void pv_paint(HDC target) {
+    BITMAPINFO bi;
+    ZeroMemory(&bi, sizeof bi);
+    bi.bmiHeader.biSize = sizeof bi.bmiHeader;
+    bi.bmiHeader.biWidth = PV_W;
+    bi.bmiHeader.biHeight = -PV_H;
+    bi.bmiHeader.biPlanes = 1;
+    bi.bmiHeader.biBitCount = 32;
+    bi.bmiHeader.biCompression = BI_RGB;
+    DWORD *px = NULL;
+    HDC dc = CreateCompatibleDC(target);
+    HBITMAP bmp = CreateDIBSection(target, &bi, DIB_RGB_COLORS, (void **)&px, NULL, 0);
+    if (!dc || !bmp) { if (dc) DeleteDC(dc); if (bmp) DeleteObject(bmp); return; }
+    HGDIOBJ old = SelectObject(dc, bmp);
+
+    const DWORD panel = 0xFF15181C, edge = 0xFF3A4048, dark = 0xFF1E2328, light = 0xFFD8D2C4;
+    pv_fill(px, 0, 0, PV_W, PV_H, edge);
+    pv_fill(px, 1, 1, PV_W - 2, PV_H - 2, panel);
+    int ty = 40, tx1 = PV_PAD, tx2 = PV_W - PV_PAD - PV_TILE;
+    pv_fill(px, tx1, ty, PV_TILE, PV_TILE, dark);
+    pv_fill(px, tx2, ty, PV_TILE, PV_TILE, light);
+
+    /* the cursor, exactly as the game gets it, from the settings of this moment */
+    WCHAR status[64] = L"";
+    int enabled, mode, outl, strength, scale100;
+    BYTE cr, cg, cb, orr, og, ob;
+    Img im = { 0, 0, NULL };
+    int hx, hy, have = 0;
+    EnterCriticalSection(&g_cs);
+    enabled = g_enabled; mode = g_mode; outl = g_outline; strength = g_strength; scale100 = g_scale100;
+    cr = g_tr; cg = g_tg; cb = g_tb; orr = g_or; og = g_og; ob = g_ob;
+    HCURSOR src = g_last_game ? g_last_game : LoadCursorW(NULL, (LPCWSTR)IDC_ARROW);
+    g_pv_drawn = g_last_game;
+    if (mode != MODE_TINT && g_fixed) have = decode_cursor(g_fixed, &im, &hx, &hy);
+    else if (decode_cursor(src, &im, &hx, &hy)) { if (enabled) apply_look(&im, &hx, &hy); have = 1; }
+    LeaveCriticalSection(&g_cs);
+
+    if (have) {
+        int big = im.w > im.h ? im.w : im.h;
+        int z = big ? (PV_TILE - 12) / big : 1;
+        if (z > 3) z = 3;
+        if (z < 1) z = 1;
+        int iw = im.w * z, ih = im.h * z;
+        pv_blit(px, tx1 + (PV_TILE - iw) / 2, ty + (PV_TILE - ih) / 2, &im, z);
+        pv_blit(px, tx2 + (PV_TILE - iw) / 2, ty + (PV_TILE - ih) / 2, &im, z);
+        wsprintfW(status, L"%d\x00D7%d px%s", im.w, im.h, z > 1 ? (z == 2 ? L" \x00B7 shown 2\x00D7" : L" \x00B7 shown 3\x00D7") : L"");
+        HeapFree(GetProcessHeap(), 0, im.px);
+    } else {
+        lstrcpyW(status, L"no cursor to show yet");
+    }
+
+    /* swatches */
+    int ry = ty + PV_TILE + 10, sw = 18;
+    pv_fill(px, PV_PAD, ry + 4, sw, sw, edge);
+    pv_fill(px, PV_PAD + 1, ry + 5, sw - 2, sw - 2, PX(255, cr, cg, cb));
+    if (outl) {
+        pv_fill(px, PV_PAD, ry + PV_ROW + 4, sw, sw, edge);
+        pv_fill(px, PV_PAD + 1, ry + PV_ROW + 5, sw - 2, sw - 2, PX(255, orr, og, ob));
+    }
+    GdiFlush();
+
+    SetBkMode(dc, TRANSPARENT);
+    const COLORREF fg = RGB(0xE6, 0xE6, 0xE6), muted = RGB(0x9A, 0xA3, 0xAD);
+    pv_text(dc, g_pv_title, fg, PV_PAD, 8, PV_W - 2 * PV_PAD, 24,
+            enabled ? L"CursorBeacon preview" : L"CursorBeacon preview (mod off)", DT_LEFT);
+    pv_text(dc, g_pv_small, muted, PV_PAD, 8, PV_W - 2 * PV_PAD, 24, status, DT_RIGHT);
+
+    WCHAR line[96];
+    int lx = PV_PAD + sw + 8, lw = PV_W - lx - PV_PAD;
+    if (mode == MODE_TINT)
+        wsprintfW(line, L"Colour  #%02X%02X%02X  \x00B7  strength %d%%", cr, cg, cb, strength);
+    else
+        lstrcpyW(line, mode == MODE_SYSTEM ? L"Mode: system pointer (no colour)" : L"Mode: cursor file (no colour)");
+    pv_text(dc, g_pv_text, fg, lx, ry, lw, PV_ROW, line, DT_LEFT);
+    if (outl) wsprintfW(line, L"Outline  #%02X%02X%02X  \x00B7  %d px", orr, og, ob, outl);
+    else lstrcpyW(line, L"Outline off");
+    pv_text(dc, g_pv_text, outl ? fg : muted, outl ? lx : PV_PAD, ry + PV_ROW, outl ? lw : PV_W - 2 * PV_PAD, PV_ROW, line, DT_LEFT);
+    wsprintfW(line, L"Size %d.%02d\x00D7", scale100 / 100, scale100 % 100);
+    pv_text(dc, g_pv_text, fg, PV_PAD, ry + 2 * PV_ROW, PV_W - 2 * PV_PAD, PV_ROW, line, DT_LEFT);
+    pv_text(dc, g_pv_small, muted, PV_PAD, PV_H - 28, PV_W - 2 * PV_PAD, 20,
+            L"Web editor: barthol0.github.io/cursor-beacon-dow4", DT_LEFT);
+
+    BitBlt(target, 0, 0, PV_W, PV_H, dc, 0, 0, SRCCOPY);
+    SelectObject(dc, old);
+    DeleteObject(bmp);
+    DeleteDC(dc);
+}
+
+static LRESULT CALLBACK pv_proc(HWND h, UINT m, WPARAM w, LPARAM l) {
+    switch (m) {
+    case WM_PAINT: {
+        PAINTSTRUCT ps;
+        HDC dc = BeginPaint(h, &ps);
+        pv_paint(dc);
+        EndPaint(h, &ps);
+        return 0;
+    }
+    case WM_ERASEBKGND: return 1;
+    case WM_MOUSEACTIVATE: return MA_NOACTIVATE;
+    case WM_NCHITTEST: return HTTRANSPARENT;
+    }
+    return DefWindowProcW(h, m, w, l);
+}
+
+static int pv_wanted(HWND game) {
+    if (!game || !IsWindow(game) || IsIconic(game) || !IsWindowVisible(game)) return 0;
+    if (GetForegroundWindow() != game) return 0;
+    if (ticks_left(g_pv_until)) return 1;          /* after a change, or the MCM button */
+    return g_preview == PREVIEW_ALWAYS;
+}
+
+static void pv_tick(void) {
+    HWND game = g_hwnd;
+    if (!pv_wanted(game)) {
+        if (g_pv && IsWindowVisible(g_pv)) ShowWindow(g_pv, SW_HIDE);
+        return;
+    }
+    if (!g_pv) {
+        g_pv = CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_LAYERED | WS_EX_TRANSPARENT,
+                               L"CursorBeaconPreview", L"CursorBeacon preview", WS_POPUP,
+                               0, 0, PV_W, PV_H, NULL, NULL, g_self, NULL);
+        if (!g_pv) { tlog("Couldn't create the preview panel (error %lu)", GetLastError()); g_pv_until = 0; return; }
+        SetLayeredWindowAttributes(g_pv, 0, 240, LWA_ALPHA);
+        tlog("Preview panel created");
+    }
+    RECT rc;
+    POINT pt = { 0, 0 };
+    GetClientRect(game, &rc);
+    ClientToScreen(game, &pt);
+    int x = pt.x + rc.right - PV_W - 16, y = pt.y + 16;
+    RECT now;
+    GetWindowRect(g_pv, &now);
+    if (!IsWindowVisible(g_pv) || now.left != x || now.top != y)
+        SetWindowPos(g_pv, HWND_TOPMOST, x, y, PV_W, PV_H, SWP_NOACTIVATE | SWP_SHOWWINDOW);
+    if (InterlockedExchange(&g_pv_dirty, 0) || g_pv_drawn != g_last_game)
+        InvalidateRect(g_pv, NULL, FALSE);
+}
+
+static DWORD WINAPI pv_thread(LPVOID unused) {
+    (void)unused;
+    WNDCLASSW wc;
+    ZeroMemory(&wc, sizeof wc);
+    wc.lpfnWndProc = pv_proc;
+    wc.hInstance = g_self;
+    wc.lpszClassName = L"CursorBeaconPreview";
+    RegisterClassW(&wc);
+    g_pv_title = CreateFontW(-15, 0, 0, 0, FW_SEMIBOLD, 0, 0, 0, DEFAULT_CHARSET, 0, 0, ANTIALIASED_QUALITY, 0, L"Segoe UI");
+    g_pv_text  = CreateFontW(-14, 0, 0, 0, FW_NORMAL,   0, 0, 0, DEFAULT_CHARSET, 0, 0, ANTIALIASED_QUALITY, 0, L"Segoe UI");
+    g_pv_small = CreateFontW(-12, 0, 0, 0, FW_NORMAL,   0, 0, 0, DEFAULT_CHARSET, 0, 0, ANTIALIASED_QUALITY, 0, L"Segoe UI");
+    SetTimer(NULL, 0, 120, NULL);
+    MSG msg;
+    while (GetMessageW(&msg, NULL, 0, 0) > 0) {
+        if (msg.message == WM_TIMER && !msg.hwnd) { pv_tick(); continue; }
+        DispatchMessageW(&msg);
+    }
+    return 0;
+}
+
+/* Start the panel's thread the first time it's needed. */
+static void pv_ensure(void) {
+    static volatile LONG started;
+    if (InterlockedExchange(&started, 1)) return;
+    HANDLE t = CreateThread(NULL, 0, pv_thread, NULL, 0, NULL);
+    if (t) CloseHandle(t);
+}
+
+/* After the settings changed: redraw, and in "while editing" mode show for a few seconds.
+   The plugin's first apply is just loading the settings, not an edit. */
+static void pv_settings_changed(void) {
+    InterlockedExchange(&g_pv_dirty, 1);
+    if (InterlockedIncrement(&g_pv_applies) > 1 && g_preview == PREVIEW_EDITING)
+        g_pv_until = GetTickCount() + PV_EDIT_MS;
+    if (g_preview != PREVIEW_OFF || ticks_left(g_pv_until)) pv_ensure();
+}
+
+/* ================================================================== */
 /*  entry points                                                       */
 /* ================================================================== */
 static void ensure_worker(void) {
@@ -777,6 +1027,17 @@ CB_API void WINAPI CB_Set(const WCHAR *key, const WCHAR *value) {
 CB_API void WINAPI CB_Apply(void) {
     apply_settings();
     if (g_enabled) ensure_worker();
+    pv_settings_changed();
+}
+
+/* Show the preview panel for ms milliseconds, whatever Preview says (the MCM "Show preview"
+   button). It still only shows while the game is the active window. */
+CB_API void WINAPI CB_ShowPreview(int ms) {
+    if (ms < 0) ms = 0;
+    if (ms > 600000) ms = 600000;
+    g_pv_until = GetTickCount() + (DWORD)ms;
+    InterlockedExchange(&g_pv_dirty, 1);
+    pv_ensure();
 }
 
 CB_API const char *WINAPI CB_Version(void) { return CB_VERSION; }

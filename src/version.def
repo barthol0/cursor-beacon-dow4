@@ -20,3 +20,4 @@ VerQueryValueW=proxy_VerQueryValueW
 CB_Set
 CB_Apply
 CB_Version
+CB_ShowPreview
