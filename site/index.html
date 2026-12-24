@@ -1113,6 +1113,17 @@ near($("screenshots"), "300px", () => {
 near($("apply"), "600px", fetchRelease);
 near($("install"), "600px", fetchRelease);
 
+// Settings from the link, e.g. ?color=00E6FF&strength=100&scale=1.5&outline=1&ocolor=FF00E5#preview.
+// The MCM edition's "Open web editor" button opens the editor this way, with the in-game settings.
+(function fromLink() {
+  const q = new URLSearchParams(location.search);
+  const hex = (k) => { const v = "#" + (q.get(k) || "").replace(/^#/, ""); return validHex(v) ? v.toUpperCase() : null; };
+  const num = (k, lo, hi) => { const v = parseFloat(q.get(k)); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : null; };
+  const set = { color: hex("color"), ocolor: hex("ocolor"), strength: num("strength", 0, 100),
+                scale: num("scale", 0.5, 4), outline: num("outline", 0, 4) };
+  for (const [k, v] of Object.entries(set)) if (v !== null) state[k] = k === "outline" ? Math.round(v) : v;
+})();
+
 render();
 </script>
 </body>
