@@ -4,18 +4,21 @@ Recolours the game's mouse cursors so they're easy to see. Every cursor keeps it
 still changes on hover (attack, move, etc.); only the colour changes. Optionally make them
 bigger or add an outline.
 
-## Two editions: the installer asks which one
+## Two editions
 
 1. **Standalone**: nothing else needed. Settings are in `CursorBeacon.ini` (see below);
    restart the game after a change.
 2. **MCM**: settings in the game under **MODS → CursorBeacon**, applied live. Needs the
    Dawn of War IV BepInEx IL2CPP pack and
    [DoW4 MCM](https://www.nexusmods.com/warhammer40000dawnofwariv/mods/32).
-   More in `files/mcm/README.md`.
+   Keeps itself up to date from GitHub (you can turn that off).
+   More in `files/mcm/BepInEx/plugins/CursorBeacon/README.md`.
 
-The installer suggests MCM when it finds BepInEx in the game folder. To switch later, run it
-again and pick the other one: installing one edition removes the other, and your
-`CursorBeacon.ini` is kept.
+Without BepInEx in the game folder, the installer installs the standalone edition straight
+away. With BepInEx, it asks once: press **1** or **2** (no Enter needed), or wait 10 seconds
+for MCM. The window closes by itself after a successful install. To switch later, run it again
+and pick the other one: installing one edition removes the other, and your `CursorBeacon.ini`
+is kept.
 
 ## Install (double-click)
 
@@ -88,12 +91,17 @@ is installed.
 The standalone edition is a small `version.dll` that Windows (and Wine) loads with the game,
 and it forwards all real `version.dll` calls to the system copy. The MCM edition runs the same
 code from a BepInEx plugin. Whenever the game shows a cursor, the mod makes a recoloured copy of
-that exact cursor and shows it instead. It doesn't read or change game memory, files or network
-traffic, so it doesn't affect gameplay. The source code is in the `source` folder.
+that exact cursor and shows it instead. It doesn't read or change game memory or game files, so
+it doesn't affect gameplay. The standalone edition never uses the network; the MCM edition only
+checks GitHub for its own updates (see its README). The source code is in the `source` folder.
 
 ## Bugs / updates
 
 <https://github.com/barthol0/cursor-beacon-dow4>
+
+## Author
+
+Made by [barthol0](https://github.com/barthol0) · [bartholo.io](https://bartholo.io)
 
 ## License / disclaimer
 

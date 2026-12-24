@@ -14,7 +14,8 @@ scripts/release.sh 1.1.0          (on your machine)
 git push origin master && git push origin v1.1.0
   -> build.yml (GitHub Actions, on the tag)
        check the tag, take the notes from CHANGELOG.md, make dist
-       -> GitHub Release "CursorBeacon v1.1.0": the changelog section + both zips
+       -> GitHub Release "CursorBeacon v1.1.0": the changelog section, SHA-256s, both zips
+            -> installed MCM editions update themselves at their next check
 ```
 
 Steps of `build.yml`, on Ubuntu 24.04:
@@ -26,15 +27,18 @@ Steps of `build.yml`, on Ubuntu 24.04:
 5. Take the release notes: `make release-notes` prints the `## [X.Y.Z]` section of
    `CHANGELOG.md`. The build stops if that section is missing or empty.
 6. `make dist`, the same command you run locally. It builds both zips: the main one (both
-   editions, the installer asks which) and the MCM-only one. It also stops if `mcm/Plugin.cs`
-   has a different version from the C source.
-7. Upload `dist/*.zip` as the `CursorBeacon-DoW4` artifact. You can download it from the
+   editions, the installer asks which) and the MCM-only one.
+7. Add a `### SHA-256` list to the notes with `make checksums`: one
+   `` `name.zip`: `hash` `` line per zip. The MCM edition's auto-updater only installs a zip
+   whose hash it finds there (or in GitHub's asset digest).
+8. Upload `dist/*.zip` as the `CursorBeacon-DoW4` artifact. You can download it from the
    workflow run's page.
-8. Publish the GitHub Release for the tag (`softprops/action-gh-release`), named
-   `CursorBeacon vX.Y.Z`, with the changelog section as its text and both zips attached. It
-   creates the release if it doesn't exist.
+9. Publish the GitHub Release for the tag (`softprops/action-gh-release`), named
+   `CursorBeacon vX.Y.Z`, with the notes as its text and both zips attached. It creates the
+   release if it doesn't exist. From then on, installed MCM editions pick it up at their next
+   update check (within `CheckHours`, 6 hours by default).
 
-The workflow needs `contents: write` permission for step 8. That's set in the workflow file.
+The workflow needs `contents: write` permission for step 9. That's set in the workflow file.
 
 ## GitHub Pages
 
@@ -73,8 +77,8 @@ It:
 
 1. Checks you're on `master`/`main` with a clean tree, that `1.1.0` is newer than the current
    version, that the tag doesn't exist yet, and that `[Unreleased]` has notes.
-2. Sets the version in its three places: the log line and the `CB_VERSION` fallback in
-   `src/cursorbeacon.c`, and the `Version` const in `mcm/Plugin.cs`.
+2. Sets the version in `src/cursorbeacon.c`: the log line (which the Makefile and both C#
+   projects read) and the `CB_VERSION` fallback.
 3. Renames `## [Unreleased]` to `## [1.1.0] - <today>`, starts a new empty `[Unreleased]`, and
    updates the compare links at the bottom.
 4. Runs `make clean` and `make dist` (with `dotnet`, or the Docker SDK if `dotnet` isn't
@@ -106,9 +110,20 @@ Changed your mind before pushing? Undo with `git tag -d v1.1.0 && git reset --ha
 To preview locally without releasing: `make dist`, and `make release-notes` for the current
 version's notes.
 
+### Test builds
+
+To share a build without auto-updating everyone, publish it as a **pre-release** on GitHub.
+`releases/latest` never returns pre-releases, so installed copies ignore it, and the updater
+also skips anything marked pre-release or draft.
+
 ### If a release goes wrong
 
-Delete the release on GitHub, then the tag, locally and on GitHub:
+A published release reaches installed MCM editions within hours. To stop that quickly, mark it
+as a pre-release (or delete it) on GitHub, then fix it and release a **newer** version: copies
+that already updated only move forward.
+
+To redo the same version instead (only safe if it was published moments ago), delete the release
+on GitHub, then the tag, locally and on GitHub:
 
 ```bash
 git tag -d v1.1.0

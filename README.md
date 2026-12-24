@@ -24,7 +24,8 @@ cursors bigger or give them an outline.
 - One-click installers that find the game in your Steam libraries for you
 - No BepInEx needed, and it works alongside other mods. If you do use BepInEx, the
   **MCM edition** puts every setting in the in-game [DoW4 MCM](https://www.nexusmods.com/warhammer40000dawnofwariv/mods/32) menu, with changes applied live
-- Never reads or writes game memory, files or network traffic
+- Never reads or writes game memory or game files. The standalone edition never uses the
+  network; the MCM edition only checks GitHub for its own updates, which you can turn off
 
 ### 🌐 [barthol0.github.io/cursor-beacon-dow4](https://barthol0.github.io/cursor-beacon-dow4/)
 
@@ -54,10 +55,12 @@ look identical in game:
 | Needs | Nothing | [BepInEx IL2CPP pack](https://www.nexusmods.com/warhammer40000dawnofwariv) + [DoW4 MCM](https://www.nexusmods.com/warhammer40000dawnofwariv/mods/32) |
 | Settings | `CursorBeacon.ini`, restart the game after a change | In game: **MODS → CursorBeacon**, applied immediately |
 
-**`CursorBeacon-DoW4-vX.Y.Z.zip` contains both.** Its installer asks which one you want, and
-suggests MCM if it finds BepInEx in the game folder. Run it again and pick the other one to
-switch: installing one edition removes the other, and your `CursorBeacon.ini` is kept in case
-you switch back. To skip the question:
+**`CursorBeacon-DoW4-vX.Y.Z.zip` contains both.** Its installer picks for you when there's only
+one real choice: without BepInEx in the game folder it installs the standalone edition straight
+away. With BepInEx it asks once: press **1** (standalone) or **2** (MCM), no Enter needed, and it
+continues with MCM by itself after 10 seconds. The window closes by itself after a successful
+install. Run it again and pick the other one to switch: installing one edition removes the
+other, and your `CursorBeacon.ini` is kept in case you switch back. To skip the question:
 
 ```bash
 bash CursorBeacon/files/install.sh --standalone    # or --mcm
@@ -95,11 +98,36 @@ standalone `version.dll` is also installed, the MCM edition uses it rather than 
 cursor twice, but you can uninstall the standalone one. Logs:
 `BepInEx/LogOutput.log` and `BepInEx/plugins/CursorBeacon/CursorBeacon.log`.
 
+### Automatic updates (MCM edition)
+
+The MCM edition keeps itself up to date. When the game starts, a small BepInEx preloader
+patcher (`BepInEx/patchers/CursorBeacon/`) checks the latest
+[GitHub release](https://github.com/barthol0/cursor-beacon-dow4/releases/latest), at most once
+every 6 hours. If there's a newer version, it downloads the MCM zip and installs it before the
+mod loads, so the new version runs right away.
+
+- **Turn it off:** **MODS → CursorBeacon → Updates → AutoUpdate**, or `AutoUpdate = false` under
+  `[Updates]` in `BepInEx/config/com.barthol0.cursorbeacon.cfg`. `CheckHours` sets how often it
+  checks (1–168 hours).
+- **What it contacts:** only `api.github.com` and GitHub's release downloads. It sends nothing
+  but a normal web request with a `CursorBeacon-Updater/<version>` user agent.
+- **What it changes:** only `BepInEx/plugins/CursorBeacon/` and `BepInEx/patchers/CursorBeacon/`,
+  never your settings or other mods. It installs a release only if the zip has the exact
+  expected name and address, its SHA-256 matches the one published with the release, and every
+  file in it belongs in those two folders. Anything else is refused and logged.
+- **Offline or GitHub down:** it gives up after 3 seconds and the installed version runs as
+  usual. It never stops the game from starting.
+- Pre-releases are never installed automatically. The standalone edition doesn't update
+  itself: download new versions from [Releases](https://github.com/barthol0/cursor-beacon-dow4/releases).
+
+What it did is in `BepInEx/LogOutput.log` (look for "CursorBeacon Updater").
+
 ## Install
 
 Download `CursorBeacon-DoW4-vX.Y.Z.zip` from [Releases](../../releases/latest), unzip it, close
-the game, then run the installer for your system. It asks which edition to install
-(standalone or MCM, see [Two editions](#two-editions)); the steps below are the same for both. It finds Dawn of War IV in your Steam
+the game, then run the installer for your system. It picks the edition for you, or asks once
+if BepInEx is installed (see [Two editions](#two-editions)); the steps below are the same for
+both. It finds Dawn of War IV in your Steam
 libraries; if it can't, it asks for the folder. The [website](https://barthol0.github.io/cursor-beacon-dow4/#install) has one-line
 commands that download and install in one go.
 
@@ -295,15 +323,26 @@ one is redrawn with the new settings.
 
 ## Development
 
-- [docs/BUILD.md](docs/BUILD.md): repo layout, building the DLLs, the MCM plugin and both zips,
-  testing locally, versioning
+- [docs/BUILD.md](docs/BUILD.md): repo layout, building the DLLs, the MCM plugin, the updater
+  and both zips, testing locally, versioning
 - [docs/RELEASE.md](docs/RELEASE.md): the GitHub Actions pipeline and how to publish a release
 - [CHANGELOG.md](CHANGELOG.md): what changed in each release
 
 ## Author
 
-Made by [barthol0](https://github.com/barthol0) · [firescript.co](https://firescript.co).
+Made by [barthol0](https://github.com/barthol0) · [bartholo.io](https://bartholo.io).
 If CursorBeacon helps you, a ⭐ on the repo helps other players find it.
+
+## Credits
+
+- **Auto-update design:** the MCM edition's updater follows the approach of
+  [DoW4Painter.com Integration](https://github.com/Uriel1339/dow4painter-ingame) by
+  [Uriel1339](https://github.com/Uriel1339): a BepInEx preloader patcher that updates the
+  plugin before it loads, an exact release asset name and address, a SHA-256 published with the
+  release, and swapping in DLLs that are already loaded by renaming them. CursorBeacon's code is
+  its own implementation of that design. Thank you!
+- **In-game settings:** [DoW4 MCM](https://www.nexusmods.com/warhammer40000dawnofwariv/mods/32)
+  by CowboyJohnn, which the MCM edition plugs into.
 
 ## License
 

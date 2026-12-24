@@ -28,6 +28,7 @@ installer lets you choose, including the standalone one that needs nothing else.
 ```
 BepInEx\plugins\CursorBeacon\CursorBeacon.MCM.dll
 BepInEx\plugins\CursorBeacon\CursorBeacon.native.dll
+BepInEx\patchers\CursorBeacon\CursorBeacon.Updater.dll
 ```
 
 **Linux / Steam Deck / macOS (CrossOver, Whisky):** extract this zip anywhere, open
@@ -56,20 +57,43 @@ MCM settings, but you can uninstall the standalone one.
 Try colours on real game scenes in the online editor:
 <https://barthol0.github.io/cursor-beacon-dow4/#preview>
 
+## Automatic updates
+
+This edition keeps itself up to date. When the game starts, a small updater in
+`BepInEx/patchers/CursorBeacon` checks the latest
+[GitHub release](https://github.com/barthol0/cursor-beacon-dow4/releases/latest), at most once
+every 6 hours, and installs a newer version before the mod loads.
+
+- **Turn it off:** MODS → CursorBeacon → Updates → AutoUpdate, or `AutoUpdate = false` under
+  `[Updates]` in `BepInEx/config/com.barthol0.cursorbeacon.cfg`. `CheckHours` sets how often
+  it checks.
+- It only contacts GitHub, and only changes `BepInEx/plugins/CursorBeacon` and
+  `BepInEx/patchers/CursorBeacon`, never your settings or other mods.
+- It installs a release only if the file's SHA-256 matches the one published with it.
+- Offline? It gives up after 3 seconds and the installed version runs as usual.
+
+The updater's design comes from
+[DoW4Painter.com Integration](https://github.com/Uriel1339/dow4painter-ingame) by Uriel1339.
+
 ## Troubleshooting
 
-- `BepInEx/LogOutput.log` shows whether the plugin loaded.
+- `BepInEx/LogOutput.log` shows whether the plugin loaded, and what the updater did.
 - `BepInEx/plugins/CursorBeacon/CursorBeacon.log` shows what the cursor code did.
 
 Attach both when you report a bug: <https://github.com/barthol0/cursor-beacon-dow4/issues>
 
 ## Uninstall
 
-Disable the mod in Vortex, or delete `BepInEx\plugins\CursorBeacon`. On Linux, Steam Deck and
+Disable the mod in Vortex, or delete `BepInEx\plugins\CursorBeacon` and
+`BepInEx\patchers\CursorBeacon`. On Linux, Steam Deck and
 macOS, use the Uninstall launcher in that folder. It keeps the `winhttp` override, which
 BepInEx needs for your other mods.
 
+## Author
+
+Made by [barthol0](https://github.com/barthol0) · [bartholo.io](https://bartholo.io)
+
 ---
 
-Never reads or writes game memory, files or network traffic: it only changes which pointer
-image Windows shows over the game window. MIT licensed.
+Never reads or writes game memory or game files: it only changes which pointer image Windows
+shows over the game window. Its only network use is the update check above. MIT licensed.
