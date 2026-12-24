@@ -20,7 +20,8 @@ installer lets you choose, including the standalone one that needs nothing else.
 
 ## Install
 
-**Windows, Vortex:** install this zip as a mod, enable it and click Deploy Mods.
+**Windows, Vortex:** use `CursorBeacon-DoW4-Vortex-MCM-vX.Y.Z.zip` (laid out for Vortex, updated
+through Vortex) instead of this zip. This zip is for installing by hand and updates itself.
 
 **Windows, manual:** close the game and extract this zip into the game folder (the one with
 `DawnOfWar4.exe`), so you end up with:

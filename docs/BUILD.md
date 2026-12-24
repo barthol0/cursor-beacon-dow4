@@ -9,6 +9,9 @@
 | `mcm/` | The MCM edition's BepInEx 6 IL2CPP plugin (`Plugin.cs`, C#, net6.0), its colour editor (`ColourEditor.cs`: hex, swatch and H/S/B sliders kept in step) and optional DoW4 MCM extras (`McmIntegration.cs`), the settings it shares with the updater (`UpdateSettings.cs`), and `Directory.Build.props`: the build settings, author details and version (read from `src/cursorbeacon.c`) shared by both C# projects |
 | `mcm/updater/` | The MCM edition's auto-updater, a BepInEx preloader patcher: `UpdateCheck.cs` (the check, plain .NET) and `Updater.cs` (the BepInEx entry point). See [The auto-updater](#the-auto-updater) |
 | `package-mcm/README.md` | The MCM edition's readme, shipped in the MCM zip and in the main zip's `files/mcm/BepInEx/plugins/CursorBeacon/` |
+| `package-vortex/README.md` | The readme in both Vortex / Nexus Mods zips |
+| `src/cursorbeacon.rc` | Windows version information for both native DLLs (product, description, author, version), filled in by the Makefile |
+| `docs/NEXUS.md` | The Nexus Mods page: its fields, files, description (BBCode), automatic uploads and virus-scan notes |
 | `scripts/dotnet-docker.sh` | Runs `dotnet` from the official SDK container, for building the plugin without installing .NET |
 | `scripts/release.sh` | Prepares a release: bumps the version, dates the changelog, builds, commits and tags. See [RELEASE.md](RELEASE.md) |
 | `CHANGELOG.md` | Player-facing changes per version; each version's section becomes its GitHub Release notes |
@@ -19,6 +22,7 @@
 | `site/img/` | Screenshots: full size (`name.webp`, opened from the gallery), `name-1280.webp` and `name-640.webp` (gallery, README and hero background, picked by screen size), `scene-*.webp` (800×450 crops used by the preview), `combos.webp` (cursor colour combinations, drawn with the editor's own recolour code), `hero-1280.webp` (the README's main image) and `og.jpg` (1200×630 link preview) |
 | `LICENSE` | MIT license, shipped in the zip as `LICENSE.txt` |
 | `.github/workflows/build.yml` | The CI pipeline, see [RELEASE.md](RELEASE.md) |
+| `.github/workflows/nexus.yml` | Uploads each published release to Nexus Mods, once configured (see [NEXUS.md](NEXUS.md)) |
 | `.gitattributes` | Keeps Windows files (`.bat`, `.ps1`, `.ini` and the shipped Markdown docs) at CRLF and shell scripts at LF |
 | `.gitignore` | Keeps `build/`, `dist/`, `*.dll`, `*.zip` and `*.log` out of git |
 
@@ -75,7 +79,7 @@ CursorBeacon/
 `files/mcm/` holds the MCM edition in the same game-folder layout as the MCM zip, so the
 installers copy `BepInEx/plugins/CursorBeacon` and `BepInEx/patchers/CursorBeacon` from either.
 
-The MCM zip extracts into the game folder (or deploys with Vortex):
+The MCM zip (the GitHub copy, with the updater) extracts into the game folder:
 
 ```
 BepInEx/plugins/CursorBeacon/
@@ -91,10 +95,27 @@ BepInEx/patchers/CursorBeacon/
 This zip is also what the auto-updater downloads and installs, so its layout is the contract
 between a release and installed copies: everything in it must stay under those two folders.
 
-The Linux/macOS launchers and `install.sh` are the same files as in the standalone zip (Vortex
+The Linux/macOS launchers and `install.sh` are the same files as in the main zip (Vortex
 doesn't run on Linux, so those players need an installer too). They sit inside the plugin
 folder so that extracting or deploying the zip into the game folder adds nothing to the game's
 root folder.
+
+The two **Vortex zips** follow the Dawn of War IV Vortex extension's packaging rules (see
+[NEXUS.md](NEXUS.md)) and hold only the mod, with `package-vortex/README.md`:
+
+```
+CursorBeacon-DoW4-Vortex-Standalone-vX.Y.Z.zip     CursorBeacon-DoW4-Vortex-MCM-vX.Y.Z.zip
+  version.dll                                        plugins/CursorBeacon/
+  CursorBeacon/  CursorBeacon.ini                      CursorBeacon.MCM.dll  CursorBeacon.native.dll
+                 README.md  LICENSE.txt                README.md  LICENSE.txt
+```
+
+- Standalone: its DLL references no mod loader, so Vortex deploys it to the game folder.
+- MCM: an archive with a top-level `plugins` folder keeps its layout and goes into the game's
+  `BepInEx` folder.
+- No updater (Vortex updates them; the plugin hides the Updates settings when the updater
+  isn't installed), no installer scripts, and never a `.json` file (Vortex would take the
+  archive for a ModKit pack). Fewer moving parts also means less for virus scanners to flag.
 
 In the main zip, everything comes straight from `package/` except:
 
@@ -151,7 +172,7 @@ KERNEL32, USER32 and GDI32.
 4. Start the game and read `<game>/DawnOfWar4/CursorBeacon/CursorBeacon.log`. A working run:
 
    ```
-   CursorBeacon 1.0.0 loaded
+   CursorBeacon X.Y.Z loaded
    Redirected SetCursor in UnityPlayer.dll
    Hooked game window (class UnityWndClass)
    Intercepting the game's SetCursor calls

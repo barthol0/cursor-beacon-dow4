@@ -26,17 +26,21 @@ Steps of `build.yml`, on Ubuntu 24.04:
 4. Check that the tag matches the version in the source, and stop if not.
 5. Take the release notes: `make release-notes` prints the `## [X.Y.Z]` section of
    `CHANGELOG.md`. The build stops if that section is missing or empty.
-6. `make dist`, the same command you run locally. It builds both zips: the main one (both
-   editions, the installer picks or asks) and the MCM-only one.
+6. `make dist`, the same command you run locally. It builds all four zips: the main one (both
+   editions, the installer picks or asks), the MCM zip with the updater (what installed copies
+   update from) and the two Vortex / Nexus Mods zips.
 7. Add a `### SHA-256` list to the notes with `make checksums`: one
    `` `name.zip`: `hash` `` line per zip. The MCM edition's auto-updater only installs a zip
    whose hash it finds there (or in GitHub's asset digest).
 8. Upload `dist/*.zip` as the `CursorBeacon-DoW4` artifact. You can download it from the
    workflow run's page.
 9. Publish the GitHub Release for the tag (`softprops/action-gh-release`), named
-   `CursorBeacon vX.Y.Z`, with the notes as its text and both zips attached. It creates the
+   `CursorBeacon vX.Y.Z`, with the notes as its text and all four zips attached. It creates the
    release if it doesn't exist. From then on, installed MCM editions pick it up at their next
    update check (within `CheckHours`, 6 hours by default).
+10. Once Nexus Mods is set up ([NEXUS.md](NEXUS.md)), publishing the release also starts
+    `.github/workflows/nexus.yml`, which uploads the Vortex zips and the installer zip to the
+    mod page as new versions, with the changelog.
 
 The workflow needs `contents: write` permission for step 9. That's set in the workflow file.
 
@@ -105,12 +109,12 @@ Changed your mind before pushing? Undo with `git tag -d v1.1.0 && git reset --ha
 ### 3. What happens next
 
 1. The **build** workflow runs for the tag and publishes the GitHub Release with the changelog
-   section and both zips: `CursorBeacon-DoW4-v<version>.zip` and
-   `CursorBeacon-DoW4-MCM-v<version>.zip`.
+   section and all four zips.
 2. The README's and website's **Download** buttons point to `releases/latest`, so they pick up
    the new release automatically.
-3. Optional: upload the zips to mod sites (Nexus, ModDB). On Nexus, list DoW4 MCM and the
-   BepInEx IL2CPP pack as requirements of the MCM file only.
+3. Nexus Mods: the **nexus** workflow uploads the new versions automatically once configured;
+   until then, upload them by hand as described in [NEXUS.md](NEXUS.md). ModDB has no upload
+   API, so upload there by hand if you use it.
 
 To preview locally without releasing: `make dist`, and `make release-notes` for the current
 version's notes.

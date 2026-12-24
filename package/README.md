@@ -22,7 +22,10 @@ for MCM. The window closes by itself after a successful install. To switch later
 and pick the other one: installing one edition removes the other, and your `CursorBeacon.ini`
 is kept.
 
-## Install (double-click)
+Using **Vortex**? Get `CursorBeacon-DoW4-Vortex-Standalone-vX.Y.Z.zip` or
+`CursorBeacon-DoW4-Vortex-MCM-vX.Y.Z.zip` from the release instead of this zip.
+
+## Install (double-click, both editions)
 
 | System | Run |
 | --- | --- |

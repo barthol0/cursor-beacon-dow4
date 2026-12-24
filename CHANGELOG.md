@@ -6,6 +6,19 @@ entries for players: what they get and what they need to do.
 
 ## [Unreleased]
 
+### Added
+
+- **Vortex packages** for both editions, following the Dawn of War IV Vortex extension's rules:
+  `CursorBeacon-DoW4-Vortex-Standalone-vX.Y.Z.zip` (deploys next to `DawnOfWar4.exe`) and
+  `CursorBeacon-DoW4-Vortex-MCM-vX.Y.Z.zip` (deploys into `BepInEx\plugins`). They hold only
+  the mod: no self-updater (Vortex updates them) and no installer scripts.
+- Both native DLLs carry Windows version information (product, description, author, version).
+
+### Changed
+
+- MCM edition: the updater logs when it skips a check and when the next one is due.
+- MCM edition: the Updates settings only show when the updater is installed.
+
 ## [1.2.0] - 2026-12-24
 
 ### Added

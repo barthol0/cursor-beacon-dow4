@@ -57,6 +57,19 @@ look identical in game:
 | --- | --- | --- |
 | Needs | Nothing | [BepInEx IL2CPP pack](https://www.nexusmods.com/warhammer40000dawnofwariv) + [DoW4 MCM](https://www.nexusmods.com/warhammer40000dawnofwariv/mods/32) |
 | Settings | `CursorBeacon.ini`, restart the game after a change | In game: **MODS → CursorBeacon**, applied immediately |
+| Updates | Download the new release | GitHub copies update themselves; Vortex copies update through Vortex |
+| Network | Never | Only the GitHub copies' update check (can be turned off) |
+
+Each release has four zips. Pick by how you install:
+
+| You use | Standalone | MCM edition |
+| --- | --- | --- |
+| **The installer** (Windows, Linux, Steam Deck, macOS) | `CursorBeacon-DoW4-vX.Y.Z.zip` (both editions) | same zip |
+| **Vortex** (or extracting by hand) | `CursorBeacon-DoW4-Vortex-Standalone-vX.Y.Z.zip` | `CursorBeacon-DoW4-Vortex-MCM-vX.Y.Z.zip` |
+| **BepInEx by hand, with auto-updates** | | `CursorBeacon-DoW4-MCM-vX.Y.Z.zip` |
+
+The Vortex zips follow the Dawn of War IV Vortex extension's layout and leave out the
+self-updater and the installer scripts: Vortex installs and updates them.
 
 **`CursorBeacon-DoW4-vX.Y.Z.zip` contains both.** Its installer picks for you when there's only
 one real choice: without BepInEx in the game folder it installs the standalone edition straight
@@ -73,16 +86,32 @@ bash CursorBeacon/files/install.sh --standalone    # or --mcm
 powershell -ExecutionPolicy Bypass -File CursorBeacon\files\install.ps1 -Edition mcm   # or standalone
 ```
 
-`CursorBeacon-DoW4-MCM-vX.Y.Z.zip` holds only the MCM edition, laid out for Vortex.
+
+### Vortex (both editions)
+
+Install `CursorBeacon-DoW4-Vortex-Standalone-vX.Y.Z.zip` **or**
+`CursorBeacon-DoW4-Vortex-MCM-vX.Y.Z.zip` with Vortex (with the Dawn of War IV Vortex
+extension), enable it and click **Deploy Mods**.
+
+- **Standalone:** Vortex puts `version.dll` and `CursorBeacon\` next to `DawnOfWar4.exe`. It may
+  say the archive isn't a BepInEx mod; that's expected.
+- **MCM edition:** Vortex puts `plugins\CursorBeacon\` into the game's `BepInEx` folder. Needs
+  the BepInEx IL2CPP pack and DoW4 MCM.
+
+By hand: extract the Standalone zip into the folder with `DawnOfWar4.exe`, or the MCM zip into
+its `BepInEx` folder.
 
 ### MCM edition
 
 1. Install the Dawn of War IV BepInEx IL2CPP pack (BepInEx 6.0.0-be.793) and
    [DoW4 MCM](https://www.nexusmods.com/warhammer40000dawnofwariv/mods/32).
-2. Run the installer from `CursorBeacon-DoW4-vX.Y.Z.zip` (see [Install](#install)) and choose
-   **2) MCM**. Or install `CursorBeacon-DoW4-MCM-vX.Y.Z.zip`:
-   - **Windows:** with Vortex, or close the game and extract the zip into the folder with
-     `DawnOfWar4.exe`, which gives `BepInEx/plugins/CursorBeacon/`.
+2. Install CursorBeacon's MCM edition, one of:
+   - **The installer** from `CursorBeacon-DoW4-vX.Y.Z.zip` (see [Install](#install-installer-both-editions)): choose
+     **2) MCM**.
+   - **Vortex:** `CursorBeacon-DoW4-Vortex-MCM-vX.Y.Z.zip` (see [Vortex](#vortex-both-editions)).
+   - **By hand, with auto-updates:** close the game and extract
+     `CursorBeacon-DoW4-MCM-vX.Y.Z.zip` into the folder with `DawnOfWar4.exe`, which gives
+     `BepInEx/plugins/CursorBeacon/` and `BepInEx/patchers/CursorBeacon/` (the updater).
    - **Linux / Steam Deck / macOS:** extract the zip anywhere, open
      `BepInEx/plugins/CursorBeacon/` and double-click `Install - Linux & Steam Deck.desktop` (or
      `Install - macOS.command`), or run:
@@ -125,9 +154,11 @@ standalone `version.dll` is also installed, the MCM edition uses it rather than 
 cursor twice, but you can uninstall the standalone one. Logs:
 `BepInEx/LogOutput.log` and `BepInEx/plugins/CursorBeacon/CursorBeacon.log`.
 
-### Automatic updates (MCM edition)
+### Automatic updates (MCM edition, GitHub copies)
 
-The MCM edition keeps itself up to date. When the game starts, a small BepInEx preloader
+The MCM edition installed with the installer or from `CursorBeacon-DoW4-MCM-vX.Y.Z.zip` keeps
+itself up to date. (Vortex copies don't include the updater: Vortex updates them. The
+standalone edition never uses the network.) When the game starts, a small BepInEx preloader
 patcher (`BepInEx/patchers/CursorBeacon/`) checks the latest
 [GitHub release](https://github.com/barthol0/cursor-beacon-dow4/releases/latest), at most once
 every 6 hours. If there's a newer version, it downloads the MCM zip and installs it before the
@@ -149,7 +180,7 @@ mod loads, so the new version runs right away.
 
 What it did is in `BepInEx/LogOutput.log` (look for "CursorBeacon Updater").
 
-## Install
+## Install (installer, both editions)
 
 Download `CursorBeacon-DoW4-vX.Y.Z.zip` from [Releases](../../releases/latest), unzip it, close
 the game, then run the installer for your system. It picks the edition for you, or asks once
@@ -197,9 +228,12 @@ had never been started), add this to Steam → Dawn of War IV → Properties →
 WINEDLLOVERRIDES="version=n,b" %command%
 ```
 
-## Settings
+## Settings (Standalone)
 
-All settings are in `CursorBeacon.ini`, in the `CursorBeacon` folder next to `DawnOfWar4.exe`.
+**MCM edition:** everything is in game under **MODS → CursorBeacon** (see
+[MCM edition](#mcm-edition)); the same keys are in `BepInEx/config/com.barthol0.cursorbeacon.cfg`.
+
+**Standalone:** all settings are in `CursorBeacon.ini`, in the `CursorBeacon` folder next to `DawnOfWar4.exe`.
 The mod reads it when the game starts, so **close the game, edit, save, and start it again**.
 
 The easiest way is the [settings editor](https://barthol0.github.io/cursor-beacon-dow4/#preview): choose your settings, then download the
@@ -276,17 +310,24 @@ first two rows are the most visible ones. Click an image for full size, or
 
 ## Uninstall
 
-Run `Uninstall - Windows.bat`, `Uninstall - Linux & Steam Deck.desktop` or
-`Uninstall - macOS.command`, or `files/install.sh --uninstall`. On Linux/macOS this also
-removes the Wine DLL override. Only the override the installer added is removed.
+- **Installed with the installer (either edition):** run `Uninstall - Windows.bat`,
+  `Uninstall - Linux & Steam Deck.desktop` or `Uninstall - macOS.command`, or
+  `files/install.sh --uninstall`. It removes whichever edition is installed. On Linux/macOS it
+  also removes the standalone edition's Wine DLL override, and only that.
+- **Vortex:** disable or remove the mod in Vortex.
+- **By hand:** Standalone - delete `version.dll` and the `CursorBeacon` folder next to
+  `DawnOfWar4.exe`. MCM edition - delete `BepInEx/plugins/CursorBeacon` and
+  `BepInEx/patchers/CursorBeacon`.
 
 ## Troubleshooting
 
-Check `CursorBeacon.log` next to `CursorBeacon.ini` (the [website](https://barthol0.github.io/cursor-beacon-dow4/#apply) has a command
-that shows it). A working run looks like this:
+**Logs.** Standalone: `CursorBeacon.log` next to `CursorBeacon.ini` (the
+[website](https://barthol0.github.io/cursor-beacon-dow4/#apply) has a command that shows it).
+MCM edition: `BepInEx/plugins/CursorBeacon/CursorBeacon.log`, plus `BepInEx/LogOutput.log` for
+BepInEx, MCM and the updater. A working run looks like this:
 
 ```
-CursorBeacon 1.0.0 loaded
+CursorBeacon X.Y.Z loaded
 Redirected SetCursor in UnityPlayer.dll
 Hooked game window (class UnityWndClass)
 Intercepting the game's SetCursor calls
@@ -298,6 +339,11 @@ Recoloured a game cursor (WxH -> WxH)
 - **Settings don't change anything:** the mod reads the ini only when the game starts, so restart
   the game after saving.
 - **"Hooked game window" but no "Recoloured" lines:** please open an issue and attach the log.
+- **MCM edition, no MODS button:** BepInEx or DoW4 MCM isn't loading; check
+  `BepInEx/LogOutput.log`. On Linux, Steam Deck and macOS BepInEx needs the `winhttp` DLL
+  override (the installer sets it; otherwise add `WINEDLLOVERRIDES="winhttp=n,b" %command%`).
+- **MCM edition, not updating:** the updater checks at most every *Check every (hours)*; the log
+  says when the next check is. Vortex copies don't update themselves.
 
 ## How it works
 
@@ -319,6 +365,7 @@ one is redrawn with the new settings.
   and both zips, testing locally, versioning
 - [docs/RELEASE.md](docs/RELEASE.md): the GitHub Actions pipeline and how to publish a release
 - [CHANGELOG.md](CHANGELOG.md): what changed in each release
+- [docs/NEXUS.md](docs/NEXUS.md): the Nexus Mods page, its files and automatic uploads
 
 ## Author
 
