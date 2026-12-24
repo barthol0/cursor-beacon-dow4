@@ -17,3 +17,6 @@ VerLanguageNameA=proxy_VerLanguageNameA
 VerLanguageNameW=proxy_VerLanguageNameW
 VerQueryValueA=proxy_VerQueryValueA
 VerQueryValueW=proxy_VerQueryValueW
+CB_Set
+CB_Apply
+CB_Version

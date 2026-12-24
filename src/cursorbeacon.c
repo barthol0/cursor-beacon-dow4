@@ -6,9 +6,17 @@
  * outline too). Cursor changes on hover keep working because each cursor the
  * game sets is recoloured on the fly and cached.
  *
- * Ships as version.dll next to the game exe. Windows loads it automatically;
- * on Linux/macOS (Proton, Wine, CrossOver, Whisky) the installer adds a Wine
- * DLL override. All real version.dll calls are forwarded to the system copy.
+ * Two builds from this one file:
+ *   - Standalone (-DCB_STANDALONE): ships as version.dll next to the game exe.
+ *     Windows loads it automatically; on Linux/macOS (Proton, Wine, CrossOver,
+ *     Whisky) the installer adds a Wine DLL override. All real version.dll
+ *     calls are forwarded to the system copy. Settings come from
+ *     CursorBeacon\CursorBeacon.ini.
+ *   - MCM: ships as CursorBeacon.native.dll next to a small BepInEx plugin
+ *     (mcm/), which loads it and passes the settings from DoW4 MCM through
+ *     CB_Set/CB_Apply, live, while the game runs.
+ * Both builds export CB_Set/CB_Apply, so the plugin can also drive an
+ * already-loaded standalone version.dll instead of hooking twice.
  *
  * Never reads or writes game memory and doesn't touch game logic: it only
  * changes which pointer image Windows shows over the game window.
@@ -16,6 +24,12 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 
+#define CB_API __declspec(dllexport)
+#ifndef CB_VERSION
+#define CB_VERSION "1.0.0"
+#endif
+
+#ifdef CB_STANDALONE
 /* ================================================================== */
 /*  version.dll pass-through                                           */
 /* ================================================================== */
@@ -74,6 +88,7 @@ static void load_real_version(void) {
         sc_real[i] = p ? p : (FARPROC)missing_export;
     }
 }
+#endif /* CB_STANDALONE */
 
 /* ================================================================== */
 /*  settings + log                                                     */
@@ -91,7 +106,10 @@ static int     g_scale100 = 100;                          /* 100 = 1.0x */
 static int     g_outline;                                 /* px */
 static BYTE    g_or, g_og, g_ob;                          /* outline colour */
 static int     g_force_visible;
+static WCHAR   g_file[MAX_PATH];                          /* Mode=file */
+static int     g_file_size;
 static HCURSOR g_fixed;                                   /* system/file modes */
+static int     g_fixed_owned;                             /* loaded from a file */
 
 static HWND    g_hwnd;
 static WNDPROC g_orig;
@@ -162,49 +180,55 @@ static int parse_x100(const WCHAR *s, int def) {
     return whole * 100 + frac;
 }
 
+static int parse_int(const WCHAR *s) {
+    int neg = 0, v = 0;
+    while (*s == L' ') s++;
+    if (*s == L'-') { neg = 1; s++; }
+    while (*s >= L'0' && *s <= L'9') v = v * 10 + (*s++ - L'0');
+    return neg ? -v : v;
+}
+
+static int clampi(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
+
+/* One setting, by its CursorBeacon.ini key. Takes effect on apply_settings(). */
+static void set_value(const WCHAR *k, const WCHAR *v) {
+    if      (!lstrcmpiW(k, L"Enabled"))      g_enabled = parse_int(v) != 0;
+    else if (!lstrcmpiW(k, L"ForceVisible")) g_force_visible = parse_int(v) != 0;
+    else if (!lstrcmpiW(k, L"Strength"))     g_strength = clampi(parse_int(v), 0, 100);
+    else if (!lstrcmpiW(k, L"Outline"))      g_outline = clampi(parse_int(v), 0, 4);
+    else if (!lstrcmpiW(k, L"Scale"))        g_scale100 = clampi(parse_x100(v, 100), 50, 400);
+    else if (!lstrcmpiW(k, L"Color")) {
+        if (!parse_colour(v, &g_tr, &g_tg, &g_tb)) {
+            tlog("Couldn't read Color - using yellow");
+            g_tr = 0xFF; g_tg = 0xEE; g_tb = 0x00;
+        }
+    }
+    else if (!lstrcmpiW(k, L"OutlineColor")) {
+        if (!parse_colour(v, &g_or, &g_og, &g_ob)) g_or = g_og = g_ob = 0;
+    }
+    else if (!lstrcmpiW(k, L"Mode"))
+        g_mode = lstrcmpiW(v, L"system") == 0 ? MODE_SYSTEM
+               : lstrcmpiW(v, L"file")   == 0 ? MODE_FILE : MODE_TINT;
+    else if (!lstrcmpiW(k, L"File"))         lstrcpynW(g_file, v, MAX_PATH);
+    else if (!lstrcmpiW(k, L"FileSize"))     g_file_size = clampi(parse_int(v), 0, 256);
+}
+
+#ifdef CB_STANDALONE
 static void load_config(void) {
+    static const WCHAR *const keys[][2] = {
+        {L"Enabled", L"1"}, {L"ForceVisible", L"0"}, {L"Strength", L"100"},
+        {L"Outline", L"0"}, {L"Scale", L"1.0"}, {L"Color", L"#FFEE00"},
+        {L"OutlineColor", L"#000000"}, {L"Mode", L"tint"}, {L"File", L""},
+        {L"FileSize", L"0"},
+    };
     WCHAR ini[MAX_PATH], v[MAX_PATH];
     path_in_dir(ini, L"CursorBeacon.ini");
-
-    g_enabled       = GetPrivateProfileIntW(L"Cursor", L"Enabled", 1, ini);
-    g_force_visible = GetPrivateProfileIntW(L"Cursor", L"ForceVisible", 0, ini);
-    g_strength      = GetPrivateProfileIntW(L"Cursor", L"Strength", 100, ini);
-    g_outline       = GetPrivateProfileIntW(L"Cursor", L"Outline", 0, ini);
-    if (g_strength < 0) g_strength = 0;
-    if (g_strength > 100) g_strength = 100;
-    if (g_outline < 0) g_outline = 0;
-    if (g_outline > 4) g_outline = 4;
-
-    GetPrivateProfileStringW(L"Cursor", L"Scale", L"1.0", v, MAX_PATH, ini);
-    g_scale100 = parse_x100(v, 100);
-    if (g_scale100 < 50) g_scale100 = 50;
-    if (g_scale100 > 400) g_scale100 = 400;
-
-    GetPrivateProfileStringW(L"Cursor", L"Color", L"#FFEE00", v, MAX_PATH, ini);
-    if (!parse_colour(v, &g_tr, &g_tg, &g_tb)) tlog("Couldn't read Color - using yellow");
-    GetPrivateProfileStringW(L"Cursor", L"OutlineColor", L"#000000", v, MAX_PATH, ini);
-    if (!parse_colour(v, &g_or, &g_og, &g_ob)) { g_or = g_og = g_ob = 0; }
-
-    GetPrivateProfileStringW(L"Cursor", L"Mode", L"tint", v, MAX_PATH, ini);
-    g_mode = lstrcmpiW(v, L"system") == 0 ? MODE_SYSTEM
-           : lstrcmpiW(v, L"file")   == 0 ? MODE_FILE : MODE_TINT;
-
-    if (g_mode == MODE_FILE) {
-        WCHAR full[MAX_PATH];
-        GetPrivateProfileStringW(L"Cursor", L"File", L"", v, MAX_PATH, ini);
-        if (v[1] == L':' || v[0] == L'\\' || v[0] == L'/') lstrcpyW(full, v);
-        else path_in_dir(full, v);
-        int size = GetPrivateProfileIntW(L"Cursor", L"FileSize", 0, ini);
-        g_fixed = (HCURSOR)LoadImageW(NULL, full, IMAGE_CURSOR, size, size, LR_LOADFROMFILE);
-        if (!g_fixed) g_fixed = LoadCursorFromFileW(full);
-        if (!g_fixed) { tlog("Couldn't load cursor File - using tint mode"); g_mode = MODE_TINT; }
+    for (unsigned i = 0; i < sizeof keys / sizeof keys[0]; i++) {
+        GetPrivateProfileStringW(L"Cursor", keys[i][0], keys[i][1], v, MAX_PATH, ini);
+        set_value(keys[i][0], v);
     }
-    if (g_mode == MODE_SYSTEM) g_fixed = LoadCursorW(NULL, (LPCWSTR)IDC_ARROW);
-
-    tlog("Mode=%s Color=#%02X%02X%02X Strength=%d Scale=%d%% Outline=%d ForceVisible=%d",
-         g_mode == MODE_TINT ? "tint" : g_mode == MODE_SYSTEM ? "system" : "file",
-         g_tr, g_tg, g_tb, g_strength, g_scale100, g_outline, g_force_visible);
 }
+#endif
 
 /* ================================================================== */
 /*  cursor recolouring                                                 */
@@ -498,6 +522,38 @@ static HCURSOR tinted_fast(HCURSOR game) {
     return mine ? mine : game;
 }
 
+/* Make the current settings take effect: drop every recoloured cursor so the
+   next one the game sets is rebuilt, and (re)load the system/file cursor.
+   The cursor on screen is kept alive until the game replaces it. */
+static void apply_settings(void) {
+    EnterCriticalSection(&g_cs);
+    for (int i = 0; i < CACHE_N; i++) {
+        if (g_cache[i].owned && g_cache[i].mine && g_cache[i].mine != g_last_mine)
+            DestroyCursor(g_cache[i].mine);
+        g_cache[i].mine = NULL; g_cache[i].owned = 0; g_cache[i].hash = 0;
+    }
+    for (int i = 0; i < HMAP_N; i++) g_hmap[i].game = g_hmap[i].mine = NULL;
+
+    if (g_fixed_owned && g_fixed && g_fixed != g_last_mine) DestroyCursor(g_fixed);
+    g_fixed = NULL; g_fixed_owned = 0;
+    if (g_mode == MODE_FILE) {
+        WCHAR full[MAX_PATH];
+        if (g_file[0] && (g_file[1] == L':' || g_file[0] == L'\\' || g_file[0] == L'/'))
+            lstrcpyW(full, g_file);
+        else path_in_dir(full, g_file);
+        g_fixed = (HCURSOR)LoadImageW(NULL, full, IMAGE_CURSOR, g_file_size, g_file_size, LR_LOADFROMFILE);
+        if (!g_fixed) g_fixed = LoadCursorFromFileW(full);
+        if (g_fixed) g_fixed_owned = 1;
+        else { tlog("Couldn't load cursor File - using tint mode"); g_mode = MODE_TINT; }
+    }
+    if (g_mode == MODE_SYSTEM) g_fixed = LoadCursorW(NULL, (LPCWSTR)IDC_ARROW);
+
+    tlog("Enabled=%d Mode=%s Color=#%02X%02X%02X Strength=%d Scale=%d%% Outline=%d ForceVisible=%d",
+         g_enabled, g_mode == MODE_TINT ? "tint" : g_mode == MODE_SYSTEM ? "system" : "file",
+         g_tr, g_tg, g_tb, g_strength, g_scale100, g_outline, g_force_visible);
+    LeaveCriticalSection(&g_cs);
+}
+
 /* what to show instead of a cursor the game asked for */
 static HCURSOR replacement(HCURSOR game) {
     if (!game) return NULL;                       /* game hides the pointer: keep hidden */
@@ -517,6 +573,7 @@ static HMODULE g_self;
 static volatile LONG g_intercepts;
 
 static HCURSOR WINAPI my_SetCursor(HCURSOR c) {
+    if (!g_enabled) return real_SetCursor(c);
     HCURSOR want = replacement(c);
     if (!want && g_force_visible) want = g_mode == MODE_TINT ? g_last_mine : g_fixed;
     if (want) g_last_mine = want;
@@ -604,7 +661,7 @@ static void patch_all_modules(void) {
 /*  window subclass                                                    */
 /* ================================================================== */
 static LRESULT CALLBACK hook_proc(HWND h, UINT m, WPARAM w, LPARAM l) {
-    if (m == WM_SETCURSOR && LOWORD(l) == HTCLIENT) {
+    if (m == WM_SETCURSOR && LOWORD(l) == HTCLIENT && g_enabled) {
         CallWindowProcW(g_orig, h, m, w, l);        /* the game picks its cursor */
         HCURSOR game = GetCursor();
         HCURSOR want = replacement(game);
@@ -676,7 +733,7 @@ static DWORD WINAPI worker(LPVOID unused) {
         CURSORINFO ci;
         ZeroMemory(&ci, sizeof ci);
         ci.cbSize = sizeof ci;
-        if (GetForegroundWindow() == g_hwnd && GetCursorInfo(&ci) &&
+        if (g_enabled && GetForegroundWindow() == g_hwnd && GetCursorInfo(&ci) &&
             WindowFromPoint(ci.ptScreenPos) == g_hwnd) {
             int hidden = !ci.hCursor || !(ci.flags & CURSOR_SHOWING);
             if ((!hidden && !is_ours(ci.hCursor)) || (hidden && g_force_visible && g_last_mine))
@@ -697,21 +754,51 @@ static DWORD WINAPI worker(LPVOID unused) {
 }
 
 /* ================================================================== */
+/*  entry points                                                       */
+/* ================================================================== */
+static void ensure_worker(void) {
+    static volatile LONG started;
+    if (InterlockedExchange(&started, 1)) return;
+    HANDLE t = CreateThread(NULL, 0, worker, NULL, 0, NULL);
+    if (t) CloseHandle(t);
+}
+
+/* Change one setting by its CursorBeacon.ini key, e.g. CB_Set(L"Color", L"#00E1FF").
+   Nothing changes on screen until CB_Apply. */
+CB_API void WINAPI CB_Set(const WCHAR *key, const WCHAR *value) {
+    if (!key || !value) return;
+    EnterCriticalSection(&g_cs);
+    set_value(key, value);
+    LeaveCriticalSection(&g_cs);
+}
+
+/* Apply the settings changed with CB_Set. Safe to call any time. */
+CB_API void WINAPI CB_Apply(void) {
+    apply_settings();
+    if (g_enabled) ensure_worker();
+}
+
+CB_API const char *WINAPI CB_Version(void) { return CB_VERSION; }
+
 BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
     (void)reserved;
     if (reason != DLL_PROCESS_ATTACH) return TRUE;
     DisableThreadLibraryCalls(inst);
     g_self = inst;
     InitializeCriticalSection(&g_cs);
+#ifdef CB_STANDALONE
     load_real_version();
+#endif
     real_SetCursor = (SetCursor_t)(void *)GetProcAddress(GetModuleHandleW(L"user32.dll"), "SetCursor");
     if (!real_SetCursor) real_SetCursor = SetCursor;
 
     DWORD n = GetModuleFileNameW(inst, g_dir, MAX_PATH);
     while (n > 0 && g_dir[n - 1] != L'\\' && g_dir[n - 1] != L'/') n--;
     g_dir[n] = 0;
-    lstrcatW(g_dir, L"CursorBeacon\\");
+#ifdef CB_STANDALONE
+    lstrcatW(g_dir, L"CursorBeacon\\");               /* <game>\CursorBeacon\ */
     CreateDirectoryW(g_dir, NULL);
+#endif                                               /* MCM: the plugin's own folder */
 
     WCHAR logp[MAX_PATH];
     path_in_dir(logp, L"CursorBeacon.log");
@@ -719,10 +806,15 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
                         FILE_ATTRIBUTE_NORMAL, NULL);
     tlog("CursorBeacon 1.0.0 loaded");
 
+#ifdef CB_STANDALONE
+    tlog("Standalone build, settings from CursorBeacon.ini");
     load_config();
+    apply_settings();
     if (!g_enabled) { tlog("Disabled in CursorBeacon.ini"); return TRUE; }
-
-    HANDLE t = CreateThread(NULL, 0, worker, NULL, 0, NULL);
-    if (t) CloseHandle(t);
+    ensure_worker();
+#else
+    tlog("MCM build, waiting for settings from the BepInEx plugin");
+    g_enabled = 0;                                    /* until the plugin's first CB_Apply */
+#endif
     return TRUE;
 }

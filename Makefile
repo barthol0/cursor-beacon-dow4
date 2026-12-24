@@ -1,9 +1,15 @@
-# CursorBeacon - build the DLL and the release zip.
-#   make          build/version.dll
-#   make dist     dist/CursorBeacon-DoW4-v$(VERSION).zip
+# CursorBeacon - build the DLLs and the release zips.
+#   make          build/version.dll (standalone) + build/CursorBeacon.native.dll (MCM)
+#   make mcm      build/mcm/CursorBeacon.MCM.dll (the BepInEx plugin, needs .NET SDK 8+)
+#   make dist     both zips:
+#                   CursorBeacon-DoW4-vX.Y.Z.zip      both editions, the installer asks which one
+#                   CursorBeacon-DoW4-MCM-vX.Y.Z.zip  MCM edition only, laid out for Vortex
+#   make dist-main / make dist-mcm   one zip
 #   make version  print the version
 #   make clean
 # Needs MinGW-w64 (Arch: mingw-w64-gcc, Debian/Ubuntu: gcc-mingw-w64-x86-64) and zip.
+# The MCM plugin also needs the .NET SDK (dotnet). Without it locally, use Docker:
+#   make mcm DOTNET=scripts/dotnet-docker.sh
 
 # MAJOR.MINOR.PATCH, read from the "CursorBeacon X.Y.Z loaded" log line in the source
 VERSION := $(shell sed -n 's/.*tlog("CursorBeacon \([0-9]*\.[0-9]*\.[0-9]*\) loaded").*/\1/p' src/cursorbeacon.c)
@@ -14,32 +20,79 @@ CC      ?= x86_64-w64-mingw32-gcc
 ifeq ($(origin CC),default)
 CC      := x86_64-w64-mingw32-gcc
 endif
-CFLAGS  := -shared -O2 -s -Wall -Wextra
+CFLAGS  := -shared -O2 -s -Wall -Wextra -DCB_VERSION='"$(VERSION)"'
 LIBS    := -luser32 -lkernel32 -lgdi32 -static-libgcc
+DOTNET  ?= dotnet
 
 DLL     := build/version.dll
+NATIVE  := build/CursorBeacon.native.dll
+PLUGIN  := build/mcm/CursorBeacon.MCM.dll
 STAGE   := build/stage/CursorBeacon
 ZIP     := dist/CursorBeacon-DoW4-v$(VERSION).zip
+MSTAGE  := build/stage-mcm
+MDIR    := $(MSTAGE)/BepInEx/plugins/CursorBeacon
+MZIP    := dist/CursorBeacon-DoW4-MCM-v$(VERSION).zip
 
-.PHONY: all dist clean version
+# The plugin's version is a C# const (BepInPlugin needs one); it must match the C source.
+PLUGIN_VERSION := $(shell sed -n 's/.*const string Version = "\([0-9.]*\)".*/\1/p' mcm/Plugin.cs)
 
-all: $(DLL)
+.PHONY: all mcm dist dist-main dist-mcm clean version
+
+all: $(DLL) $(NATIVE)
 
 $(DLL): src/cursorbeacon.c src/version.def
 	@mkdir -p $(@D)
-	$(CC) $(CFLAGS) -o $@ src/cursorbeacon.c src/version.def $(LIBS)
+	$(CC) $(CFLAGS) -DCB_STANDALONE -o $@ src/cursorbeacon.c src/version.def $(LIBS)
 
-dist: $(ZIP)
+$(NATIVE): src/cursorbeacon.c
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS) -o $@ src/cursorbeacon.c $(LIBS)
 
-$(ZIP): $(DLL) LICENSE $(shell find package src -type f | sed 's/ /\\ /g')
+mcm: $(PLUGIN)
+
+$(PLUGIN): mcm/Plugin.cs mcm/CursorBeacon.MCM.csproj mcm/nuget.config
+	@if [ "$(PLUGIN_VERSION)" != "$(VERSION)" ]; then \
+	  echo "mcm/Plugin.cs Version ($(PLUGIN_VERSION)) doesn't match src/cursorbeacon.c ($(VERSION))"; exit 1; fi
+	@mkdir -p $(@D)
+	$(DOTNET) build -c Release -p:Version=$(VERSION) -o build/mcm mcm/CursorBeacon.MCM.csproj
+
+dist: dist-main dist-mcm
+
+dist-main: $(ZIP)
+
+dist-mcm: $(MZIP)
+
+$(ZIP): $(DLL) $(NATIVE) $(PLUGIN) LICENSE package-mcm/README.md $(shell find package src mcm -maxdepth 1 -type f | sed 's/ /\\ /g')
 	rm -rf build/stage
-	mkdir -p $(STAGE)/source dist
+	mkdir -p $(STAGE)/source $(STAGE)/files/mcm dist
 	cp -Rp package/. $(STAGE)/
 	cp -p $(DLL) $(STAGE)/files/version.dll
-	cp -p src/cursorbeacon.c src/version.def src/BUILD.txt $(STAGE)/source/
+	cp -p $(PLUGIN) $(NATIVE) package-mcm/README.md $(STAGE)/files/mcm/
+	sed 's/$$/\r/' LICENSE > $(STAGE)/files/mcm/LICENSE.txt
+	cp -p mcm/Plugin.cs mcm/CursorBeacon.MCM.csproj mcm/nuget.config $(STAGE)/source/
+	cp -p src/cursorbeacon.c src/version.def src/BUILD.md $(STAGE)/source/
 	sed 's/$$/\r/' LICENSE > $(STAGE)/LICENSE.txt
 	rm -f $@
 	cd build/stage && zip -rX ../../$@ CursorBeacon
+	@echo "Built $@"
+
+# Extracts into the game folder (or deploys with Vortex) as BepInEx/plugins/CursorBeacon/.
+# Linux / Steam Deck / macOS installers (Vortex is Windows-only) ride along inside the plugin
+# folder, so nothing extra lands in the game's root folder.
+MCM_LAUNCHERS := "package/Install - Linux & Steam Deck.desktop" "package/Uninstall - Linux & Steam Deck.desktop" \
+                 "package/Install - macOS.command" "package/Uninstall - macOS.command"
+
+$(MZIP): $(NATIVE) $(PLUGIN) LICENSE package-mcm/README.md src/cursorbeacon.c mcm/Plugin.cs mcm/CursorBeacon.MCM.csproj \
+         package/files/install.sh package/files/launch.sh
+	rm -rf $(MSTAGE)
+	mkdir -p $(MDIR)/source $(MDIR)/files dist
+	cp -p $(PLUGIN) $(NATIVE) package-mcm/README.md $(MDIR)/
+	cp -p package/files/install.sh package/files/launch.sh $(MDIR)/files/
+	cp -p $(MCM_LAUNCHERS) $(MDIR)/
+	cp -p src/cursorbeacon.c src/BUILD.md mcm/Plugin.cs mcm/CursorBeacon.MCM.csproj mcm/nuget.config $(MDIR)/source/
+	sed 's/$$/\r/' LICENSE > $(MDIR)/LICENSE.txt
+	rm -f $@
+	cd $(MSTAGE) && zip -rX ../../$@ BepInEx
 	@echo "Built $@"
 
 version:
