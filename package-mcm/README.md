@@ -54,7 +54,7 @@ MCM settings, but you can uninstall the standalone one.
 
 | Group | Settings |
 | --- | --- |
-| Cursor | Enabled, Colour (`#RRGGBB` or a name), Colour swatch, Strength 0–100, Size 0.5–4.0, Preview panel |
+| Cursor | Enabled, Colour (`#RRGGBB` or a name), Colour swatch, Strength 0–100, Size 0.5–8.0, Preview panel |
 | Colour mixer | Hue (with stops at Red, Yellow, Green, Cyan, Blue, Magenta), Saturation, Brightness |
 | Outline | Outline width 0–8 px, Outline colour, Outline swatch |
 | Advanced | Mode (Tint / System / File), Cursor file, Cursor file size, Always show pointer |

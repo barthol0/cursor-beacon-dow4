@@ -356,7 +356,7 @@
           </div>
           <div class="field">
             <label for="scale">Scale <output id="scale-out">1.5</output></label>
-            <input type="range" id="scale" min="0.5" max="4" step="0.1" value="1.5">
+            <input type="range" id="scale" min="0.5" max="8" step="0.1" value="1.5">
           </div>
           <div class="field">
             <label for="outline">Outline <output id="outline-out">1 px</output></label>
@@ -420,7 +420,7 @@
           <div class="zoom"><span class="tag">Original</span><canvas id="z-orig"></canvas><span class="size" id="s-orig"></span></div>
           <div class="zoom"><span class="tag">CursorBeacon</span><canvas id="z-new"></canvas><span class="size" id="s-new"></span></div>
         </div>
-        <p class="hint">Game scenes are shown at 1:1 pixels, so the cursor size is true to the game. The zoomed views are 4×. The recolouring uses the same maths as the mod's <code>version.dll</code>, so the result is pixel-identical. The default cursor is a redraw of the in-game one; load your own PNG for an exact match.</p>
+        <p class="hint">Game scenes are shown at 1:1 pixels, so the cursor size is true to the game. The zoomed views are up to 4×. The recolouring uses the same maths as the mod's <code>version.dll</code>, so the result is pixel-identical. The default cursor is a redraw of the in-game one; load your own PNG for an exact match.</p>
       </div>
     </div>
 
@@ -701,7 +701,7 @@ function resize(im, nw, nh) {
         sa += a * wt[k]; sr += px[q[k]] * a * wt[k]; sg += px[q[k] + 1] * a * wt[k]; sb += px[q[k] + 2] * a * wt[k];
       }
       const o = (y * nw + x) * 4;
-      if (sa) { dst[o] = Math.floor(sr / sa); dst[o + 1] = Math.floor(sg / sa); dst[o + 2] = Math.floor(sb / sa); dst[o + 3] = Math.floor(sa / 65536); }
+      if (sa >= 65536) { dst[o] = Math.floor(sr / sa); dst[o + 1] = Math.floor(sg / sa); dst[o + 2] = Math.floor(sb / sa); dst[o + 3] = Math.floor(sa / 65536); }
     }
   }
   return { w: nw, h: nh, px: dst };
@@ -737,7 +737,8 @@ function recolour(src, st) {
   let im = { w: src.w, h: src.h, px: new Uint8ClampedArray(src.px) };
   let hx = src.hx, hy = src.hy;
   tint(im, hexToRgb(st.color), st.strength);
-  const s100 = Math.min(400, Math.max(50, Math.round(st.scale * 100)));
+  let s100 = Math.min(800, Math.max(50, Math.round(st.scale * 100)));
+  if (s100 > 100) s100 = Math.min(s100, Math.max(100, Math.floor((256 - 2 * st.outline) * 100 / Math.max(im.w, im.h))));   // at most 256 px
   if (s100 !== 100) {
     im = resize(im, Math.floor((im.w * s100 + 50) / 100), Math.floor((im.h * s100 + 50) / 100));
     hx = Math.floor(hx * s100 / 100); hy = Math.floor(hy * s100 / 100);
@@ -1187,9 +1188,9 @@ function showZoom(id, sizeId, im, image) {
   const c = $(id);
   c.width = im.w; c.height = im.h;
   c.getContext("2d").drawImage(image, 0, 0);
-  const z = Math.min(ZOOM, Math.floor(180 / Math.max(im.w, im.h)) || 1);
+  const fit = 180 / Math.max(im.w, im.h), z = fit < 1 ? fit : Math.min(ZOOM, Math.floor(fit));   // shrink only if it doesn't fit
   c.style.width = `${im.w * z}px`; c.style.height = `${im.h * z}px`;
-  $(sizeId).textContent = `${im.w}×${im.h}${z !== ZOOM ? ` · ${z}×` : ""}`;
+  $(sizeId).textContent = `${im.w}×${im.h}${z !== ZOOM ? ` · ${+z.toFixed(1)}×` : ""}`;
 }
 
 let frame = 0;
@@ -1212,7 +1213,10 @@ function renderNow() {
   cv.width = Math.max(1, Math.round(r.width)); cv.height = Math.max(1, Math.round(r.height));
   drawScene(cv, $("bg").value);
   const g = cv.getContext("2d");
-  const ox = Math.round(cv.width * .32), nx = Math.round(cv.width * .66), y = Math.round(cv.height * .45);
+  const ox = Math.round(cv.width * .32),
+        // move up / left when a big cursor wouldn't fit
+        nx = Math.max(out.hx, Math.min(Math.round(cv.width * .66), cv.width - (out.w - out.hx) - 8)),
+        y = Math.max(out.hy, Math.min(Math.round(cv.height * .45), cv.height - (out.h - out.hy) - 28));
   g.drawImage(srcImage, ox - srcCursor.hx, y - srcCursor.hy);
   g.drawImage(outImage, nx - out.hx, y - out.hy);
   g.font = "600 12px system-ui, sans-serif"; g.textAlign = "center";
@@ -1319,7 +1323,7 @@ near($("install"), "600px", fetchRelease);
   const hex = (k) => { const v = "#" + (q.get(k) || "").replace(/^#/, ""); return validHex(v) ? v.toUpperCase() : null; };
   const num = (k, lo, hi) => { const v = parseFloat(q.get(k)); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : null; };
   const set = { color: hex("color"), ocolor: hex("ocolor"), strength: num("strength", 0, 100),
-                scale: num("scale", 0.5, 4), outline: num("outline", 0, 8) };
+                scale: num("scale", 0.5, 8), outline: num("outline", 0, 8) };
   for (const [k, v] of Object.entries(set)) if (v !== null) state[k] = k === "outline" ? Math.round(v) : v;
 })();
 

@@ -12,7 +12,7 @@ The game's cursor is easy to lose in a busy battle, and there's no setting to ch
 CursorBeacon makes it stand out:
 
 - **Any colour** you like
-- **Bigger**, up to 4×
+- **Bigger**, up to 8×
 - **An outline** in any colour, 1–8 px
 
 Every cursor keeps its shape and still changes when you attack, move and so on. The mod is free
@@ -91,7 +91,7 @@ colour sliders and a small preview.
 | --- | --- | --- |
 | `Color` | `#FFEE00` | Cursor colour: `#RRGGBB`, or `yellow green cyan magenta pink red orange lime blue white black` |
 | `Strength` | `100` | How strong the colour is: `100` = full, `50` = half |
-| `Scale` | `1.0` | Cursor size, `0.5`–`4.0` |
+| `Scale` | `1.0` | Cursor size, `0.5`–`8.0` |
 | `Outline` | `0` | Outline width in pixels, `1`–`8`, or `0` for none |
 | `OutlineColor` | `#000000` | Outline colour |
 | `Mode` | `tint` | `tint` = recolour the game's cursors, `system` = use your normal desktop pointer, `file` = use your own cursor file |

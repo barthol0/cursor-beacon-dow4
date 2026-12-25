@@ -103,6 +103,8 @@ static int     g_enabled = 1;
 static int     g_mode = MODE_TINT;
 static BYTE    g_tr = 0xFF, g_tg = 0xEE, g_tb = 0x00;   /* tint colour */
 static int     g_strength = 100;                          /* 0..100 */
+#define SCALE_MAX   800                                   /* 8.0x; also in mcm/Plugin.cs and site/index.html */
+#define CURSOR_MAX  256                                   /* px, outline included: bigger isn't safe on every GPU */
 static int     g_scale100 = 100;                          /* 100 = 1.0x */
 #define OUTLINE_MAX 8                                     /* px; also in mcm/Plugin.cs and site/index.html */
 static int     g_outline;                                 /* px */
@@ -200,7 +202,7 @@ static void set_value(const WCHAR *k, const WCHAR *v) {
     else if (!lstrcmpiW(k, L"ForceVisible")) g_force_visible = parse_int(v) != 0;
     else if (!lstrcmpiW(k, L"Strength"))     g_strength = clampi(parse_int(v), 0, 100);
     else if (!lstrcmpiW(k, L"Outline"))      g_outline = clampi(parse_int(v), 0, OUTLINE_MAX);
-    else if (!lstrcmpiW(k, L"Scale"))        g_scale100 = clampi(parse_x100(v, 100), 50, 400);
+    else if (!lstrcmpiW(k, L"Scale"))        g_scale100 = clampi(parse_x100(v, 100), 50, SCALE_MAX);
     else if (!lstrcmpiW(k, L"Color")) {
         if (!parse_colour(v, &g_tr, &g_tg, &g_tb)) {
             tlog("Couldn't read Color - using yellow");
@@ -422,9 +424,14 @@ static int outline(Img *im, int r) {
    the preview panel, so the preview is exactly what the game gets. */
 static void apply_look(Img *im, int *hx, int *hy) {
     tint(im);
-    if (g_scale100 != 100) {
-        int nw = (im->w * g_scale100 + 50) / 100, nh = (im->h * g_scale100 + 50) / 100;
-        if (resize(im, nw, nh)) { *hx = *hx * g_scale100 / 100; *hy = *hy * g_scale100 / 100; }
+    int s = g_scale100;
+    if (s > 100) {                                       /* enlarge only as far as CURSOR_MAX allows */
+        int fit = (CURSOR_MAX - 2 * g_outline) * 100 / (im->w > im->h ? im->w : im->h);
+        if (s > fit) s = fit > 100 ? fit : 100;
+    }
+    if (s != 100) {
+        int nw = (im->w * s + 50) / 100, nh = (im->h * s + 50) / 100;
+        if (resize(im, nw, nh)) { *hx = *hx * s / 100; *hy = *hy * s / 100; }
     }
     if (g_outline && outline(im, g_outline)) { *hx += g_outline; *hy += g_outline; }
 }
@@ -876,14 +883,15 @@ static void pv_paint(HDC target) {
     LeaveCriticalSection(&g_cs);
 
     if (have) {
-        int big = im.w > im.h ? im.w : im.h;
+        int w = im.w, h = im.h, big = w > h ? w : h;
+        if (big > PV_TILE && resize(&im, w * PV_TILE / big, h * PV_TILE / big)) big = PV_TILE;   /* shrink to the tile */
         int z = big ? (PV_TILE - 12) / big : 1;
         if (z > 3) z = 3;
         if (z < 1) z = 1;
         int iw = im.w * z, ih = im.h * z;
         pv_blit(px, tx1 + (PV_TILE - iw) / 2, ty + (PV_TILE - ih) / 2, &im, z);
         pv_blit(px, tx2 + (PV_TILE - iw) / 2, ty + (PV_TILE - ih) / 2, &im, z);
-        wsprintfW(status, L"%d\x00D7%d px%s", im.w, im.h, z > 1 ? (z == 2 ? L" \x00B7 shown 2\x00D7" : L" \x00B7 shown 3\x00D7") : L"");
+        wsprintfW(status, L"%d\x00D7%d px%s", w, h, im.w < w ? L" \x00B7 shown smaller" : z > 1 ? (z == 2 ? L" \x00B7 shown 2\x00D7" : L" \x00B7 shown 3\x00D7") : L"");
         HeapFree(GetProcessHeap(), 0, im.px);
     } else {
         lstrcpyW(status, L"no cursor to show yet");

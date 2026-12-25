@@ -122,7 +122,7 @@ public class Plugin : BasePlugin
             new AcceptableValueRange<int>(0, 100))));
         _scale = Bind("Scale", Config.Bind("Cursor", "Scale", 1.0f, Desc(
             "Cursor size. 1.0 = original size.",
-            new AcceptableValueRange<float>(0.5f, 4.0f))));
+            new AcceptableValueRange<float>(0.5f, 8.0f))));
         _preview = Bind("Preview", Config.Bind("Cursor", "Preview", PreviewMode.WhileEditing, Desc(
             "A small panel in the corner of the game showing your cursor recoloured on a dark and a light " +
             "background, with the colour and outline swatches.\n" +

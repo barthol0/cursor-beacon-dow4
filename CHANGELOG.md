@@ -8,6 +8,8 @@ entries for players: what they get and what they need to do.
 
 ### Changed
 
+- **Scale** goes up to 8× (was 4×), in both editions and the web editor. The finished cursor stays
+  within 256 px, outline included.
 - **Outline** goes up to 8 px (was 4), in both editions and the web editor. Handy with a large
   Scale, because the outline doesn't grow with the cursor.
 - The web editor has a preset dropdown, example colours for the outline too, and starts on

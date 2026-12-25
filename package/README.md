@@ -67,7 +67,7 @@ Or by hand:
    `DawnOfWar4.exe`, then the `CursorBeacon` folder.
 3. Open `CursorBeacon.ini` in a text editor and change, for example:
    - `Color=#00FF66`: any `#RRGGBB`, or yellow / green / cyan / magenta / pink / red / ...
-   - `Scale=1.5`: bigger cursor, up to 4.0
+   - `Scale=1.5`: bigger cursor, up to 8.0
    - `Outline=1`: 1–8 px border, colour set by `OutlineColor`
 
    Every setting is explained inside the file.
