@@ -112,7 +112,7 @@ public class Plugin : BasePlugin
             "Turn the mod on or off.")));
         _color = Bind("Color", Config.Bind("Cursor", "Color", "#FFEE00", Desc(
             "New colour for all the game's cursors (normal, attack, move, hover...). Shapes are kept.\n" +
-            "#RRGGBB, or a name: yellow green cyan magenta pink red orange lime blue white.\n" +
+            "#RRGGBB, or a name: yellow green cyan magenta pink red orange lime blue white black.\n" +
             "The swatch and the colour mixer below change this too. More colours and a preview on game scenes: " +
             WebEditor + " (or the Open web editor button).")));
         _colorSwatch = Config.Bind("Cursor", "ColorSwatch", Swatch.Yellow, Desc(
@@ -142,7 +142,7 @@ public class Plugin : BasePlugin
 
         _outline = Bind("Outline", Config.Bind("Outline", "Outline", 0, Desc(
             "Border around the cursor in pixels. 0 = off.",
-            new AcceptableValueRange<int>(0, 4))));
+            new AcceptableValueRange<int>(0, 8))));
         _outlineColor = Bind("OutlineColor", Config.Bind("Outline", "OutlineColor", "#000000", Desc(
             "Colour of the outline: #RRGGBB or a colour name. The swatch below changes this too.")));
         _outlineSwatch = Config.Bind("Outline", "OutlineSwatch", Swatch.Black, Desc(

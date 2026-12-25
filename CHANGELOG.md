@@ -6,6 +6,13 @@ entries for players: what they get and what they need to do.
 
 ## [Unreleased]
 
+### Changed
+
+- **Outline** goes up to 8 px (was 4), in both editions and the web editor. Handy with a large
+  Scale, because the outline doesn't grow with the cursor.
+- The web editor has a preset dropdown, example colours for the outline too, and starts on
+  Cyan + magenta.
+
 ## [1.2.1] - 2026-12-24
 
 ### Added

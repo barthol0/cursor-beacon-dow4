@@ -108,6 +108,7 @@
   input[type=text] { font-family: ui-monospace, Consolas, monospace; text-transform: uppercase; }
   .swatches { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .swatches button { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #0008; cursor: pointer; padding: 0; }
+  .swatches button[data-hex="#000000"] { border-color: #5a6068; }
   .swatches button[aria-pressed=true] { outline: 2px solid var(--text); outline-offset: 1px; }
   .hint { color: var(--muted); font-size: 15px; line-height: 1.55; margin: 8px 0 0; }
   .stack > * + * { margin-top: 24px; }
@@ -196,8 +197,7 @@
   details.adv[open] summary { color: var(--text); }
   .check { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; justify-content: flex-start; }
   .check input { margin-top: 3px; accent-color: var(--accent); }
-  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-  .presets button { font-size: 15px; height: 36px; padding: 0 12px; }
+  #preset { width: 100%; }
   input[type=number] { width: 96px; height: 38px; padding: 0 10px; background: #0c0d0f; color: var(--text); border: 1px solid var(--line); border-radius: 6px; font: inherit; }
   input.path { text-transform: none; }
   pre.ini { max-height: 420px; overflow: auto; }
@@ -206,6 +206,7 @@
   .warn, .two .card p.warn { color: #ffd77a; font-size: 16px; margin: 16px 0 0; padding: 12px 16px; border: 1px solid #5c4a1a; border-radius: 6px; background: #221d0e; }
   .warn a { color: #ffee00; }
   #install-steps { margin-top: 0; }
+  #install-vortex { scroll-margin-top: 84px; }  /* clear the sticky top bar */
   .platform-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 24px; font-size: 18px; font-weight: 600; }
   .platform-bar select { flex: 0 1 260px; }
   .cmd { margin-top: 24px; min-width: 0; }
@@ -247,6 +248,7 @@
     <p class="lead">CursorBeacon recolours the game's own cursor, and can make it bigger and add an outline. It keeps every shape and hover change. Use it on its own, or change everything in game through DoW4 MCM. Free and open source.</p>
     <div class="ctas">
       <a class="btn primary" href="https://github.com/barthol0/cursor-beacon-dow4/releases/latest"><svg><use href="#i-dl"/></svg>Download latest release</a>
+      <a class="btn" href="https://www.nexusmods.com/warhammer40000dawnofwariv/mods/48"><svg><use href="#i-dl"/></svg>Get it on Nexus Mods</a>
       <a class="btn" href="#preview">Try colours</a>
       <a class="btn" href="https://github.com/barthol0/cursor-beacon-dow4"><svg><use href="#i-star"/></svg>Star on GitHub</a>
     </div>
@@ -277,12 +279,12 @@
           <li>A colour editor like the one below: 20 presets, colour swatches and Hue / Saturation / Brightness sliders.</li>
           <li>A preview panel in the corner of the game while you edit: your cursor on dark and light, with colour swatches.</li>
           <li><strong>Open web editor</strong> brings your in-game settings to this page.</li>
-          <li>Updates itself from GitHub (you can turn that off).</li>
+          <li>The GitHub copy updates itself (you can turn that off); the Nexus Mods copy updates through Vortex.</li>
         </ul>
         <p class="needs"><strong>Needs:</strong> the Dawn of War IV BepInEx IL2CPP pack and <a href="https://www.nexusmods.com/warhammer40000dawnofwariv/mods/32">DoW4 MCM</a>.</p>
       </div>
     </div>
-    <p class="one-download">One download for both: <a href="#install">the installer</a> installs the standalone edition when BepInEx isn't there, and otherwise asks once (press 1 or 2). Run it again to switch. Using Vortex? Get <code>CursorBeacon-DoW4-Vortex-Standalone</code> or <code>CursorBeacon-DoW4-Vortex-MCM</code> from the <a href="https://github.com/barthol0/cursor-beacon-dow4/releases/latest">latest release</a>: laid out for Vortex, updated through Vortex.</p>
+    <p class="one-download">One download for both: <a href="#install">the installer</a> installs the standalone edition when BepInEx isn't there, and otherwise asks once (press 1 or 2). Run it again to switch. Using Vortex? Both editions are on <a href="https://www.nexusmods.com/warhammer40000dawnofwariv/mods/48">Nexus Mods</a> as separate files: see <a href="#install-vortex">install with Vortex</a>.</p>
   </div>
 </section>
 
@@ -295,33 +297,37 @@
       <div class="stack">
         <section class="card" aria-labelledby="h-settings">
           <h3 id="h-settings">Settings</h3>
-          <div class="presets" aria-label="Presets">
-            <button class="btn" type="button" data-preset="default">Mod default</button>
-            <button class="btn" type="button" data-preset="screens">Cyan + magenta</button>
-            <button class="btn" type="button" data-preset="bold">Big green</button>
-            <button class="btn" type="button" data-preset="white">White + black edge</button>
-            <button class="btn" type="button" data-preset="yellowedge">Yellow + black edge</button>
-            <button class="btn" type="button" data-preset="cyanyellow">Cyan + yellow edge</button>
-            <button class="btn" type="button" data-preset="magentawhite">Magenta + white edge</button>
-            <button class="btn" type="button" data-preset="redwhite">Red + white edge</button>
-            <button class="btn" type="button" data-preset="orange">Orange + black edge</button>
-            <button class="btn" type="button" data-preset="pink">Pink + black edge</button>
-            <button class="btn" type="button" data-preset="lime">Lime, no outline</button>
-            <button class="btn" type="button" data-preset="huge">Huge cyan</button>
-            <button class="btn" type="button" data-preset="bluewhite">Blue + white edge</button>
-            <button class="btn" type="button" data-preset="bluegold">Blue + gold edge</button>
-            <button class="btn" type="button" data-preset="redgold">Red + gold edge</button>
-            <button class="btn" type="button" data-preset="yellowmagenta">Yellow + magenta edge</button>
-            <button class="btn" type="button" data-preset="whitered">White + red edge</button>
-            <button class="btn" type="button" data-preset="dark">Dark + white edge</button>
-            <button class="btn" type="button" data-preset="biglime">Big lime + black edge</button>
-            <button class="btn" type="button" data-preset="hugeyellow">Huge yellow</button>
+          <div class="field">
+            <label for="preset">Preset</label>
+            <select id="preset">
+              <option value="" disabled>Custom</option>
+              <option value="default">Mod default</option>
+              <option value="screens">Cyan + magenta</option>
+              <option value="bold">Big green</option>
+              <option value="white">White + black edge</option>
+              <option value="yellowedge">Yellow + black edge</option>
+              <option value="cyanyellow">Cyan + yellow edge</option>
+              <option value="magentawhite">Magenta + white edge</option>
+              <option value="redwhite">Red + white edge</option>
+              <option value="orange">Orange + black edge</option>
+              <option value="pink">Pink + black edge</option>
+              <option value="lime">Lime, no outline</option>
+              <option value="huge">Huge cyan</option>
+              <option value="bluewhite">Blue + white edge</option>
+              <option value="bluegold">Blue + gold edge</option>
+              <option value="redgold">Red + gold edge</option>
+              <option value="yellowmagenta">Yellow + magenta edge</option>
+              <option value="whitered">White + red edge</option>
+              <option value="dark">Dark + white edge</option>
+              <option value="biglime">Big lime + black edge</option>
+              <option value="hugeyellow">Huge yellow</option>
+            </select>
           </div>
           <div class="field">
             <label for="hex">Color</label>
             <div class="row">
-              <input type="color" id="picker" value="#00e6ff" aria-label="Pick a colour">
-              <input type="text" id="hex" value="#00E6FF" maxlength="7" spellcheck="false" autocomplete="off">
+              <input type="color" id="picker" value="#00e1ff" aria-label="Pick a colour">
+              <input type="text" id="hex" value="#00E1FF" maxlength="7" spellcheck="false" autocomplete="off">
             </div>
             <div class="swatches" id="swatches" aria-label="Colour names the mod understands"></div>
           </div>
@@ -330,19 +336,20 @@
             <input type="range" id="strength" min="0" max="100" step="5" value="100">
           </div>
           <div class="field">
-            <label for="scale">Scale <output id="scale-out">2.0</output></label>
-            <input type="range" id="scale" min="0.5" max="4" step="0.1" value="2">
+            <label for="scale">Scale <output id="scale-out">1.5</output></label>
+            <input type="range" id="scale" min="0.5" max="4" step="0.1" value="1.5">
           </div>
           <div class="field">
-            <label for="outline">Outline <output id="outline-out">2 px</output></label>
-            <input type="range" id="outline" min="0" max="4" step="1" value="2">
+            <label for="outline">Outline <output id="outline-out">1 px</output></label>
+            <input type="range" id="outline" min="0" max="8" step="1" value="1">
           </div>
           <div class="field">
             <label for="ohex">OutlineColor</label>
             <div class="row">
-              <input type="color" id="opicker" value="#ffee00" aria-label="Pick an outline colour">
-              <input type="text" id="ohex" value="#FFEE00" maxlength="7" spellcheck="false" autocomplete="off">
+              <input type="color" id="opicker" value="#ff00e5" aria-label="Pick an outline colour">
+              <input type="text" id="ohex" value="#FF00E5" maxlength="7" spellcheck="false" autocomplete="off">
             </div>
+            <div class="swatches" id="oswatches" aria-label="Outline colour names the mod understands"></div>
           </div>
           <details class="adv" id="adv">
             <summary>Advanced</summary>
@@ -438,7 +445,7 @@
 <section class="block" id="install">
   <div class="wrap">
     <h2>Install</h2>
-    <p class="sub">About a minute. The installer finds the game in your Steam libraries for you.</p>
+    <p class="sub">About a minute. The installer finds the game in your Steam libraries for you. On Windows you can also <a href="#install-vortex">use Vortex or extract the files by hand</a>.</p>
 
     <div class="steps">
       <div class="card step">
@@ -479,7 +486,28 @@
           <li>Uninstall: run the matching <code>Uninstall</code> file. It removes whichever edition is installed; on Linux/macOS it also removes the standalone edition's Wine override.</li>
           <li>Still stuck? <a href="https://github.com/barthol0/cursor-beacon-dow4/issues">Open an issue</a> and attach the log.</li>
         </ul>
-        <p class="hint">Safe to use: CursorBeacon never reads or changes game memory or game files. It only changes which pointer image is shown. The standalone edition never uses the network; the MCM edition only checks GitHub for its own updates (MODS → CursorBeacon → Updates turns that off).</p>
+        <p class="hint">Safe to use: CursorBeacon never reads or changes game memory or game files. It only changes which pointer image is shown. The standalone edition never uses the network; the MCM edition only checks GitHub for its own updates (MODS → CursorBeacon → Updates turns that off), and the Nexus Mods copy doesn't even do that.</p>
+      </div>
+    </div>
+
+    <div class="two" id="install-vortex">
+      <div class="card">
+        <h3>With Vortex</h3>
+        <ol class="plain">
+          <li>Open <a href="https://www.nexusmods.com/warhammer40000dawnofwariv/mods/48?tab=files">CursorBeacon's files on Nexus Mods</a> and pick one edition: Standalone or MCM.</li>
+          <li>Click <strong>Mod manager download</strong>, then install and enable it in Vortex.</li>
+          <li>Click <strong>Deploy Mods</strong> and start the game.</li>
+        </ol>
+        <p class="hint">Standalone: Vortex may say the archive isn't a BepInEx mod. That's expected. The MCM edition needs the BepInEx IL2CPP pack and <a href="https://www.nexusmods.com/warhammer40000dawnofwariv/mods/32">DoW4 MCM</a>.</p>
+      </div>
+      <div class="card">
+        <h3>By hand</h3>
+        <p>Use <strong>Manual download</strong> on the <a href="https://www.nexusmods.com/warhammer40000dawnofwariv/mods/48?tab=files">same Nexus Mods files</a>, or get the <code>CursorBeacon-DoW4-Vortex</code> zips from the <a href="https://github.com/barthol0/cursor-beacon-dow4/releases/latest">latest GitHub release</a>.</p>
+        <ul>
+          <li>Standalone: extract into the folder with <code>DawnOfWar4.exe</code>.</li>
+          <li>MCM edition: extract into the <code>BepInEx</code> folder inside the game folder.</li>
+        </ul>
+        <p class="hint">On Linux, Steam Deck and macOS, use the installer above: it also sets up Proton/Wine.</p>
       </div>
     </div>
   </div>
@@ -511,6 +539,7 @@
       </div>
       <div class="ctas">
         <a class="btn primary" href="https://github.com/barthol0/cursor-beacon-dow4/releases/latest"><svg><use href="#i-dl"/></svg>Download</a>
+        <a class="btn" href="https://www.nexusmods.com/warhammer40000dawnofwariv/mods/48">Nexus Mods</a>
         <a class="btn" href="https://github.com/barthol0/cursor-beacon-dow4"><svg><use href="#i-star"/></svg>Star on GitHub</a>
       </div>
     </div>
@@ -530,6 +559,7 @@
         <h3>Project</h3>
         <ul>
           <li><a href="https://github.com/barthol0/cursor-beacon-dow4">Source on GitHub</a></li>
+          <li><a href="https://www.nexusmods.com/warhammer40000dawnofwariv/mods/48">Nexus Mods page</a></li>
           <li><a href="https://github.com/barthol0/cursor-beacon-dow4/releases">Releases</a></li>
           <li><a href="https://github.com/barthol0/cursor-beacon-dow4/blob/master/CHANGELOG.md">Changelog</a></li>
           <li><a href="https://github.com/barthol0/cursor-beacon-dow4/issues">Report a bug</a></li>
@@ -578,14 +608,13 @@
 const NAMES = {
   yellow: "#FFEE00", green: "#00FF66", cyan: "#00E6FF", magenta: "#FF28DC", pink: "#FF6EC7",
   red: "#FF2020", orange: "#FF8C00", white: "#FFFFFF", blue: "#2E7DFF", lime: "#9DFF00",
+  black: "#000000",
 };
 // Same defaults as package/CursorBeacon.ini
 const DEFAULTS = {
   color: "#FFEE00", strength: 100, scale: 1, outline: 0, ocolor: "#000000",
   mode: "tint", file: "", filesize: 0, forcevisible: false, enabled: true,
 };
-// What the editor starts with (and "Reset" returns to): cyan, double size, yellow outline
-const START = { ...DEFAULTS, color: "#00E6FF", scale: 2, outline: 2, ocolor: "#FFEE00" };
 // Same ids and values as the MCM edition's preset buttons (mcm/Plugin.cs Presets).
 const PRESETS = {
   default: {},   // the mod's own defaults, as shipped in CursorBeacon.ini
@@ -609,6 +638,8 @@ const PRESETS = {
   biglime:      { color: "#9DFF00", scale: 2.0, outline: 2, ocolor: "#000000" },
   hugeyellow:   { color: "#FFEE00", scale: 3.0, outline: 3, ocolor: "#000000" },
 };
+// What the editor starts with (and "Reset" returns to): the Cyan + magenta preset
+const START = { ...DEFAULTS, ...PRESETS.screens };
 const REPO = "barthol0/cursor-beacon-dow4";
 const ZOOM = 4;
 
@@ -659,20 +690,21 @@ function resize(im, nw, nh) {
 
 function outline(im, r, [or, og, ob]) {
   const { w, h, px } = im, nw = w + 2 * r, nh = h + 2 * r, dst = new Uint8ClampedArray(nw * nh * 4);
+  // the round brush: half-width of each row
+  const reach = Array.from({ length: r + 1 }, (_, d) => Math.floor(Math.sqrt(r * r + r - d * d)));
   for (let y = 0; y < nh; y++) for (let x = 0; x < nw; x++) {
-    const sx = x - r, sy = y - r;
-    let oa = 0;
-    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
-      if (dx * dx + dy * dy > r * r + r) continue;
-      const u = sx + dx, v = sy + dy;
-      if (u < 0 || v < 0 || u >= w || v >= h) continue;
-      oa = Math.max(oa, px[(v * w + u) * 4 + 3]);
-    }
+    const sx = x - r, sy = y - r, o = (y * nw + x) * 4;
     const inside = sx >= 0 && sy >= 0 && sx < w && sy < h, si = (sy * w + sx) * 4;
     const as = inside ? px[si + 3] : 0;
+    if (as === 255) { for (let k = 0; k < 4; k++) dst[o + k] = px[si + k]; continue; }   // solid: hides the outline
+    // the strongest alpha under the brush; can stop at fully opaque
+    let oa = 0;
+    for (let v = Math.max(0, sy - r), v1 = Math.min(h - 1, sy + r); v <= v1 && oa < 255; v++) {
+      const k = reach[Math.abs(v - sy)];
+      for (let u = Math.max(0, sx - k), u1 = Math.min(w - 1, sx + k); u <= u1 && oa < 255; u++) oa = Math.max(oa, px[(v * w + u) * 4 + 3]);
+    }
     const ao = Math.floor(oa * (255 - as) / 255), a = as + ao;
     if (!a) continue;
-    const o = (y * nw + x) * 4;
     dst[o]     = Math.floor(((inside ? px[si] : 0)     * as + or * ao) / a);
     dst[o + 1] = Math.floor(((inside ? px[si + 1] : 0) * as + og * ao) / a);
     dst[o + 2] = Math.floor(((inside ? px[si + 2] : 0) * as + ob * ao) / a);
@@ -781,24 +813,50 @@ function drawScene(cv, kind) {
 const state = { ...START };
 let lastBg = "target";
 
-const swatches = $("swatches");
-for (const [name, hex] of Object.entries(NAMES)) {
-  const b = document.createElement("button");
-  b.type = "button"; b.title = `${name} (${hex})`; b.style.background = hex; b.dataset.hex = hex;
-  b.setAttribute("aria-label", name);
-  b.onclick = () => { state.color = hex; render(); };
-  swatches.appendChild(b);
+// A colour setting: picker, hex field (also takes the names above) and example swatches, all
+// setting state[key]. Returns a function that shows the current value in them.
+function colourField(key, pickerId, hexId, swatchesId) {
+  const picker = $(pickerId), field = $(hexId);
+  const set = (hex) => { state[key] = hex.toUpperCase(); render(); };
+  picker.oninput = () => set(picker.value);
+  field.oninput = () => {
+    const v = field.value.trim().replace(/^#?/, "#");
+    const hex = NAMES[v.slice(1).toLowerCase()] || v;
+    if (validHex(hex)) set(hex);
+  };
+  field.onblur = () => { field.value = state[key]; };
+  const buttons = Object.entries(NAMES).map(([name, hex]) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.title = `${name} (${hex})`; b.style.background = hex; b.dataset.hex = hex;
+    b.setAttribute("aria-label", name);
+    b.onclick = () => set(hex);
+    return b;
+  });
+  $(swatchesId).append(...buttons);
+  return () => {
+    picker.value = state[key].toLowerCase();
+    if (document.activeElement !== field) field.value = state[key];
+    for (const b of buttons) b.setAttribute("aria-pressed", String(b.dataset.hex === state[key]));
+  };
+}
+const syncColour = colourField("color", "picker", "hex", "swatches");
+const syncOutlineColour = colourField("ocolor", "opicker", "ohex", "oswatches");
+
+// The preset the current settings match, or "" (shown as "Custom"). The outline colour only counts with an outline.
+function currentPreset() {
+  return Object.keys(PRESETS).find((id) => {
+    const p = { ...DEFAULTS, ...PRESETS[id] };
+    return Object.keys(p).every((k) => p[k] === state[k] || (k === "ocolor" && !state.outline));
+  }) || "";
 }
 
 function syncInputs() {
-  $("picker").value = state.color.toLowerCase();
-  if (document.activeElement !== $("hex")) $("hex").value = state.color;
-  $("opicker").value = state.ocolor.toLowerCase();
-  if (document.activeElement !== $("ohex")) $("ohex").value = state.ocolor;
+  $("preset").value = currentPreset();
+  syncColour();
+  syncOutlineColour();
   $("strength").value = state.strength; $("strength-out").value = state.strength;
   $("scale").value = state.scale; $("scale-out").value = state.scale.toFixed(1);
   $("outline").value = state.outline; $("outline-out").value = state.outline ? `${state.outline} px` : "off";
-  for (const b of swatches.children) b.setAttribute("aria-pressed", String(b.dataset.hex === state.color.toUpperCase()));
   $("mode").value = state.mode;
   $("file-fields").hidden = state.mode !== "file";
   if (document.activeElement !== $("file")) $("file").value = state.file;
@@ -1106,10 +1164,10 @@ function renderText() {
   setBlocks($("install-cmds"), inst);
 }
 
-function showZoom(id, sizeId, im) {
+function showZoom(id, sizeId, im, image) {
   const c = $(id);
   c.width = im.w; c.height = im.h;
-  c.getContext("2d").drawImage(toCanvas(im), 0, 0);
+  c.getContext("2d").drawImage(image, 0, 0);
   const z = Math.min(ZOOM, Math.floor(180 / Math.max(im.w, im.h)) || 1);
   c.style.width = `${im.w * z}px`; c.style.height = `${im.h * z}px`;
   $(sizeId).textContent = `${im.w}×${im.h}${z !== ZOOM ? ` · ${z}×` : ""}`;
@@ -1125,8 +1183,9 @@ function renderNow() {
   // what the game would show: the mod off or a non-tint mode leaves the preview untouched
   const tinting = state.enabled && state.mode === "tint";
   const out = tinting ? recolour(srcCursor, state) : srcCursor;
-  showZoom("z-orig", "s-orig", srcCursor);
-  showZoom("z-new", "s-new", out);
+  const srcImage = toCanvas(srcCursor), outImage = toCanvas(out);
+  showZoom("z-orig", "s-orig", srcCursor, srcImage);
+  showZoom("z-new", "s-new", out, outImage);
   renderText();
 
   // the scene: original on the left, recoloured on the right, at real size
@@ -1135,8 +1194,8 @@ function renderNow() {
   drawScene(cv, $("bg").value);
   const g = cv.getContext("2d");
   const ox = Math.round(cv.width * .32), nx = Math.round(cv.width * .66), y = Math.round(cv.height * .45);
-  g.drawImage(toCanvas(srcCursor), ox - srcCursor.hx, y - srcCursor.hy);
-  g.drawImage(toCanvas(out), nx - out.hx, y - out.hy);
+  g.drawImage(srcImage, ox - srcCursor.hx, y - srcCursor.hy);
+  g.drawImage(outImage, nx - out.hx, y - out.hy);
   g.font = "600 12px system-ui, sans-serif"; g.textAlign = "center";
   const label = (t, x, ly) => { g.fillStyle = "rgba(0,0,0,.65)"; const tw = g.measureText(t).width + 12; g.fillRect(x - tw / 2, ly - 13, tw, 18); g.fillStyle = "#e6e6e6"; g.fillText(t, x, ly); };
   label("original", ox + 8, y + 48);
@@ -1144,7 +1203,7 @@ function renderNow() {
 
   // the live cursor while hovering (browsers only allow cursor images up to 128 px)
   const big = out.w > 128 || out.h > 128;
-  $("stage").style.cursor = big ? "crosshair" : `url(${toCanvas(out).toDataURL("image/png")}) ${out.hx} ${out.hy}, auto`;
+  $("stage").style.cursor = big ? "crosshair" : `url(${outImage.toDataURL("image/png")}) ${out.hx} ${out.hy}, auto`;
   $("stage-tag").textContent =
     !state.enabled ? "Enabled is off: the game shows its normal cursor"
     : state.mode === "system" ? "Mode=system: the game uses your OS pointer, so there's nothing to preview"
@@ -1153,20 +1212,6 @@ function renderNow() {
     : "Hover here to try the cursor";
 }
 
-$("picker").oninput = (e) => { state.color = e.target.value.toUpperCase(); render(); };
-$("hex").oninput = (e) => {
-  let v = e.target.value.trim(); if (v && v[0] !== "#") v = "#" + v;
-  const named = NAMES[v.slice(1).toLowerCase()];
-  if (named) v = named;
-  if (validHex(v)) { state.color = v.toUpperCase(); render(); }
-};
-$("hex").onblur = () => { $("hex").value = state.color; };
-$("opicker").oninput = (e) => { state.ocolor = e.target.value.toUpperCase(); render(); };
-$("ohex").oninput = (e) => {
-  let v = e.target.value.trim(); if (v && v[0] !== "#") v = "#" + v;
-  if (validHex(v)) { state.ocolor = v.toUpperCase(); render(); }
-};
-$("ohex").onblur = () => { $("ohex").value = state.ocolor; };
 $("strength").oninput = (e) => { state.strength = +e.target.value; render(); };
 $("scale").oninput = (e) => { state.scale = +e.target.value; render(); };
 $("outline").oninput = (e) => { state.outline = +e.target.value; render(); };
@@ -1176,9 +1221,7 @@ $("filesize").oninput = (e) => { const n = Math.round(+e.target.value); state.fi
 $("forcevisible").onchange = (e) => { state.forcevisible = e.target.checked; render(); };
 $("enabled").onchange = (e) => { state.enabled = e.target.checked; render(); };
 $("reset").onclick = () => { Object.assign(state, START); render(); };
-document.querySelectorAll("[data-preset]").forEach((b) => {
-  b.onclick = () => { Object.assign(state, DEFAULTS, PRESETS[b.dataset.preset]); render(); };
-});
+$("preset").onchange = (e) => { Object.assign(state, DEFAULTS, PRESETS[e.target.value]); render(); };
 
 $("copy").onclick = async () => {
   try { await navigator.clipboard.writeText(iniText()); $("copy").textContent = "Copied"; }
@@ -1257,7 +1300,7 @@ near($("install"), "600px", fetchRelease);
   const hex = (k) => { const v = "#" + (q.get(k) || "").replace(/^#/, ""); return validHex(v) ? v.toUpperCase() : null; };
   const num = (k, lo, hi) => { const v = parseFloat(q.get(k)); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : null; };
   const set = { color: hex("color"), ocolor: hex("ocolor"), strength: num("strength", 0, 100),
-                scale: num("scale", 0.5, 4), outline: num("outline", 0, 4) };
+                scale: num("scale", 0.5, 4), outline: num("outline", 0, 8) };
   for (const [k, v] of Object.entries(set)) if (v !== null) state[k] = k === "outline" ? Math.round(v) : v;
 })();
 

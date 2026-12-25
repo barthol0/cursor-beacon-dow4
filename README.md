@@ -8,6 +8,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **[🎨 Settings editor](https://barthol0.github.io/cursor-beacon-dow4/#preview)** ·
+**[📦 Nexus Mods](https://www.nexusmods.com/warhammer40000dawnofwariv/mods/48)** ·
 **[🐞 Report a bug](https://github.com/barthol0/cursor-beacon-dow4/issues)**
 
 [![CursorBeacon: the settings editor next to the cyan attack cursor targeting an enemy in Dawn of War IV](site/img/hero-1280.webp)](https://barthol0.github.io/cursor-beacon-dow4/)
@@ -18,7 +19,7 @@ cursor keeps its shape and still changes on hover (attack, move, etc.). You can 
 cursors bigger or give them an outline.
 
 - Recolour every in-game cursor to any colour you like (`#RRGGBB` or a colour name)
-- Optional **Scale** (up to 4×) and **Outline** (1–4 px, any colour)
+- Optional **Scale** (up to 4×) and **Outline** (1–8 px, any colour)
 - Works on **Windows** and **Linux / Steam Deck** (Proton). **macOS** (CrossOver / Whisky) should
   work the same way but hasn't been tested yet
 - One-click installers that find the game in your Steam libraries for you
@@ -69,7 +70,8 @@ Each release has four zips. Pick by how you install:
 | **BepInEx by hand, with auto-updates** | | `CursorBeacon-DoW4-MCM-vX.Y.Z.zip` |
 
 The Vortex zips follow the Dawn of War IV Vortex extension's layout and leave out the
-self-updater and the installer scripts: Vortex installs and updates them.
+self-updater and the installer scripts: Vortex installs and updates them. The same two files are
+on [Nexus Mods](https://www.nexusmods.com/warhammer40000dawnofwariv/mods/48).
 
 **`CursorBeacon-DoW4-vX.Y.Z.zip` contains both.** Its installer picks for you when there's only
 one real choice: without BepInEx in the game folder it installs the standalone edition straight
@@ -89,7 +91,10 @@ powershell -ExecutionPolicy Bypass -File CursorBeacon\files\install.ps1 -Edition
 
 ### Vortex (both editions)
 
-Install `CursorBeacon-DoW4-Vortex-Standalone-vX.Y.Z.zip` **or**
+On [Nexus Mods](https://www.nexusmods.com/warhammer40000dawnofwariv/mods/48?tab=files), click
+**Mod manager download** on the edition you want, enable it and click **Deploy Mods**.
+
+Or, from the GitHub release, install `CursorBeacon-DoW4-Vortex-Standalone-vX.Y.Z.zip` **or**
 `CursorBeacon-DoW4-Vortex-MCM-vX.Y.Z.zip` with Vortex (with the Dawn of War IV Vortex
 extension), enable it and click **Deploy Mods**.
 
@@ -128,7 +133,7 @@ its `BepInEx` folder.
 The MCM page has an in-game **colour editor** that works like the
 [web editor](https://barthol0.github.io/cursor-beacon-dow4/#preview):
 
-- **Presets:** 20 buttons, the same as the web editor's, each setting colour, size and outline
+- **Presets:** 20 buttons, the same presets as the web editor's dropdown, each setting colour, size and outline
   in one click: Mod default, Cyan + magenta, Big green, White + black edge, Yellow + black edge, Cyan + yellow edge, Magenta + white edge, Red + white edge, Orange + black edge, Pink + black edge, Lime with no outline, Huge cyan, Blue + white edge, Blue + gold edge, Red + gold edge, Yellow + magenta edge, White + red edge, Dark + white edge, Big lime + black edge, Huge yellow.
 - **Colour swatch:** the colour names the mod knows, as a dropdown.
 - **Colour mixer:** Hue, Saturation and Brightness sliders, the colour picker. The Hue slider
@@ -241,10 +246,10 @@ file or use the [command for your system](https://barthol0.github.io/cursor-beac
 
 | Key | Default | What it does |
 | --- | --- | --- |
-| `Color` | `#FFEE00` | New colour for all the game's cursors: `#RRGGBB` or `yellow green cyan magenta pink red orange lime blue white` |
+| `Color` | `#FFEE00` | New colour for all the game's cursors: `#RRGGBB` or `yellow green cyan magenta pink red orange lime blue white black` |
 | `Strength` | `100` | How much of the new colour to apply (100 = full, 50 = half-way blend) |
 | `Scale` | `1.0` | Cursor size, `0.5`–`4.0` |
-| `Outline` | `0` | Border around the cursor in pixels, `0` = off, `1`–`4` |
+| `Outline` | `0` | Border around the cursor in pixels, `0` = off, `1`–`8` |
 | `OutlineColor` | `#000000` | Colour of the outline |
 | `Mode` | `tint` | `tint` = recolour the game's cursors, `system` = use your OS pointer (loses hover shapes), `file` = use a `.cur`/`.ani` file |
 | `File` | | Cursor file for `Mode=file`: a full path, or just a file name if the file is in the `CursorBeacon` folder |
@@ -365,7 +370,6 @@ one is redrawn with the new settings.
   and both zips, testing locally, versioning
 - [docs/RELEASE.md](docs/RELEASE.md): the GitHub Actions pipeline and how to publish a release
 - [CHANGELOG.md](CHANGELOG.md): what changed in each release
-- [docs/NEXUS.md](docs/NEXUS.md): the Nexus Mods page, its files and automatic uploads
 
 ## Author
 

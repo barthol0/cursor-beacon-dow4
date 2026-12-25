@@ -104,6 +104,7 @@ static int     g_mode = MODE_TINT;
 static BYTE    g_tr = 0xFF, g_tg = 0xEE, g_tb = 0x00;   /* tint colour */
 static int     g_strength = 100;                          /* 0..100 */
 static int     g_scale100 = 100;                          /* 100 = 1.0x */
+#define OUTLINE_MAX 8                                     /* px; also in mcm/Plugin.cs and site/index.html */
 static int     g_outline;                                 /* px */
 static BYTE    g_or, g_og, g_ob;                          /* outline colour */
 static int     g_force_visible;
@@ -198,7 +199,7 @@ static void set_value(const WCHAR *k, const WCHAR *v) {
     if      (!lstrcmpiW(k, L"Enabled"))      g_enabled = parse_int(v) != 0;
     else if (!lstrcmpiW(k, L"ForceVisible")) g_force_visible = parse_int(v) != 0;
     else if (!lstrcmpiW(k, L"Strength"))     g_strength = clampi(parse_int(v), 0, 100);
-    else if (!lstrcmpiW(k, L"Outline"))      g_outline = clampi(parse_int(v), 0, 4);
+    else if (!lstrcmpiW(k, L"Outline"))      g_outline = clampi(parse_int(v), 0, OUTLINE_MAX);
     else if (!lstrcmpiW(k, L"Scale"))        g_scale100 = clampi(parse_x100(v, 100), 50, 400);
     else if (!lstrcmpiW(k, L"Color")) {
         if (!parse_colour(v, &g_tr, &g_tg, &g_tb)) {
@@ -381,22 +382,29 @@ static int resize(Img *im, int nw, int nh) {
 
 /* add an r-pixel outline around the shape (canvas grows by r each side) */
 static int outline(Img *im, int r) {
-    int nw = im->w + 2 * r, nh = im->h + 2 * r;
+    int w = im->w, h = im->h, nw = w + 2 * r, nh = h + 2 * r;
     DWORD *dst = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, (SIZE_T)nw * nh * 4);
     if (!dst) return 0;
+    int reach[OUTLINE_MAX + 1];                          /* the round brush: half-width of each row */
+    for (int d = 0, dx = r; d <= r; d++) {
+        while (dx * dx + d * d > r * r + r) dx--;
+        reach[d] = dx;
+    }
     for (int y = 0; y < nh; y++)
         for (int x = 0; x < nw; x++) {
             int sx = x - r, sy = y - r, oa = 0;
-            for (int dy = -r; dy <= r; dy++)
-                for (int dx = -r; dx <= r; dx++) {
-                    if (dx * dx + dy * dy > r * r + r) continue;
-                    int u = sx + dx, v = sy + dy;
-                    if (u < 0 || v < 0 || u >= im->w || v >= im->h) continue;
-                    int a = A(im->px[v * im->w + u]);
+            DWORD s = (sx >= 0 && sy >= 0 && sx < w && sy < h) ? im->px[sy * w + sx] : 0;
+            int as = A(s);
+            if (as == 255) { dst[y * nw + x] = s; continue; }   /* solid: hides the outline */
+            /* the strongest alpha under the brush; can stop at fully opaque */
+            int v1 = sy + r < h ? sy + r : h - 1;
+            for (int v = sy > r ? sy - r : 0; v <= v1 && oa < 255; v++) {
+                int k = reach[v < sy ? sy - v : v - sy], u1 = sx + k < w ? sx + k : w - 1;
+                for (int u = sx > k ? sx - k : 0; u <= u1 && oa < 255; u++) {
+                    int a = A(im->px[v * w + u]);
                     if (a > oa) oa = a;
                 }
-            DWORD s = (sx >= 0 && sy >= 0 && sx < im->w && sy < im->h) ? im->px[sy * im->w + sx] : 0;
-            int as = A(s);
+            }
             int ao = oa * (255 - as) / 255;              /* outline under the cursor */
             int a = as + ao;
             if (!a) continue;
