@@ -38,7 +38,7 @@ Steps of `build.yml`, on Ubuntu 24.04:
    `CursorBeacon vX.Y.Z`, with the notes as its text and all four zips attached. It creates the
    release if it doesn't exist. From then on, installed MCM editions pick it up at their next
    update check (within `CheckHours`, 6 hours by default).
-10. Once Nexus Mods is set up ([NEXUS.md](NEXUS.md)), publishing the release also starts
+10. Once Nexus Mods is set up (see the top of `nexus.yml`), publishing the release also starts
     `.github/workflows/nexus.yml`, which uploads the Vortex zips and the installer zip to the
     mod page as new versions, with the changelog.
 
@@ -113,7 +113,7 @@ Changed your mind before pushing? Undo with `git tag -d v1.1.0 && git reset --ha
 2. The README's and website's **Download** buttons point to `releases/latest`, so they pick up
    the new release automatically.
 3. Nexus Mods: the **nexus** workflow uploads the new versions automatically once configured;
-   until then, upload them by hand as described in [NEXUS.md](NEXUS.md). ModDB has no upload
+   until then, upload them by hand on the [mod page](https://www.nexusmods.com/warhammer40000dawnofwariv/mods/48). ModDB has no upload
    API, so upload there by hand if you use it.
 
 To preview locally without releasing: `make dist`, and `make release-notes` for the current

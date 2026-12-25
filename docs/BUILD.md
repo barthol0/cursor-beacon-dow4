@@ -11,7 +11,6 @@
 | `package-mcm/README.md` | The MCM edition's readme, shipped in the MCM zip and in the main zip's `files/mcm/BepInEx/plugins/CursorBeacon/` |
 | `package-vortex/README.md` | The readme in both Vortex / Nexus Mods zips |
 | `src/cursorbeacon.rc` | Windows version information for both native DLLs (product, description, author, version), filled in by the Makefile |
-| `docs/NEXUS.md` | The Nexus Mods page: its fields, files, description (BBCode), automatic uploads and virus-scan notes |
 | `scripts/dotnet-docker.sh` | Runs `dotnet` from the official SDK container, for building the plugin without installing .NET |
 | `scripts/release.sh` | Prepares a release: bumps the version, dates the changelog, builds, commits and tags. See [RELEASE.md](RELEASE.md) |
 | `CHANGELOG.md` | Player-facing changes per version; each version's section becomes its GitHub Release notes |
@@ -22,7 +21,7 @@
 | `site/img/` | Screenshots: full size (`name.webp`, opened from the gallery), `name-1280.webp` and `name-640.webp` (gallery, README and hero background, picked by screen size), `scene-*.webp` (800×450 crops used by the preview), `combos.webp` (cursor colour combinations, drawn with the editor's own recolour code), `hero-1280.webp` (the README's main image) and `og.jpg` (1200×630 link preview) |
 | `LICENSE` | MIT license, shipped in the zip as `LICENSE.txt` |
 | `.github/workflows/build.yml` | The CI pipeline, see [RELEASE.md](RELEASE.md) |
-| `.github/workflows/nexus.yml` | Uploads each published release to Nexus Mods, once configured (see [NEXUS.md](NEXUS.md)) |
+| `.github/workflows/nexus.yml` | Uploads each published release to Nexus Mods, once configured (setup steps are at the top of the file) |
 | `.gitattributes` | Keeps Windows files (`.bat`, `.ps1`, `.ini` and the shipped Markdown docs) at CRLF and shell scripts at LF |
 | `.gitignore` | Keeps `build/`, `dist/`, `*.dll`, `*.zip` and `*.log` out of git |
 
@@ -100,8 +99,8 @@ doesn't run on Linux, so those players need an installer too). They sit inside t
 folder so that extracting or deploying the zip into the game folder adds nothing to the game's
 root folder.
 
-The two **Vortex zips** follow the Dawn of War IV Vortex extension's packaging rules (see
-[NEXUS.md](NEXUS.md)) and hold only the mod, with `package-vortex/README.md`:
+The two **Vortex zips** follow the Dawn of War IV Vortex extension's packaging rules and
+hold only the mod, with `package-vortex/README.md`:
 
 ```
 CursorBeacon-DoW4-Vortex-Standalone-vX.Y.Z.zip     CursorBeacon-DoW4-Vortex-MCM-vX.Y.Z.zip

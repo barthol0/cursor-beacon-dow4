@@ -1,13 +1,13 @@
 name: nexus
 
 # Uploads each published GitHub release to Nexus Mods as new versions of the mod page's files.
-# Does nothing until it's set up (see docs/NEXUS.md): in the repo's Settings > Secrets and
+# Does nothing until it's set up: in the repo's Settings > Secrets and
 # variables > Actions,
 #   secret   NEXUSMODS_API_KEY           your API key from https://www.nexusmods.com/settings/api-keys
 #   variable NEXUSMODS_MOD_ID            the mod's API id: a long number, NOT the short number in
 #                                        the mod page's address
-#   variable NEXUSMODS_FILE_STANDALONE   file id of the "Standalone (Vortex)" file
-#   variable NEXUSMODS_FILE_MCM          file id of the "MCM edition (Vortex)" file
+#   variable NEXUSMODS_FILE_STANDALONE   file id of the "Standalone" file
+#   variable NEXUSMODS_FILE_MCM          file id of the "MCM edition" file
 #   variable NEXUSMODS_FILE_INSTALLER    file id of the "Installer" file (optional)
 #   (file ids: mod page > Files > the file's "Advanced" details)
 # A file whose variable is empty is skipped. Pre-releases never upload.
@@ -40,7 +40,7 @@ jobs:
         env:
           KEY: ${{ secrets.NEXUSMODS_API_KEY }}
         run: |
-          if [ -z "$KEY" ]; then echo "::error::NEXUSMODS_API_KEY secret isn't set (see docs/NEXUS.md)"; exit 1; fi
+          if [ -z "$KEY" ]; then echo "::error::NEXUSMODS_API_KEY secret isn't set (see the top of nexus.yml)"; exit 1; fi
 
       - name: Download the release's zips and notes
         run: |
@@ -55,7 +55,7 @@ jobs:
             echo 'CB_EOF'
           } >> "$GITHUB_ENV"
 
-      - name: Standalone (Vortex)
+      - name: Standalone
         if: ${{ vars.NEXUSMODS_FILE_STANDALONE != '' }}
         uses: Nexus-Mods/upload-action@98532f7670c27cbecc78fae03fa3e278147827e2 # v1.0.0-beta.11
         with:
@@ -63,7 +63,7 @@ jobs:
           mod_id: ${{ vars.NEXUSMODS_MOD_ID }}
           file_id: ${{ vars.NEXUSMODS_FILE_STANDALONE }}
           filename: CursorBeacon-DoW4-Vortex-Standalone-${{ env.TAG }}.zip
-          display_name: CursorBeacon - Standalone (Vortex)
+          display_name: CursorBeacon - Standalone
           description: Standalone edition, needs nothing else. Vortex puts version.dll next to DawnOfWar4.exe; settings in CursorBeacon.ini. Manual install - extract into the folder with DawnOfWar4.exe.
           version: ${{ env.VERSION }}
           category: main
@@ -72,14 +72,14 @@ jobs:
           primary_mod_manager_download: true
           changelog: ${{ env.CHANGELOG }}
 
-      - name: MCM edition (Vortex)
+      - name: MCM edition
         if: ${{ vars.NEXUSMODS_FILE_MCM != '' }}
         uses: Nexus-Mods/upload-action@98532f7670c27cbecc78fae03fa3e278147827e2 # v1.0.0-beta.11
         with:
           api_key: ${{ secrets.NEXUSMODS_API_KEY }}
           file_id: ${{ vars.NEXUSMODS_FILE_MCM }}
           filename: CursorBeacon-DoW4-Vortex-MCM-${{ env.TAG }}.zip
-          display_name: CursorBeacon - MCM edition (Vortex)
+          display_name: CursorBeacon - MCM edition
           description: In-game settings through DoW4 MCM (MODS > CursorBeacon), colour editor with presets and a preview panel. Needs the BepInEx IL2CPP pack and DoW4 MCM. Manual install - extract into the game's BepInEx folder.
           version: ${{ env.VERSION }}
           category: main
