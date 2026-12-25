@@ -6,7 +6,7 @@
 [![Downloads](https://img.shields.io/github/downloads/barthol0/cursor-beacon-dow4/total)](https://github.com/barthol0/cursor-beacon-dow4/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-[![A large cyan cursor with a magenta outline over a Dawn of War IV battle](site/img/hero-1280.webp)](https://barthol0.github.io/cursor-beacon-dow4/)
+[![CursorBeacon: the settings editor next to a cyan cursor with a magenta outline in a Dawn of War IV battle](site/img/hero-1280.webp)](https://barthol0.github.io/cursor-beacon-dow4/)
 
 The game's cursor is easy to lose in a busy battle, and there's no setting to change it.
 CursorBeacon makes it stand out:

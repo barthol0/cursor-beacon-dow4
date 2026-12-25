@@ -66,12 +66,12 @@
 
   /* hero */
   .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
-  .hero-art {   /* the battle, fading into the page on the left, with a big recoloured cursor on top */
+  .hero-art {   /* the battle, fading into the page on the left, with a recoloured cursor on top */
     position: absolute; inset: 0 0 0 auto; width: min(66%, 1300px);
     background: url(img/hero-battle.webp) 60% 50% / cover;
   }
   .hero-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #0f1012, #0f1012c0 30%, #0f101200 62%), linear-gradient(0deg, #0f1012a0, #0f101200 30%); }
-  .hero-art svg { position: absolute; z-index: 1; left: 62%; top: 24%; width: clamp(150px, 17vw, 250px); height: auto; overflow: visible; filter: drop-shadow(0 8px 22px #000b); }
+  .hero-art svg { position: absolute; z-index: 1; left: 66%; top: 34%; width: clamp(76px, 8.5vw, 125px); height: auto; overflow: visible; filter: drop-shadow(0 8px 22px #000b); }
   .hero .wrap { position: relative; z-index: 2; padding-top: 88px; padding-bottom: 88px; }
   .hero h1 { margin: 0; font-size: clamp(36px, 6vw, 60px); line-height: 1.05; letter-spacing: -.8px; }
   .hero h1 span { color: var(--accent); }
@@ -81,7 +81,7 @@
     .hero .wrap { padding-top: 56px; padding-bottom: 32px; }
     .hero-art { position: relative; inset: auto; width: 100%; height: 250px; background-image: url(img/hero-battle-760.webp); }
     .hero-art::after { background: linear-gradient(180deg, #0f1012, #0f101200 35%); }
-    .hero-art svg { left: 50%; top: 22%; width: 130px; }
+    .hero-art svg { left: 54%; top: 34%; width: 66px; }
   }
 
   section.block { padding: 72px 0 16px; }
@@ -309,7 +309,7 @@
 <section class="block" id="preview">
   <div class="wrap">
     <h2>Preview</h2>
-    <p class="sub">Pick your settings and see the result on the cursor over real game scenes. Move your mouse over the scene to use the recoloured cursor, then <a href="#apply">apply them</a> with one command or download the ready-made <code>CursorBeacon.ini</code>. In the MCM edition, <strong>Open web editor</strong> opens this page with your in-game settings; copy a colour back into <strong>Colour</strong>.</p>
+    <p class="sub">Pick your settings and see the result on the cursor over real game scenes. Move your mouse over the scene to use the recoloured cursor, then <a href="#apply">apply them</a> with one command or download the ready-made <code>CursorBeacon.ini</code>. In the MCM edition, <strong>Open web editor</strong> opens this page with your in-game settings; copy a colour back into <strong>Colour code</strong>.</p>
 
     <div class="editor">
       <div class="stack">
@@ -630,7 +630,7 @@ const DEFAULTS = {
   color: "#FFEE00", strength: 100, scale: 1, outline: 0, ocolor: "#000000",
   mode: "tint", file: "", filesize: 0, forcevisible: false, enabled: true,
 };
-// Same ids and values as the MCM edition's preset buttons (mcm/Plugin.cs Presets).
+// Same names, order and values as the MCM edition's presets (mcm/Presets.cs).
 const PRESETS = {
   default: {},   // the mod's own defaults, as shipped in CursorBeacon.ini
   screens:      { color: "#00E1FF", scale: 1.5, outline: 1, ocolor: "#FF00E5" },
