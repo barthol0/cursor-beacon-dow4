@@ -13,12 +13,13 @@
 | `src/cursorbeacon.rc` | Windows version information for both native DLLs (product, description, author, version), filled in by the Makefile |
 | `scripts/dotnet-docker.sh` | Runs `dotnet` from the official SDK container, for building the plugin without installing .NET |
 | `scripts/release.sh` | Prepares a release: bumps the version, dates the changelog, builds, commits and tags. See [RELEASE.md](RELEASE.md) |
+| `docs/DETAILS.md` | The longer explanations for players: installer choices, in-game options, automatic updates, how it works |
 | `CHANGELOG.md` | Player-facing changes per version; each version's section becomes its GitHub Release notes |
 | `src/BUILD.md` | Short build commands, shipped in the zips' `source/` folders |
 | `package/` | Copied into the zip as-is: installers, launchers, `CursorBeacon.ini`, `README.md` |
 | `Makefile` | Builds the DLLs and the plugin and assembles both release zips |
 | `site/index.html` | The online preview/editor, a single static page deployed to GitHub Pages |
-| `site/img/` | Screenshots: full size (`name.webp`, opened from the gallery), `name-1280.webp` and `name-640.webp` (gallery, README and hero background, picked by screen size), `scene-*.webp` (800×450 crops used by the preview), `combos.webp` (cursor colour combinations, drawn with the editor's own recolour code), `hero-1280.webp` (the README's main image) and `og.jpg` (1200×630 link preview) |
+| `site/img/` | Screenshots: full size (`name.webp`, opened from the gallery), `name-1280.webp` and `name-640.webp` (gallery and README, picked by screen size), `scene-*.webp` (800×450 crops used by the preview), `combos.webp` (cursor colour combinations, drawn with the editor's own recolour code), `hero-1280.webp` (the README's main image), `hero-battle.webp` and `hero-battle-760.webp` (the website's hero, desktop and small screens) and `og.jpg` (1200×630 link preview) |
 | `LICENSE` | MIT license, shipped in the zip as `LICENSE.txt` |
 | `.github/workflows/build.yml` | The CI pipeline, see [RELEASE.md](RELEASE.md) |
 | `.github/workflows/nexus.yml` | Uploads each published release to Nexus Mods, once configured (setup steps are at the top of the file) |
