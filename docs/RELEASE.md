@@ -10,11 +10,11 @@ In short: **you** run `scripts/release.sh X.Y.Z` and push; **CI** builds and pub
 
 ```
 scripts/release.sh 1.1.0          (on your machine)
-  bump the version, date CHANGELOG.md, build both zips, commit, tag v1.1.0
+  bump the version, date CHANGELOG.md, build all four zips, commit, tag v1.1.0
 git push origin master && git push origin v1.1.0
   -> build.yml (GitHub Actions, on the tag)
        check the tag, take the notes from CHANGELOG.md, make dist
-       -> GitHub Release "CursorBeacon v1.1.0": the changelog section, SHA-256s, both zips
+       -> GitHub Release "CursorBeacon v1.1.0": the changelog section, SHA-256s, all four zips
             -> installed MCM editions update themselves at their next check
 ```
 
@@ -72,7 +72,8 @@ a new feature or setting is `1.1.0`, a breaking change is `2.0.0`.
 
 Add each player-facing change under `## [Unreleased]` in [CHANGELOG.md](../CHANGELOG.md), in
 `### Added`, `### Changed` or `### Fixed`. That text becomes the GitHub Release notes, so write
-it for players. The release script refuses to run while `[Unreleased]` is empty.
+it for players. Update the other docs in the same commit, using the checklist in
+[BUILD.md](BUILD.md#keep-the-docs-up-to-date). The release script refuses to run while `[Unreleased]` is empty.
 
 ### 2. Run the release script
 

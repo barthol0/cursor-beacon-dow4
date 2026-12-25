@@ -37,6 +37,27 @@ Built files are never committed. The DLL is always rebuilt from source.
   so they open properly in Notepad, which is what most players will open them with. When you
   change install steps or settings, update all three.
 
+## Keep the docs up to date
+
+**Every change updates its docs in the same commit.** A change isn't finished until the text that
+describes it is right. Before committing, go through the rows that apply:
+
+| If you change | Also update |
+| --- | --- |
+| Anything players notice | `CHANGELOG.md`, under `[Unreleased]` |
+| A setting, its default or its range | `src/cursorbeacon.c`, `mcm/Plugin.cs`, `site/index.html` (the slider, `recolour()` and `fromLink()`), `package/CursorBeacon.ini`, the settings table in `README.md`, `package/README.md`, `package-mcm/README.md` |
+| Colour names or presets | `parse_colour()` in `src/cursorbeacon.c`, `mcm/ColourEditor.cs`, `mcm/Plugin.cs`, `site/index.html`, `package/CursorBeacon.ini`, `README.md`, `docs/DETAILS.md` |
+| Installing, uninstalling or troubleshooting | `README.md`, `docs/DETAILS.md`, the website, every `package*/README.md`, the Nexus Mods page |
+| The in-game menu, preview panel or updater | `docs/DETAILS.md`, `package-mcm/README.md`, this file |
+| Files, build steps or workflows | This file, `docs/RELEASE.md` |
+| Images | The table above, and every page that shows the image |
+
+Then search for the old value, so no copy is left behind:
+
+```bash
+git grep -n "old value"
+```
+
 ## The two editions
 
 Both editions run the same C code. They differ only in how it's loaded and where its settings
@@ -161,7 +182,7 @@ KERNEL32, USER32 and GDI32.
    make clean  # delete build/ and dist/
    ```
 
-   Both zips include the MCM plugin, so `make dist` needs .NET (or `DOTNET=scripts/dotnet-docker.sh`).
+   The main and MCM zips include the MCM plugin, so `make dist` needs .NET (or `DOTNET=scripts/dotnet-docker.sh`).
    `make dist-main` builds the DLLs if needed, copies `package/` into `build/stage/CursorBeacon/`,
    adds `files/version.dll` and `source/`, then zips it.
 3. Test in the game, using either method:
@@ -216,8 +237,11 @@ gets near the screen, the gallery images when the Screenshots section does, and 
 release lookup when the Apply or Install section does (and it's cached for an hour). Phones get
 640 px images.
 
+**Size limits:** `Scale` goes up to 8 and `Outline` up to 8 px, but `apply_look()` and the page's
+`recolour()` keep the finished cursor within 256 px (`CURSOR_MAX`), outline included.
+
 If you change those C functions, the colour names or the setting limits, update the page to
-match.
+match (see [Keep the docs up to date](#keep-the-docs-up-to-date)).
 
 **The ini file:** the editor builds the full `CursorBeacon.ini` from the real
 `package/CursorBeacon.ini`, keeping its comments and changing only the values. The pages
@@ -302,7 +326,7 @@ entries from `BepInEx.Core`.
 show a colour. Instead the native code draws a **preview panel** (`pv_*` in
 `src/cursorbeacon.c`): a small topmost, click-through, never-activating popup in the game
 window's top-right corner, on its own thread with plain GDI. It shows the last cursor the game
-set, run through the same `apply_look()` as the real cursors, zoomed up to 3× on a dark and a
+set, run through the same `apply_look()` as the real cursors, zoomed up to 3×, or shrunk to fit, on a dark and a
 light tile, plus colour/outline swatches and the web editor's address. It isn't owned by the
 game window on purpose: a cross-thread owner attaches input queues. `Preview`
 (`off`/`whileediting`/`always`, sent like the other settings) decides when it shows:

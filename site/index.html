@@ -160,10 +160,9 @@
   .one-download { margin: 16px 0 0; color: #c9ccd1; }
 
   /* screenshots */
-  .shots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; }
-  .shots figure { grid-column: span 3; }
-  .shots figure:first-child, .shots figure:last-child { grid-column: span 6; }  /* the main battle shot and the combinations get full rows */
-  @media (max-width: 820px) { .shots { grid-template-columns: 1fr; } .shots figure, .shots figure:first-child, .shots figure:last-child { grid-column: auto; } }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .shots figure:last-child { grid-column: 1 / -1; }  /* the combinations get a full row */
+  @media (max-width: 820px) { .shots { grid-template-columns: 1fr; } }
   .shots figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
   .shots img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #0c0d0f; }
   .shots figure:last-child img { aspect-ratio: auto; }  /* the combinations image keeps its own shape */
@@ -535,11 +534,8 @@
 <section class="block" id="screenshots">
   <div class="wrap">
     <h2>Screenshots</h2>
-    <p class="sub">Dawn of War IV with CursorBeacon in a few colour and outline combinations. Every cursor shape stays, including the attack cursor. The last image shows 16 combinations side by side; the first two rows are the most visible. Click an image for full size, or try your settings on these scenes in the <a href="#preview">preview</a>.</p>
+    <p class="sub">Dawn of War IV with CursorBeacon in a few colour and outline combinations. The last image shows 16 combinations side by side; the first two rows are the most visible. Click an image for full size, or try your settings on these scenes in the <a href="#preview">preview</a>.</p>
     <div class="shots">
-      <figure>
-        <a href="img/target.webp"><img data-src="img/target-1280.webp" data-srcset="img/target-640.webp 640w, img/target-1280.webp 1280w" sizes="(max-width: 1100px) calc(100vw - 32px), 1068px" alt="Dawn of War IV battle: the cyan attack cursor with a yellow outline targeting an enemy walker" loading="lazy" decoding="async" width="1280" height="720"></a>
-      </figure>
       <figure>
         <a href="img/menu.webp"><img data-src="img/menu-1280.webp" data-srcset="img/menu-640.webp 640w, img/menu-1280.webp 1280w" sizes="(max-width: 820px) calc(100vw - 32px), (max-width: 1100px) calc(50vw - 25px), 525px" alt="Dawn of War IV main menu with a planet and asteroid field" loading="lazy" decoding="async" width="1280" height="720"></a>
       </figure>

@@ -135,8 +135,6 @@ the log:
 
 ## Screenshots
 
-[![Dawn of War IV battle with the cyan attack cursor targeting an enemy walker](site/img/target-1280.webp)](site/img/target.webp)
-
 [![Sixteen cursor colour, size and outline combinations over Dawn of War IV scenes](site/img/combos-1280.webp)](site/img/combos.webp)
 
 More on the [website](https://barthol0.github.io/cursor-beacon-dow4/#screenshots).
