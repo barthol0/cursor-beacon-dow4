@@ -38,7 +38,7 @@ On Linux, Steam Deck and macOS (no Vortex), use the installer package from GitHu
 
 - **Standalone:** edit `CursorBeacon\CursorBeacon.ini` (every setting is explained in it), or
   build one in the web editor: <https://barthol0.github.io/cursor-beacon-dow4/>
-- **MCM edition:** MODS → CursorBeacon: colour, swatches, a colour mixer, 20 presets, size,
+- **MCM edition:** MODS → CursorBeacon: 20 presets, size, colour, a colour mixer,
   outline, and a preview panel while you edit. **Open web editor** opens the web editor with
   your settings.
 

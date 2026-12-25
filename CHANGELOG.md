@@ -12,6 +12,9 @@ entries for players: what they get and what they need to do.
   within 256 px, outline included.
 - **Outline** goes up to 8 px (was 4), in both editions and the web editor. Handy with a large
   Scale, because the outline doesn't grow with the cursor.
+- **Tidier in-game menu** (MCM edition): the 20 preset buttons are now one Preset list, the settings
+  you change most come first with clearer names, and Size moves in steps of 0.1 with stops to click
+  from 1x to 8x. Your settings are kept.
 - The web editor has a preset dropdown, example colours for the outline too, and starts on
   Cyan + magenta.
 

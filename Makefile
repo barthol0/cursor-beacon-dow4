@@ -48,7 +48,7 @@ VMZIP   := dist/CursorBeacon-DoW4-Vortex-MCM-v$(VERSION).zip
 ALLZIPS := $(ZIP) $(MZIP) $(VSZIP) $(VMZIP)
 
 # The C# sources. Both projects read their version from src/cursorbeacon.c (mcm/Directory.Build.props).
-MCM_SRC     := mcm/Plugin.cs mcm/ColourEditor.cs mcm/McmIntegration.cs mcm/UpdateSettings.cs mcm/Directory.Build.props mcm/CursorBeacon.MCM.csproj mcm/nuget.config
+MCM_SRC     := mcm/Plugin.cs mcm/ColourEditor.cs mcm/Presets.cs mcm/McmIntegration.cs mcm/UpdateSettings.cs mcm/Directory.Build.props mcm/CursorBeacon.MCM.csproj mcm/nuget.config
 UPDATER_SRC := mcm/updater/UpdateCheck.cs mcm/updater/Updater.cs mcm/updater/CursorBeacon.Updater.csproj
 
 # $(call stage-mcm,<dir>): the MCM edition's game-folder layout under <dir>:

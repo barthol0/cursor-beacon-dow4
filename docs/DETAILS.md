@@ -59,15 +59,16 @@ powershell -ExecutionPolicy Bypass -File CursorBeacon\files\install.ps1 -Edition
 The MCM page has an in-game **colour editor** that works like the
 [web editor](https://barthol0.github.io/cursor-beacon-dow4/#preview):
 
-- **Presets:** 20 buttons, the same presets as the web editor's dropdown, each setting colour, size and outline
-  in one click: Mod default, Cyan + magenta, Big green, White + black edge, Yellow + black edge, Cyan + yellow edge, Magenta + white edge, Red + white edge, Orange + black edge, Pink + black edge, Lime with no outline, Huge cyan, Blue + white edge, Blue + gold edge, Red + gold edge, Yellow + magenta edge, White + red edge, Dark + white edge, Big lime + black edge, Huge yellow.
-- **Colour swatch:** the colour names the mod knows, as a dropdown.
-- **Colour mixer:** Hue, Saturation and Brightness sliders, the colour picker. The Hue slider
-  has clickable stops at Red, Yellow, Green, Cyan, Blue and Magenta.
-- **Colour:** the `#RRGGBB` value, so you can paste a colour from the web editor.
+- **Preset:** a list of 20 ready-made looks, the same as the web editor's. Each sets the colour, size
+  and outline in one go. It shows *Custom* when you've made your own mix.
+- **Size:** drag the slider, or click one of its stops, from 1x to 8x.
+- **Colour:** a list of the colours the mod knows by name.
+- **Colour code:** the exact `#RRGGBB` value, so you can paste a colour from the web editor.
+- **Colour mixer:** Hue, Saturation and Brightness sliders, for any other colour. The Hue slider
+  has stops to click at Red, Yellow, Green, Cyan, Blue and Magenta.
 
-All of them stay in step, and the cursor changes as you go. The outline colour has the same
-hex field and swatches.
+All of them stay in step, and the cursor changes as you go. The outline has its
+own colour list and colour code.
 
 - **Preview panel:** MCM can't draw colours, so CursorBeacon shows a small panel in the
   top-right corner of the game while you edit: your current cursor recoloured on a dark and a
@@ -78,7 +79,7 @@ hex field and swatches.
   click-through and only shows while the game is the active window.
 - **Open web editor:** opens the [web editor](https://barthol0.github.io/cursor-beacon-dow4/#preview)
   in your browser with your in-game settings already filled in, to try them on game scenes or
-  pick from more colours. Paste a `#RRGGBB` from it back into **Colour**.
+  pick from more colours. Paste a `#RRGGBB` from it back into **Colour code**.
 
 Without MCM, the same settings are in `BepInEx/config/com.barthol0.cursorbeacon.cfg`. If the
 standalone `version.dll` is also installed, the MCM edition uses it rather than hooking the

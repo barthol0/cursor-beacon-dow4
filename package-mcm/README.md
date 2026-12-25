@@ -49,18 +49,18 @@ MCM settings, but you can uninstall the standalone one.
 
 ## Settings (MODS → CursorBeacon)
 
-**Buttons** at the top: **Show preview**, **Hide preview** (until your next change),
-**Open web editor (with these settings)**, and the web editor's 20 presets: Mod default, Cyan + magenta, Big green, White + black edge, Yellow + black edge, Cyan + yellow edge, Magenta + white edge, Red + white edge, Orange + black edge, Pink + black edge, Lime with no outline, Huge cyan, Blue + white edge, Blue + gold edge, Red + gold edge, Yellow + magenta edge, White + red edge, Dark + white edge, Big lime + black edge, Huge yellow.
+**Buttons:** **Show preview**, **Hide preview** (until your next change) and **Open web editor**
+(with your settings filled in).
 
 | Group | Settings |
 | --- | --- |
-| Cursor | Enabled, Colour (`#RRGGBB` or a name), Colour swatch, Strength 0–100, Size 0.5–8.0, Preview panel |
+| Cursor | Enabled, Preset (20 ready-made looks), Size 0.5–8.0, Colour (a list), Colour code (`#RRGGBB` or a name), Colour strength 0–100, Preview panel |
 | Colour mixer | Hue (with stops at Red, Yellow, Green, Cyan, Blue, Magenta), Saturation, Brightness |
-| Outline | Outline width 0–8 px, Outline colour, Outline swatch |
-| Advanced | Mode (Tint / System / File), Cursor file, Cursor file size, Always show pointer |
+| Outline | Outline width 0–8 px, Outline colour (a list), Outline colour code |
+| Advanced | Cursor type (Tint / System / File), Cursor file, Cursor file size, Always show pointer |
 | Updates | Auto-update, Check every (hours) |
 
-The **colour editor** works like the web editor's colour picker: pick a swatch, drag the Hue,
+The **colour editor** works like the web editor's colour picker: pick a colour, drag the Hue,
 Saturation and Brightness sliders, or type or paste a `#RRGGBB` colour. All three stay in step,
 and the cursor changes as you go. Every setting except Updates applies right away.
 

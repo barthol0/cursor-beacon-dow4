@@ -6,7 +6,7 @@
 | --- | --- |
 | `src/cursorbeacon.c` | The DLL source, built twice: with `-DCB_STANDALONE` as `version.dll`, and without it as `CursorBeacon.native.dll` for the MCM edition |
 | `src/version.def` | The standalone export list: the 17 `version.dll` functions, each pointing to a `proxy_*` stub, plus `CB_Set`/`CB_Apply`/`CB_Version` |
-| `mcm/` | The MCM edition's BepInEx 6 IL2CPP plugin (`Plugin.cs`, C#, net6.0), its colour editor (`ColourEditor.cs`: hex, swatch and H/S/B sliders kept in step) and optional DoW4 MCM extras (`McmIntegration.cs`), the settings it shares with the updater (`UpdateSettings.cs`), and `Directory.Build.props`: the build settings, author details and version (read from `src/cursorbeacon.c`) shared by both C# projects |
+| `mcm/` | The MCM edition's BepInEx 6 IL2CPP plugin (`Plugin.cs`, C#, net6.0), its colour editor (`ColourEditor.cs`: hex, swatch and H/S/B sliders kept in step), its presets (`Presets.cs`) and optional DoW4 MCM extras (`McmIntegration.cs`), the settings it shares with the updater (`UpdateSettings.cs`), and `Directory.Build.props`: the build settings, author details and version (read from `src/cursorbeacon.c`) shared by both C# projects |
 | `mcm/updater/` | The MCM edition's auto-updater, a BepInEx preloader patcher: `UpdateCheck.cs` (the check, plain .NET) and `Updater.cs` (the BepInEx entry point). See [The auto-updater](#the-auto-updater) |
 | `package-mcm/README.md` | The MCM edition's readme, shipped in the MCM zip and in the main zip's `files/mcm/BepInEx/plugins/CursorBeacon/` |
 | `package-vortex/README.md` | The readme in both Vortex / Nexus Mods zips |
@@ -46,7 +46,7 @@ describes it is right. Before committing, go through the rows that apply:
 | --- | --- |
 | Anything players notice | `CHANGELOG.md`, under `[Unreleased]` |
 | A setting, its default or its range | `src/cursorbeacon.c`, `mcm/Plugin.cs`, `site/index.html` (the slider, `recolour()` and `fromLink()`), `package/CursorBeacon.ini`, the settings table in `README.md`, `package/README.md`, `package-mcm/README.md` |
-| Colour names or presets | `parse_colour()` in `src/cursorbeacon.c`, `mcm/ColourEditor.cs`, `mcm/Plugin.cs`, `site/index.html`, `package/CursorBeacon.ini`, `README.md`, `docs/DETAILS.md` |
+| Colour names or presets | `parse_colour()` in `src/cursorbeacon.c`, `mcm/ColourEditor.cs`, `mcm/Presets.cs`, `mcm/Plugin.cs`, `site/index.html`, `package/CursorBeacon.ini`, `README.md`, `docs/DETAILS.md` |
 | Installing, uninstalling or troubleshooting | `README.md`, `docs/DETAILS.md`, the website, every `package*/README.md`, the Nexus Mods page |
 | The in-game menu, preview panel or updater | `docs/DETAILS.md`, `package-mcm/README.md`, this file |
 | Files, build steps or workflows | This file, `docs/RELEASE.md` |
@@ -93,7 +93,7 @@ CursorBeacon/
     mcm/BepInEx/plugins/CursorBeacon/   CursorBeacon.MCM.dll  CursorBeacon.native.dll  README.md  LICENSE.txt
     mcm/BepInEx/patchers/CursorBeacon/  CursorBeacon.Updater.dll
   source/  cursorbeacon.c  version.def  BUILD.md
-    mcm/   Plugin.cs  ColourEditor.cs  McmIntegration.cs  UpdateSettings.cs  Directory.Build.props  CursorBeacon.MCM.csproj  nuget.config
+    mcm/   Plugin.cs  ColourEditor.cs  Presets.cs  McmIntegration.cs  UpdateSettings.cs  Directory.Build.props  CursorBeacon.MCM.csproj  nuget.config
       updater/  UpdateCheck.cs  Updater.cs  CursorBeacon.Updater.csproj
 ```
 
@@ -312,14 +312,14 @@ update. Greys keep the hue slider where it was. The outline colour has the hex a
 
 `McmIntegration.cs` adds MCM's optional extras through its reflection API (MCM's
 `MOD-AUTHORS.md`, revisions 1.0-1.5), after BepInEx has loaded every plugin
-(`IL2CPPChainloader.Instance.Finished`): display names and group order (1.1), the web editor's
-presets as action buttons (1.3, applied as one native update), and labelled stops on the Hue
-slider at the named colours (1.4). Each offer is optional: without MCM, with an older one, or
+(`IL2CPPChainloader.Instance.Finished`): display names and group order (1.1), steps of
+0.1 for Size (1.2), the preview and web editor buttons (1.3), and labelled stops on the Size
+slider and, at the named colours, the Hue slider (1.4). Each offer is optional: without MCM, with an older one, or
 if MCM rejects a request, the entries still work as plain settings, and the log says what
 wasn't accepted. `DoW4.MCM.AppliesImmediately` / `RequiresRestart` tags on the entries tell MCM
 when they take effect, and `[assembly: AssemblyMetadata("Author", ...)]` gives it the author.
 
-`Colours` and `ColourControl` don't use MCM, so they can be tested with plain `ConfigFile`
+`Colours`, `ColourControl` and `PresetControl` don't use MCM, so they can be tested with plain `ConfigFile`
 entries from `BepInEx.Core`.
 
 **Colour previews.** MCM's labels are Unity `Text` with rich text turned off, so a setting can't
@@ -335,8 +335,14 @@ game window on purpose: a cross-thread owner attaches input queues. `Preview`
 `CB_ShowPreview(0)` ("Hide preview") hides it, even with `always`, until the next real settings
 change or the next show. It's hidden whenever the game isn't the foreground window.
 
-**Presets** live in two lists that must match: `PRESETS` in `site/index.html` and `Presets` in
-`mcm/Plugin.cs` (same ids, same values).
+**Presets** live in two lists that must match: `PRESETS` in `site/index.html` and `Preset.All` in
+`mcm/Presets.cs` (same names, order and values). In MCM they're one dropdown, the `Preset` entry.
+`PresetControl` applies the picked preset as one native update, and shows *Custom* whenever the
+settings don't match one. On load the settings win over the saved preset name.
+
+**Menu order.** MCM groups settings by config section, so `BindSettings()` binds them in the order
+players need them, and `SetUpMcm()` gives them friendlier names. Don't rename or move a section or
+key to tidy the menu: that would reset the setting for everyone.
 
 **Web editor link.** The MCM "Open web editor" button opens
 `https://barthol0.github.io/cursor-beacon-dow4/?color=RRGGBB&strength=N&scale=N&outline=N&ocolor=RRGGBB#preview`

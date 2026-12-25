@@ -1,7 +1,7 @@
 // Made by barthol0 - https://bartholo.io - MIT License.
 //
 // Optional extras from DoW4 MCM's integration API (MOD-AUTHORS.md, revisions 1.0-1.5): friendly
-// names, preset buttons and named slider positions. Everything goes through reflection on the
+// names, buttons, slider steps and named slider positions. Everything goes through reflection on the
 // MCM plugin instance, as MCM's guide asks, so there's no MCM reference and every offer is
 // optional: without MCM, with an older MCM, or when MCM rejects a request, the settings still
 // work as plain BepInEx config entries.
@@ -21,7 +21,7 @@ internal sealed class McmIntegration
     private readonly object _owner;
     private readonly ManualLogSource _log;
     private readonly Func<object, ConfigEntryBase, bool> _register;
-    private readonly Func<object, ConfigEntryBase, IReadOnlyDictionary<string, object>, bool> _present;
+    private readonly Func<object, ConfigEntryBase, IReadOnlyDictionary<string, object>, bool> _present, _presentStep;
     private readonly Func<object, string, string, int, Action, bool> _action;
     private readonly Func<object, ConfigEntryBase, IReadOnlyDictionary<string, object>, bool> _positions;
 
@@ -31,6 +31,7 @@ internal sealed class McmIntegration
         _log = log;
         _register = Offer<Func<object, ConfigEntryBase, bool>>(host, "GetMcmRegistration", 0);
         _present = Offer<Func<object, ConfigEntryBase, IReadOnlyDictionary<string, object>, bool>>(host, "GetMcmPresentationRegistration", 1);
+        _presentStep = Offer<Func<object, ConfigEntryBase, IReadOnlyDictionary<string, object>, bool>>(host, "GetMcmPresentationRegistration", 2);
         _action = Offer<Func<object, string, string, int, Action, bool>>(host, "GetMcmActionRegistration", 3);
         _positions = Offer<Func<object, ConfigEntryBase, IReadOnlyDictionary<string, object>, bool>>(host, "GetMcmSliderPositionRegistration", 4);
     }
@@ -70,11 +71,14 @@ internal sealed class McmIntegration
 
     public void Register(ConfigEntryBase entry) => Call(() => _register?.Invoke(_owner, entry), $"register {entry.Definition}");
 
-    /// Display name and order. Retries without the order if MCM doesn't take it.
-    public void Present(ConfigEntryBase entry, string displayName, int categoryOrder)
+    /// Display name, order and (for a slider) step, in the entry's exact type. Retries with less if
+    /// MCM doesn't take it all.
+    public void Present(ConfigEntryBase entry, string displayName, int categoryOrder, object step = null)
     {
         if (_present == null) return;
         var full = new Dictionary<string, object> { ["DisplayName"] = displayName, ["CategoryOrder"] = categoryOrder };
+        if (step != null && _presentStep != null &&
+            Call(() => _presentStep(_owner, entry, new Dictionary<string, object>(full) { ["Step"] = step }), null)) return;
         if (Call(() => _present(_owner, entry, full), null)) return;
         Call(() => _present(_owner, entry, new Dictionary<string, object> { ["DisplayName"] = displayName }),
              $"name {entry.Definition}");
@@ -84,12 +88,12 @@ internal sealed class McmIntegration
         Call(() => _action?.Invoke(_owner, id, label, order, handler), $"add the '{label}' button");
 
     /// Up to six labelled stops on a slider: label -> value (the entry's exact type).
-    public void SliderPositions<T>(ConfigEntry<T> entry, IEnumerable<(string label, T value)> stops)
+    public bool SliderPositions<T>(ConfigEntry<T> entry, IEnumerable<(string label, T value)> stops)
     {
-        if (_positions == null) return;
+        if (_positions == null) return false;
         var d = new Dictionary<string, object>();
         foreach (var (label, value) in stops) d[label] = value;
-        Call(() => _positions(_owner, entry, d), $"label the {entry.Definition.Key} slider");
+        return Call(() => _positions(_owner, entry, d), $"label the {entry.Definition.Key} slider");
     }
 
     private bool Call(Func<bool?> f, string what)
